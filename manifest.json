@@ -1,18 +1,27 @@
 {
-  "name": "Kalkulator Pajak Kegiatan",
-  "short_name": "Kalkulator Pajak",
-  "description": "Sistem hitung, laporan, dan rekonsiliasi pajak kegiatan.",
-  "start_url": "./",
-  "scope": "./",
-  "display": "standalone",
-  "background_color": "#fff8f8",
-  "theme_color": "#0118d8",
-  "icons": [
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    }
-  ]
+"id": "./",
+"name": "Kalkulator Pajak Kegiatan",
+"short_name": "Kalkulator Pajak",
+"description": "Aplikasi perhitungan PPN, PPh Pasal 21/22/23, PPh Final 4(2), Pajak Restoran PB1, laporan, rekonsiliasi pajak, dan sinkronisasi Google Sheets.",
+"start_url": "./index.html",
+"scope": "./",
+"display": "standalone",
+"orientation": "any",
+"categories": ["finance", "business", "productivity"],
+"background_color": "#F8FAFC",
+"theme_color": "#4F46E5",
+"icons": [
+{
+"src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%234F46E5'/%3E%3Crect x='132' y='112' width='248' height='288' rx='36' fill='%23FFFFFF'/%3E%3Crect x='164' y='144' width='184' height='56' rx='12' fill='%23EEF2FF'/%3E%3Ccircle cx='188' cy='244' r='16' fill='%234F46E5'/%3E%3Ccircle cx='256' cy='244' r='16' fill='%234F46E5'/%3E%3Ccircle cx='324' cy='244' r='16' fill='%234F46E5'/%3E%3Ccircle cx='188' cy='302' r='16' fill='%2364748B'/%3E%3Ccircle cx='256' cy='302' r='16' fill='%2364748B'/%3E%3Crect x='308' y='286' width='32' height='76' rx='12' fill='%234F46E5'/%3E%3Ccircle cx='188' cy='356' r='16' fill='%2364748B'/%3E%3Ccircle cx='256' cy='356' r='16' fill='%2364748B'/%3E%3C/svg%3E",
+"sizes": "512x512",
+"type": "image/svg+xml",
+"purpose": "any"
+},
+{
+"src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%234F46E5'/%3E%3Crect x='132' y='112' width='248' height='288' rx='36' fill='%23FFFFFF'/%3E%3Crect x='164' y='144' width='184' height='56' rx='12' fill='%23EEF2FF'/%3E%3Ccircle cx='188' cy='244' r='16' fill='%234F46E5'/%3E%3Ccircle cx='256' cy='244' r='16' fill='%234F46E5'/%3E%3Ccircle cx='324' cy='244' r='16' fill='%234F46E5'/%3E%3Ccircle cx='188' cy='302' r='16' fill='%2364748B'/%3E%3Ccircle cx='256' cy='302' r='16' fill='%2364748B'/%3E%3Crect x='308' y='286' width='32' height='76' rx='12' fill='%234F46E5'/%3E%3Ccircle cx='188' cy='356' r='16' fill='%2364748B'/%3E%3Ccircle cx='256' cy='356' r='16' fill='%2364748B'/%3E%3C/svg%3E",
+"sizes": "512x512",
+"type": "image/svg+xml",
+"purpose": "maskable"
+}
+]
 }
