@@ -2107,6 +2107,27 @@ function writeSheetJson_(ss, name, arr) {
                 return;
             }
 
+            // Simpan otomatis ke master Rekanan jika diisi manual & belum ada di daftar
+            let autoSavedRekanan = false;
+            if (!multiActive && rekananNama && rekananNama !== '-') {
+                const isDuplicate = rekananList.some(r =>
+                    r.nama.trim().toLowerCase() === rekananNama.toLowerCase() &&
+                    (r.npwp || '').trim() === (rekananNpwp || '-')
+                );
+                if (!isDuplicate) {
+                    rekananList.unshift({
+                        id: Date.now() + 1,
+                        nama: rekananNama,
+                        npwp: rekananNpwp || '-',
+                        alamat: ''
+                    });
+                    saveRekananToStorage();
+                    populateRekananDropdown();
+                    renderRekananList();
+                    autoSavedRekanan = true;
+                }
+            }
+
             const newRecord = {
                 id: Date.now(),
                 tanggal: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }),
@@ -2133,7 +2154,12 @@ function writeSheetJson_(ss, name, arr) {
             updateBadges();
             renderDashboard();
             resetForm();
-            showToast('Perhitungan berhasil disimpan ke Laporan & Rekonsiliasi!', 'success');
+            showToast(
+                autoSavedRekanan
+                    ? 'Perhitungan disimpan & rekanan baru otomatis masuk ke tab Rekanan!'
+                    : 'Perhitungan berhasil disimpan ke Laporan & Rekonsiliasi!',
+                'success'
+            );
         };
 
         // Manajemen Rekanan
@@ -2601,7 +2627,22 @@ function writeSheetJson_(ss, name, arr) {
                     <td class="py-3.5 px-4">${taxBadges}</td>
                     <td class="py-3.5 px-4 text-right font-medium text-[#0F172A] whitespace-nowrap tabular-nums">${formatRupiah(pagu)}</td>
                     <td class="py-3.5 px-4 text-right font-medium text-[#4F46E5] whitespace-nowrap tabular-nums">${formatRupiah(dpp)}</td>
-                    <td class="py-3.5 px-4 text-right font-semibold text-[#D97706] whitespace-nowrap tabular-nums">${formatRupiah(pajak)}</td>
+                    <td class="py-3.5 px-4 text-right whitespace-nowrap tabular-nums">
+                        ${Array.isArray(item.taxDetails) && item.taxDetails.length > 0
+                            ? `<div class="space-y-1">
+                                ${item.taxDetails.map(t => `
+                                    <div class="flex items-center justify-end gap-2 text-[12px]">
+                                        <span class="text-[#64748B]">${escapeHTML(stripTaxTariff(t.label))}:</span>
+                                        <span class="font-medium text-[#D97706]">${formatRupiah(t.amount || 0)}</span>
+                                    </div>
+                                `).join('')}
+                                ${item.taxDetails.length > 1
+                                    ? `<div class="pt-1 border-t border-[#E2E8F0] text-[12px] font-bold text-[#0F172A]">Total: ${formatRupiah(pajak)}</div>`
+                                    : ''}
+                               </div>`
+                            : `<span class="font-semibold text-[#D97706]">${formatRupiah(pajak)}</span>`
+                        }
+                    </td>
                     <td class="py-3.5 px-4 text-right font-semibold text-[#16A34A] whitespace-nowrap tabular-nums">${formatRupiah(bersih)}</td>
                     <td class="py-3.5 px-4 text-center">
                         <button type="button" onclick="deleteRecord(${item.id})" title="Hapus Baris"
@@ -2646,27 +2687,67 @@ function writeSheetJson_(ss, name, arr) {
                 return;
             }
 
-            const escapeHtmlCell = val => String(val ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
-
-            const formatExcelNumber = num => Math.round(Number(num) || 0).toLocaleString('id-ID');
+            const escapeCsvCell = val => {
+                const str = String(val ?? '').replace(/\r?\n/g, ' ');
+                return `"${str.replace(/"/g, '""')}"`;
+            };
 
             let sumPagu = 0;
             let sumDpp = 0;
+            let sumPpn = 0;
+            let sumPph21 = 0;
+            let sumPph22 = 0;
+            let sumPph23 = 0;
+            let sumPph42 = 0;
+            let sumPb1 = 0;
             let sumPajak = 0;
             let sumBersih = 0;
 
-            const bodyRowsHtml = taxRecords.map((item, index) => {
+            const rows = [
+                ['LAPORAN PERHITUNGAN PAJAK KEGIATAN'],
+                [`Dicetak: ${new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })}`],
+                [],
+                [
+                    'No', 'Tanggal', 'Kategori', 'Nama Kegiatan', 'Nama Rekanan', 'NPWP',
+                    'Jenis Pajak', 'Nilai Pagu', 'DPP',
+                    'PPN', 'PPh Pasal 21', 'PPh Pasal 22', 'PPh Pasal 23', 'PPh Final 4(2)', 'Pajak Restoran / PB1',
+                    'Total Potongan Pajak', 'Nilai Bersih'
+                ]
+            ];
+
+            taxRecords.forEach((item, index) => {
                 const pagu = Math.round(item.pagu || 0);
                 const dpp = Math.round(item.dpp || item.pagu || 0);
                 const pajak = Math.round(item.nominalPajak || 0);
                 const bersih = Math.round(item.nilaiBersih || 0);
 
+                let nomPpn = 0;
+                let nomPph21 = 0;
+                let nomPph22 = 0;
+                let nomPph23 = 0;
+                let nomPph42 = 0;
+                let nomPb1 = 0;
+
+                if (Array.isArray(item.taxDetails)) {
+                    item.taxDetails.forEach(td => {
+                        const amt = Math.round(td.amount || 0);
+                        if (td.value === 'ppn') nomPpn += amt;
+                        else if (td.value === 'pph21') nomPph21 += amt;
+                        else if (td.value === 'pph22') nomPph22 += amt;
+                        else if (td.value === 'pph23') nomPph23 += amt;
+                        else if (td.value && td.value.startsWith('pph42')) nomPph42 += amt;
+                        else if (td.value === 'pb1') nomPb1 += amt;
+                    });
+                }
+
                 sumPagu += pagu;
                 sumDpp += dpp;
+                sumPpn += nomPpn;
+                sumPph21 += nomPph21;
+                sumPph22 += nomPph22;
+                sumPph23 += nomPph23;
+                sumPph42 += nomPph42;
+                sumPb1 += nomPb1;
                 sumPajak += pajak;
                 sumBersih += bersih;
 
@@ -2675,87 +2756,56 @@ function writeSheetJson_(ss, name, arr) {
                     : '-';
                 const katLabel = item.kategori ? item.kategori.toUpperCase() : '-';
 
-                return `
-                    <tr>
-                        <td style="text-align:center;">${index + 1}</td>
-                        <td style="text-align:center;">${escapeHtmlCell(item.tanggal)}</td>
-                        <td style="text-align:center;">${escapeHtmlCell(katLabel)}</td>
-                        <td>${escapeHtmlCell(item.namaKegiatan)}</td>
-                        <td>${escapeHtmlCell(item.rekananNama || '-')}</td>
-                        <td style="mso-number-format:'\\@';">${escapeHtmlCell(item.rekananNpwp || '-')}</td>
-                        <td>${escapeHtmlCell(jenisPajakStr)}</td>
-                        <td style="text-align:right;">${formatExcelNumber(pagu)}</td>
-                        <td style="text-align:right;">${formatExcelNumber(dpp)}</td>
-                        <td style="text-align:right;">${formatExcelNumber(pajak)}</td>
-                        <td style="text-align:right;">${formatExcelNumber(bersih)}</td>
-                    </tr>
-                `;
-            }).join('');
+                rows.push([
+                    index + 1,
+                    item.tanggal || '-',
+                    katLabel,
+                    item.namaKegiatan || '-',
+                    item.rekananNama || '-',
+                    item.rekananNpwp || '-',
+                    jenisPajakStr,
+                    pagu,
+                    dpp,
+                    nomPpn,
+                    nomPph21,
+                    nomPph22,
+                    nomPph23,
+                    nomPph42,
+                    nomPb1,
+                    pajak,
+                    bersih
+                ]);
+            });
 
-            const tableDocumentHtml = `
-                <html xmlns:o="urn:schemas-microsoft-com:office:office"
-                      xmlns:x="urn:schemas-microsoft-com:office:excel"
-                      xmlns="http://www.w3.org/TR/REC-html40">
-                <head>
-                    <meta charset="UTF-8">
-                    <style>
-                        body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11pt; color: #0F172A; }
-                        .title { font-size: 14pt; font-weight: 700; text-align: center; margin-bottom: 4px; }
-                        .subtitle { font-size: 11pt; font-weight: 600; text-align: center; margin-bottom: 14px; color: #475569; }
-                        table { border-collapse: collapse; width: 100%; }
-                        th { background-color: #4F46E5; color: #ffffff; font-weight: 700; border: 1px solid #1E293B; padding: 7px 9px; text-align: center; }
-                        td { border: 1px solid #94A3B8; padding: 6px 8px; vertical-align: middle; }
-                        tr:nth-child(even) td { background-color: #F8FAFC; }
-                        .total-row td { background-color: #EEF2FF; font-weight: 700; border-top: 2px solid #1E293B; }
-                    </style>
-                </head>
-                <body>
-                    <div class="title">LAPORAN PERHITUNGAN PAJAK KEGIATAN</div>
-                    <div class="subtitle">Dicetak: ${escapeHtmlCell(new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }))}</div>
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>No</th>
-                                <th>Tanggal</th>
-                                <th>Kategori</th>
-                                <th>Nama Kegiatan</th>
-                                <th>Nama Rekanan</th>
-                                <th>NPWP</th>
-                                <th>Jenis Pajak</th>
-                                <th>Nilai Pagu</th>
-                                <th>DPP</th>
-                                <th>Potongan Pajak</th>
-                                <th>Nilai Bersih</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${bodyRowsHtml}
-                        </tbody>
-                        <tfoot>
-                            <tr class="total-row">
-                                <td colspan="7" style="text-align:right;">JUMLAH / TOTAL</td>
-                                <td style="text-align:right;">${formatExcelNumber(sumPagu)}</td>
-                                <td style="text-align:right;">${formatExcelNumber(sumDpp)}</td>
-                                <td style="text-align:right;">${formatExcelNumber(sumPajak)}</td>
-                                <td style="text-align:right;">${formatExcelNumber(sumBersih)}</td>
-                            </tr>
-                        </tfoot>
-                    </table>
-                </body>
-                </html>
-            `;
+            rows.push([
+                '', '', '', '', '', '', 'JUMLAH / TOTAL',
+                sumPagu,
+                sumDpp,
+                sumPpn,
+                sumPph21,
+                sumPph22,
+                sumPph23,
+                sumPph42,
+                sumPb1,
+                sumPajak,
+                sumBersih
+            ]);
 
-            const blob = new Blob(['\ufeff' + tableDocumentHtml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+            const csvContent = 'sep=;\r\n' + rows
+                .map(row => row.map(escapeCsvCell).join(';'))
+                .join('\r\n');
+
+            const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
-            link.download = `Laporan_Pajak_${new Date().toISOString().slice(0, 10)}.xls`;
+            link.download = `Laporan_Pajak_${new Date().toISOString().slice(0, 10)}.csv`;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
             URL.revokeObjectURL(url);
 
-            showToast('File tabel laporan berhasil diunduh!', 'success');
+            showToast('File laporan (.csv) berhasil diunduh dan siap dibuka di Excel/HP!', 'success');
         };
 
         // ==================== REKONSILIASI PAJAK ====================
@@ -3032,19 +3082,30 @@ function writeSheetJson_(ss, name, arr) {
             const selectedMonth = (document.getElementById('rekon-export-month')?.value || 'OKTOBER').toUpperCase();
             const exportYear = new Date().getFullYear();
 
-            const escapeHtmlCell = val => String(val ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
-
-            const formatExcelNumber = num => Math.round(Number(num) || 0).toLocaleString('id-ID');
+            const escapeCsvCell = val => {
+                const str = String(val ?? '').replace(/\r?\n/g, ' ');
+                return `"${str.replace(/"/g, '""')}"`;
+            };
 
             let sumSp2d = 0;
             let sumBelanja = 0;
             let sumPajak = 0;
 
-            const tableRowsHtml = entries.map((entry, idx) => {
+            const rows = [
+                ['KERTAS KERJA REKONSILIASI PAJAK PUSAT KE REKENING KAS NEGARA'],
+                ['BERDASARKAN TRANSAKSI PENGELUARAN ATAS BEBAN APBD'],
+                ['KAB. SAMBAS'],
+                [`BULAN ${selectedMonth} TAHUN ${exportYear}`],
+                [],
+                [
+                    'NO', 'OPD', 'NOMOR SP2D', 'TANGGAL', 'NILAI SP2D', 'NILAI BELANJA',
+                    'URAIAN KEGIATAN', 'NAMA REKANAN', 'NPWP REKANAN', 'KODE AKUN',
+                    'JENIS PAJAK', 'JUMLAH POTONGAN PAJAK', 'TANGGAL SETOR',
+                    'KODE BILLING', 'NTPN', 'NTB', 'KETERANGAN'
+                ]
+            ];
+
+            entries.forEach((entry, idx) => {
                 const m = entry.meta;
                 const sp2d = Math.round(Number(m.nilaiSp2d) || 0);
                 const belanja = Math.round(Number(m.nilaiBelanja) || 0);
@@ -3054,107 +3115,51 @@ function writeSheetJson_(ss, name, arr) {
                 sumBelanja += belanja;
                 sumPajak += pajak;
 
-                return `
-                    <tr>
-                        <td style="text-align:center;">${idx + 1}</td>
-                        <td>${escapeHtmlCell(m.opd)}</td>
-                        <td style="mso-number-format:'\\@';">${escapeHtmlCell(m.nomorSp2d)}</td>
-                        <td style="text-align:center;">${escapeHtmlCell(m.tanggal)}</td>
-                        <td style="text-align:right;">${formatExcelNumber(sp2d)}</td>
-                        <td style="text-align:right;">${formatExcelNumber(belanja)}</td>
-                        <td>${escapeHtmlCell(entry.uraianKegiatan)}</td>
-                        <td>${escapeHtmlCell(entry.namaRekanan)}</td>
-                        <td style="mso-number-format:'\\@';">${escapeHtmlCell(entry.npwpRekanan)}</td>
-                        <td style="text-align:center; mso-number-format:'\\@';">${escapeHtmlCell(m.kodeAkun)}</td>
-                        <td style="text-align:center;">${escapeHtmlCell(entry.taxLabel)}</td>
-                        <td style="text-align:right;">${formatExcelNumber(pajak)}</td>
-                        <td style="text-align:center;">${escapeHtmlCell(m.tanggalSetor)}</td>
-                        <td style="mso-number-format:'\\@';">${escapeHtmlCell(m.kodeBilling)}</td>
-                        <td style="mso-number-format:'\\@';">${escapeHtmlCell(m.ntpn)}</td>
-                        <td style="mso-number-format:'\\@';">${escapeHtmlCell(m.ntb)}</td>
-                        <td>${escapeHtmlCell(m.keterangan)}</td>
-                    </tr>
-                `;
-            }).join('');
+                rows.push([
+                    idx + 1,
+                    m.opd || '',
+                    m.nomorSp2d || '',
+                    m.tanggal || '',
+                    sp2d,
+                    belanja,
+                    entry.uraianKegiatan || '',
+                    entry.namaRekanan || '',
+                    entry.npwpRekanan || '',
+                    m.kodeAkun || '',
+                    entry.taxLabel || '',
+                    pajak,
+                    m.tanggalSetor || '',
+                    m.kodeBilling || '',
+                    m.ntpn || '',
+                    m.ntb || '',
+                    m.keterangan || ''
+                ]);
+            });
 
-            const tableDocumentHtml = `
-                <html xmlns:o="urn:schemas-microsoft-com:office:office"
-                      xmlns:x="urn:schemas-microsoft-com:office:excel"
-                      xmlns="http://www.w3.org/TR/REC-html40">
-                <head>
-                    <meta charset="UTF-8">
-                    <style>
-                        body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11pt; color: #0F172A; }
-                        .header-lines { text-align: center; margin-bottom: 14px; }
-                        .header-line-1 { font-size: 13pt; font-weight: 700; }
-                        .header-line-2 { font-size: 11pt; font-weight: 700; }
-                        .header-line-3 { font-size: 11pt; font-weight: 700; }
-                        .header-line-4 { font-size: 11pt; font-weight: 700; margin-top: 2px; }
-                        table { border-collapse: collapse; width: 100%; }
-                        th { background-color: #4F46E5; color: #ffffff; font-weight: 700; border: 1px solid #1E293B; padding: 7px 8px; text-align: center; }
-                        td { border: 1px solid #94A3B8; padding: 6px 8px; vertical-align: middle; }
-                        tr:nth-child(even) td { background-color: #F8FAFC; }
-                        .total-row td { background-color: #EEF2FF; font-weight: 700; border-top: 2px solid #1E293B; }
-                    </style>
-                </head>
-                <body>
-                    <div class="header-lines">
-                        <div class="header-line-1">KERTAS KERJA REKONSILIAASI PAJAK PUSAT KE REKENING KAS NEGARA</div>
-                        <div class="header-line-2">BERDASARKAN TRANSAKSI PENGELUARAN ATAS BEBAN APBD</div>
-                        <div class="header-line-3">KAB. SAMBAS</div>
-                        <div class="header-line-4">BULAN ${escapeHtmlCell(selectedMonth)} TAHUN ${escapeHtmlCell(exportYear)}</div>
-                    </div>
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>NO</th>
-                                <th>OPD</th>
-                                <th>NOMOR SP2D</th>
-                                <th>TANGGAL</th>
-                                <th>NILAI SP2D</th>
-                                <th>NILAI BELANJA</th>
-                                <th>URAIAN KEGIATAN</th>
-                                <th>NAMA REKANAN</th>
-                                <th>NPWP REKANAN</th>
-                                <th>KODE AKUN</th>
-                                <th>JENIS PAJAK</th>
-                                <th>JUMLAH POTONGAN PAJAK</th>
-                                <th>TANGGAL SETOR</th>
-                                <th>KODE BILLING</th>
-                                <th>NTPN</th>
-                                <th>NTB</th>
-                                <th>KETERANGAN</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${tableRowsHtml}
-                        </tbody>
-                        <tfoot>
-                            <tr class="total-row">
-                                <td colspan="4" style="text-align:right;">JUMLAH / TOTAL</td>
-                                <td style="text-align:right;">${formatExcelNumber(sumSp2d)}</td>
-                                <td style="text-align:right;">${formatExcelNumber(sumBelanja)}</td>
-                                <td colspan="5"></td>
-                                <td style="text-align:right;">${formatExcelNumber(sumPajak)}</td>
-                                <td colspan="5"></td>
-                            </tr>
-                        </tfoot>
-                    </table>
-                </body>
-                </html>
-            `;
+            rows.push([
+                '', '', '', 'JUMLAH / TOTAL',
+                sumSp2d,
+                sumBelanja,
+                '', '', '', '', '',
+                sumPajak,
+                '', '', '', '', ''
+            ]);
 
-            const blob = new Blob(['\ufeff' + tableDocumentHtml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+            const csvContent = 'sep=;\r\n' + rows
+                .map(row => row.map(escapeCsvCell).join(';'))
+                .join('\r\n');
+
+            const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
-            link.download = `Rekonsiliasi_Pajak_${selectedMonth}_${exportYear}.xls`;
+            link.download = `Rekonsiliasi_Pajak_${selectedMonth}_${exportYear}.csv`;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
             URL.revokeObjectURL(url);
 
-            showToast(`File tabel rekonsiliasi (${selectedMonth} ${exportYear}) berhasil diunduh!`, 'success');
+            showToast(`File rekonsiliasi (${selectedMonth} ${exportYear}) berhasil diunduh (.csv)!`, 'success');
         };
 
         // ==================== GOOGLE SPREADSHEET SYNC ====================
