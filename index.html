@@ -597,10 +597,16 @@
                                         Konsultasi Konstruksi
                                     </div>
                                 </label>
-                                <label class="cursor-pointer sm:col-span-2">
+                                <label class="cursor-pointer">
                                     <input type="radio" name="kategori-belanja" value="konstruksi" onchange="handleCategoryChange('konstruksi')" class="peer sr-only">
                                     <div class="ui-option-pill py-2.5 px-3 text-center">
                                         Pekerjaan Konstruksi
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="kategori-belanja" value="honorarium" onchange="handleCategoryChange('honorarium')" class="peer sr-only">
+                                    <div class="ui-option-pill py-2.5 px-3 text-center">
+                                        Belanja Honorarium
                                     </div>
                                 </label>
                             </div>
@@ -615,6 +621,23 @@
                                     <option value="pph42_menengah">SBU Menengah — Tarif 2,65%</option>
                                     <option value="pph42_besar">SBU Besar — Tarif 2,65%</option>
                                     <option value="pph42_non">Non-SBU (Tanpa Sertifikat) — Tarif 4%</option>
+                                </select>
+                            </div>
+
+                            <!-- Pilihan Skema PPh 21 Final / TER (Muncul saat Belanja Honorarium dipilih & bukan multi-penerima) -->
+                            <div id="honorarium-scheme-wrapper" class="hidden mt-2.5 p-3 rounded-lg bg-[#EEF2FF] border border-[#E0E7FF]">
+                                <label for="select-honorarium-scheme" class="block text-[12px] font-semibold text-[#3730A3] mb-1.5">
+                                    Skema Pemotongan PPh Pasal 21 (Penerima Tunggal / Seragam)
+                                </label>
+                                <select id="select-honorarium-scheme" onchange="calculateTax()" class="w-full ui-input ui-input-sm">
+                                    <option value="final_gol12">PPh 21 Final ASN/TNI/Polri — Golongan I &amp; II (0%)</option>
+                                    <option value="final_gol3" selected>PPh 21 Final ASN/TNI/Polri — Golongan III (5%)</option>
+                                    <option value="final_gol4">PPh 21 Final ASN/TNI/Polri — Golongan IV / Pejabat (15%)</option>
+                                    <option value="narasumber">Non-ASN / Narasumber (Pasal 17 × 50% = 2,5%)</option>
+                                    <option value="ter_a">TER Bulanan Kategori A (PMK 168/2023)</option>
+                                    <option value="ter_b">TER Bulanan Kategori B (PMK 168/2023)</option>
+                                    <option value="ter_c">TER Bulanan Kategori C (PMK 168/2023)</option>
+                                    <option value="ter_harian">TER Harian Non-ASN</option>
                                 </select>
                             </div>
 
@@ -694,11 +717,11 @@
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                 <label class="tax-option-card flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-lg border border-[#E2E8F0] bg-white transition-colors">
                                     <div class="flex items-center gap-2.5 min-w-0">
-                                        <input type="checkbox" value="ppn" data-label="PPN (11%)" data-rate="0.11" onchange="calculateTax()"
+                                        <input type="checkbox" value="pph21" data-label="PPh Pasal 21" data-rate="0.05" onchange="calculateTax()"
                                             class="tax-checkbox w-4 h-4 rounded accent-[#4F46E5] shrink-0">
-                                        <span class="text-[13px] font-medium text-[#0F172A] truncate">PPN (11%)</span>
+                                        <span id="pph21-card-label" class="text-[13px] font-medium text-[#0F172A] truncate">PPh Pasal 21</span>
                                     </div>
-                                    <span class="text-[11px] text-[#64748B] shrink-0">DPP 100/111</span>
+                                    <span id="pph21-card-badge" class="text-[11px] text-[#64748B] shrink-0">Honorarium</span>
                                 </label>
 
                                 <label class="tax-option-card flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-lg border border-[#E2E8F0] bg-white transition-colors">
@@ -1687,9 +1710,13 @@ function writeSheetJson_(ss, name, arr) {
         window.handleCategoryChange = function(category) {
             const hint = document.getElementById('category-hint');
             const sbuWrapper = document.getElementById('konstruksi-sbu-wrapper');
+            const honorSchemeWrapper = document.getElementById('honorarium-scheme-wrapper');
 
             if (sbuWrapper) {
                 sbuWrapper.classList.toggle('hidden', category !== 'konstruksi');
+            }
+            if (honorSchemeWrapper) {
+                honorSchemeWrapper.classList.toggle('hidden', category !== 'honorarium' || isMultiHonorariumActive());
             }
 
             if (category === 'barang') {
@@ -1708,6 +1735,9 @@ function writeSheetJson_(ss, name, arr) {
                 const sbuValue = document.getElementById('select-konstruksi-sbu')?.value || 'pph42_kecil';
                 applyLockedTaxSelection(['ppn', sbuValue]);
                 if (hint) hint.textContent = 'Pekerjaan Konstruksi: otomatis memilih PPN (11%) & PPh Final Pasal 4(2) sesuai kualifikasi SBU/Non-SBU.';
+            } else if (category === 'honorarium') {
+                applyLockedTaxSelection(['pph21']);
+                if (hint) hint.textContent = 'Belanja Honorarium: otomatis memilih PPh Pasal 21 (Final ASN Gol I-IV atau TER/Narasumber). Pilihan lain dikunci.';
             }
 
             calculateTax();
@@ -1825,52 +1855,101 @@ function writeSheetJson_(ss, name, arr) {
                 { max: 8850000, rate: 0.01 },
                 { max: 9800000, rate: 0.0125 },
                 { max: 10950000, rate: 0.015 },
+                { max: 11200000, rate: 0.0175 },
                 { max: 12050000, rate: 0.02 },
-                { max: 13450000, rate: 0.025 },
-                { max: 14800000, rate: 0.03 },
-                { max: 16450000, rate: 0.04 },
-                { max: 18300000, rate: 0.05 },
-                { max: 20500000, rate: 0.06 },
-                { max: 22950000, rate: 0.07 },
-                { max: 25850000, rate: 0.08 },
-                { max: 29100000, rate: 0.09 },
-                { max: 32650000, rate: 0.10 },
-                { max: 36950000, rate: 0.11 },
-                { max: 41650000, rate: 0.12 },
-                { max: 47150000, rate: 0.13 },
-                { max: 53400000, rate: 0.14 },
-                { max: 60600000, rate: 0.15 },
-                { max: 69650000, rate: 0.16 },
-                { max: 80650000, rate: 0.17 },
-                { max: 94400000, rate: 0.18 },
-                { max: 112000000, rate: 0.19 },
-                { max: 135000000, rate: 0.20 },
-                { max: 165000000, rate: 0.21 },
-                { max: 205000000, rate: 0.22 },
-                { max: 255000000, rate: 0.23 },
-                { max: 315000000, rate: 0.24 },
-                { max: 390000000, rate: 0.25 },
-                { max: 480000000, rate: 0.26 },
-                { max: 590000000, rate: 0.27 },
-                { max: 720000000, rate: 0.28 },
-                { max: Infinity, rate: 0.29 }
+                { max: 12950000, rate: 0.03 },
+                { max: 14150000, rate: 0.04 },
+                { max: 15550000, rate: 0.05 },
+                { max: 17050000, rate: 0.06 },
+                { max: 19500000, rate: 0.07 },
+                { max: 22700000, rate: 0.08 },
+                { max: 26600000, rate: 0.09 },
+                { max: 28100000, rate: 0.10 },
+                { max: 30100000, rate: 0.11 },
+                { max: 32600000, rate: 0.12 },
+                { max: 35400000, rate: 0.13 },
+                { max: 38900000, rate: 0.14 },
+                { max: 43000000, rate: 0.15 },
+                { max: 47400000, rate: 0.16 },
+                { max: 51200000, rate: 0.17 },
+                { max: 55800000, rate: 0.18 },
+                { max: 60400000, rate: 0.19 },
+                { max: 66700000, rate: 0.20 },
+                { max: 74500000, rate: 0.21 },
+                { max: 83200000, rate: 0.22 },
+                { max: 95000000, rate: 0.23 },
+                { max: 110000000, rate: 0.24 },
+                { max: 134000000, rate: 0.25 },
+                { max: 169000000, rate: 0.26 },
+                { max: 221000000, rate: 0.27 },
+                { max: 290000000, rate: 0.28 },
+                { max: 390000000, rate: 0.29 },
+                { max: 510000000, rate: 0.30 },
+                { max: 663000000, rate: 0.31 },
+                { max: 850000000, rate: 0.32 },
+                { max: 1090000000, rate: 0.33 },
+                { max: Infinity, rate: 0.34 }
             ]
         };
 
         function getTerMonthlyRate(category, bruto) {
             const brackets = TER_MONTHLY_BRACKETS[category] || TER_MONTHLY_BRACKETS.A;
             const found = brackets.find(b => bruto <= b.max);
-            return found ? found.rate : 0;
+            return found ? found.rate : 0.34;
         }
 
         function getTerDailyRate(bruto) {
             if (bruto <= 450000) return 0;
             if (bruto <= 2500000) return 0.005;
-            return 0.05;
+            return 0.025;
         }
 
         function isMultiHonorariumActive() {
             return Boolean(document.getElementById('toggle-multi-honorarium')?.checked);
+        }
+
+        function computeSingleHonorariumScheme(bruto) {
+            const scheme = document.getElementById('select-honorarium-scheme')?.value || 'final_gol3';
+            let rate = 0;
+            let label = 'PPh Pasal 21';
+            let isFinal = false;
+
+            if (scheme === 'final_gol12') {
+                rate = 0;
+                label = 'PPh 21 Final Gol. I/II (0%)';
+                isFinal = true;
+            } else if (scheme === 'final_gol3') {
+                rate = 0.05;
+                label = 'PPh 21 Final Gol. III (5%)';
+                isFinal = true;
+            } else if (scheme === 'final_gol4') {
+                rate = 0.15;
+                label = 'PPh 21 Final Gol. IV (15%)';
+                isFinal = true;
+            } else if (scheme === 'narasumber') {
+                rate = 0.025;
+                label = 'PPh 21 Narasumber (2,5%)';
+            } else if (scheme === 'ter_a') {
+                rate = getTerMonthlyRate('A', bruto);
+                label = `PPh 21 TER A (${(rate * 100).toFixed(2)}%)`;
+            } else if (scheme === 'ter_b') {
+                rate = getTerMonthlyRate('B', bruto);
+                label = `PPh 21 TER B (${(rate * 100).toFixed(2)}%)`;
+            } else if (scheme === 'ter_c') {
+                rate = getTerMonthlyRate('C', bruto);
+                label = `PPh 21 TER C (${(rate * 100).toFixed(2)}%)`;
+            } else if (scheme === 'ter_harian') {
+                rate = getTerDailyRate(bruto);
+                label = `PPh 21 TER Harian (${(rate * 100).toFixed(2)}%)`;
+            }
+
+            return {
+                scheme,
+                rate,
+                label,
+                isFinal,
+                amount: bruto * rate
+            };
         }
 
         window.handleMultiHonorariumToggle = function(checked) {
@@ -1883,6 +1962,8 @@ function writeSheetJson_(ss, name, arr) {
             if (paguInput) paguInput.required = !checked;
 
             if (checked) {
+                const honorRadio = document.querySelector('input[name="kategori-belanja"][value="honorarium"]');
+                if (honorRadio) honorRadio.checked = true;
                 const listEl = document.getElementById('honorarium-recipients-list');
                 if (listEl && listEl.children.length === 0) {
                     addHonorariumRecipientRow();
@@ -1905,7 +1986,7 @@ function writeSheetJson_(ss, name, arr) {
             const namaVal = escapeHTML(initialData?.nama || '');
             const nikVal = escapeHTML(initialData?.nikNpwp || '');
             const brutoVal = initialData?.bruto ? Number(initialData.bruto).toLocaleString('id-ID') : '';
-            const schemeVal = initialData?.scheme || 'ter_a';
+            const schemeVal = initialData?.scheme || 'final_gol3';
             const manualRateVal = initialData?.manualRate ?? 2.5;
 
             row.innerHTML = `
@@ -1931,6 +2012,10 @@ function writeSheetJson_(ss, name, arr) {
                     </div>
                     <select data-field="scheme" onchange="handleRecipientSchemeChange('${rowId}')"
                         class="w-full ui-input ui-input-sm">
+                        <option value="final_gol12" ${schemeVal === 'final_gol12' ? 'selected' : ''}>Final ASN Gol. I/II (0%)</option>
+                        <option value="final_gol3" ${schemeVal === 'final_gol3' ? 'selected' : ''}>Final ASN Gol. III (5%)</option>
+                        <option value="final_gol4" ${schemeVal === 'final_gol4' ? 'selected' : ''}>Final ASN Gol. IV (15%)</option>
+                        <option value="narasumber" ${schemeVal === 'narasumber' ? 'selected' : ''}>Narasumber Non-ASN (2,5%)</option>
                         <option value="ter_a" ${schemeVal === 'ter_a' ? 'selected' : ''}>TER Bulanan A</option>
                         <option value="ter_b" ${schemeVal === 'ter_b' ? 'selected' : ''}>TER Bulanan B</option>
                         <option value="ter_c" ${schemeVal === 'ter_c' ? 'selected' : ''}>TER Bulanan C</option>
@@ -1988,13 +2073,29 @@ function writeSheetJson_(ss, name, arr) {
                 const nikNpwp = row.querySelector('[data-field="nik"]')?.value.trim() || '-';
                 const brutoRaw = row.querySelector('[data-field="bruto"]')?.value || '';
                 const bruto = Number(brutoRaw.replace(/\D/g, '')) || 0;
-                const scheme = row.querySelector('[data-field="scheme"]')?.value || 'ter_a';
+                const scheme = row.querySelector('[data-field="scheme"]')?.value || 'final_gol3';
                 const manualRatePct = parseFloat(row.querySelector('[data-field="manualRate"]')?.value) || 0;
 
                 let rate = 0;
                 let schemeLabel = '';
+                let isFinal = false;
 
-                if (scheme === 'ter_a') {
+                if (scheme === 'final_gol12') {
+                    rate = 0;
+                    schemeLabel = 'Final Gol. I/II (0%)';
+                    isFinal = true;
+                } else if (scheme === 'final_gol3') {
+                    rate = 0.05;
+                    schemeLabel = 'Final Gol. III (5%)';
+                    isFinal = true;
+                } else if (scheme === 'final_gol4') {
+                    rate = 0.15;
+                    schemeLabel = 'Final Gol. IV (15%)';
+                    isFinal = true;
+                } else if (scheme === 'narasumber') {
+                    rate = 0.025;
+                    schemeLabel = 'Narasumber (2,5%)';
+                } else if (scheme === 'ter_a') {
                     rate = getTerMonthlyRate('A', bruto);
                     schemeLabel = `TER A (${(rate * 100).toFixed(2)}%)`;
                 } else if (scheme === 'ter_b') {
@@ -2032,6 +2133,7 @@ function writeSheetJson_(ss, name, arr) {
                     bruto,
                     scheme,
                     schemeLabel,
+                    isFinal,
                     rate,
                     pph21,
                     netto
@@ -2045,7 +2147,11 @@ function writeSheetJson_(ss, name, arr) {
             if (pph21El) pph21El.textContent = formatRupiah(totalPph21);
             if (nettoEl) nettoEl.textContent = formatRupiah(totalNetto);
 
-            return { recipients, totalBruto, totalPph21, totalNetto };
+            const hasFinal = recipients.some(r => r.isFinal && r.pph21 > 0);
+            const hasNonFinal = recipients.some(r => !r.isFinal && r.pph21 > 0);
+            const isFinalDominant = hasFinal && !hasNonFinal;
+
+            return { recipients, totalBruto, totalPph21, totalNetto, isFinalDominant };
         }
 
         window.openHonorDetailModal = function(recordId) {
@@ -2086,6 +2192,10 @@ function writeSheetJson_(ss, name, arr) {
             const multiActive = isMultiHonorariumActive();
             const honorSummary = multiActive ? computeHonorariumRecipients() : null;
             const pagu = multiActive ? honorSummary.totalBruto : getRawPagu();
+            const activeCategory = document.querySelector('input[name="kategori-belanja"]:checked')?.value || 'barang';
+
+            const pph21LabelEl = document.getElementById('pph21-card-label');
+            const pph21BadgeEl = document.getElementById('pph21-card-badge');
 
             const checkedBoxes = Array.from(document.querySelectorAll('.tax-checkbox:checked'));
             const hasPpn = checkedBoxes.some(cb => cb.value === 'ppn');
@@ -2094,15 +2204,33 @@ function writeSheetJson_(ss, name, arr) {
 
             let nominalPajak = 0;
             const selectedTaxes = checkedBoxes.map(cb => {
-                if (multiActive && cb.value === 'pph21') {
-                    const amount = honorSummary.totalPph21;
-                    nominalPajak += amount;
-                    return {
-                        value: 'pph21',
-                        label: 'PPh Pasal 21 (TER / Multi-Penerima)',
-                        rate: pagu > 0 ? amount / pagu : 0,
-                        amount
-                    };
+                if (cb.value === 'pph21') {
+                    if (multiActive) {
+                        const amount = honorSummary.totalPph21;
+                        nominalPajak += amount;
+                        if (pph21LabelEl) pph21LabelEl.textContent = 'PPh Pasal 21 (Multi-Penerima)';
+                        if (pph21BadgeEl) pph21BadgeEl.textContent = 'Final / TER';
+                        return {
+                            value: 'pph21',
+                            label: 'PPh Pasal 21 (TER / Multi-Penerima)',
+                            isFinalPph21: honorSummary.isFinalDominant,
+                            rate: pagu > 0 ? amount / pagu : 0,
+                            amount
+                        };
+                    }
+                    if (activeCategory === 'honorarium') {
+                        const singleHonor = computeSingleHonorariumScheme(pagu);
+                        nominalPajak += singleHonor.amount;
+                        if (pph21LabelEl) pph21LabelEl.textContent = singleHonor.label;
+                        if (pph21BadgeEl) pph21BadgeEl.textContent = singleHonor.isFinal ? 'Final PP 80' : 'TER / Psl 17';
+                        return {
+                            value: 'pph21',
+                            label: singleHonor.label,
+                            isFinalPph21: singleHonor.isFinal,
+                            rate: singleHonor.rate,
+                            amount: singleHonor.amount
+                        };
+                    }
                 }
                 const rate = parseFloat(cb.dataset.rate) || 0;
                 const amount = dpp * rate;
@@ -2114,6 +2242,11 @@ function writeSheetJson_(ss, name, arr) {
                     amount
                 };
             });
+
+            if (!checkedBoxes.some(cb => cb.value === 'pph21')) {
+                if (pph21LabelEl) pph21LabelEl.textContent = 'PPh Pasal 21';
+                if (pph21BadgeEl) pph21BadgeEl.textContent = 'Honorarium';
+            }
 
             const nilaiBersih = Math.max(0, pagu - nominalPajak);
 
@@ -2209,6 +2342,7 @@ function writeSheetJson_(ss, name, arr) {
                 taxDetails: selectedTaxes.map(t => ({
                     value: t.value,
                     label: t.label,
+                    isFinalPph21: Boolean(t.isFinalPph21),
                     amount: t.amount
                 })),
                 honorariumRecipients: multiActive ? honorSummary.recipients : null,
@@ -2487,6 +2621,7 @@ function writeSheetJson_(ss, name, arr) {
                 catering: { label: 'Belanja Catering', count: 0, pagu: 0, bar: 'bg-[#0EA5E9]' },
                 konsultasi_konstruksi: { label: 'Konsultasi Konstruksi', count: 0, pagu: 0, bar: 'bg-[#818CF8]' },
                 konstruksi: { label: 'Pekerjaan Konstruksi', count: 0, pagu: 0, bar: 'bg-[#A5B4FC]' },
+                honorarium: { label: 'Belanja Honorarium', count: 0, pagu: 0, bar: 'bg-[#3730A3]' },
                 lainnya: { label: 'Umum / Lainnya', count: 0, pagu: 0, bar: 'bg-[#94A3B8]' }
             };
 
@@ -2630,7 +2765,9 @@ function writeSheetJson_(ss, name, arr) {
                                         ? 'Konsultasi Konstruksi'
                                         : item.kategori === 'konstruksi'
                                             ? 'Pekerjaan Konstruksi'
-                                            : 'Umum';
+                                            : item.kategori === 'honorarium'
+                                                ? 'Honorarium'
+                                                : 'Umum';
                         return `
                             <tr class="hover:bg-[#F8FAFC] transition-colors">
                                 <td class="py-3.5 px-5">
@@ -2729,7 +2866,9 @@ function writeSheetJson_(ss, name, arr) {
                                 ? '<span class="ml-1.5 ui-badge ui-badge-info">Konsultasi Konstruksi</span>'
                                 : item.kategori === 'konstruksi'
                                     ? '<span class="ml-1.5 ui-badge ui-badge-info">Konstruksi</span>'
-                                    : '';
+                                    : item.kategori === 'honorarium'
+                                        ? '<span class="ml-1.5 ui-badge ui-badge-indigo">Honorarium</span>'
+                                        : '';
 
                 const honorBtn = Array.isArray(item.honorariumRecipients) && item.honorariumRecipients.length > 0
                     ? `<button type="button" onclick="openHonorDetailModal(${item.id})" class="mt-1.5 inline-flex items-center gap-1 ui-badge ui-badge-indigo hover:opacity-85">
@@ -2937,6 +3076,7 @@ function writeSheetJson_(ss, name, arr) {
         const DEFAULT_KODE_AKUN = {
             ppn: '411211-920',
             pph21: '411121-100',
+            pph21_final: '411121-402',
             pph22: '411122-920',
             pph23: '411124-104',
             pph42_konsultasi: '411128-409',
@@ -2945,6 +3085,15 @@ function writeSheetJson_(ss, name, arr) {
             pph42_besar: '411128-409',
             pph42_non: '411128-409'
         };
+
+        function resolveKodeAkunForTaxDetail(td) {
+            if (!td) return '-';
+            if (td.value === 'pph21') {
+                const isFinal = Boolean(td.isFinalPph21) || /final/i.test(td.label || '');
+                return isFinal ? DEFAULT_KODE_AKUN.pph21_final : DEFAULT_KODE_AKUN.pph21;
+            }
+            return DEFAULT_KODE_AKUN[td.value] || '-';
+        }
 
         function buildRekonsiliasiEntries() {
             const entries = [];
@@ -2959,7 +3108,7 @@ function writeSheetJson_(ss, name, arr) {
 
                 eligibleTaxes.forEach(td => {
                     const savedMeta = record.rekonMeta[td.value] || {};
-                    const autoKodeAkun = DEFAULT_KODE_AKUN[td.value] || '-';
+                    const autoKodeAkun = resolveKodeAkunForTaxDetail(td);
                     const meta = {
                         opd: savedMeta.opd ?? '',
                         nomorSp2d: savedMeta.nomorSp2d ?? '',
@@ -3005,7 +3154,7 @@ function writeSheetJson_(ss, name, arr) {
                 record.rekonMeta = {};
             }
             const meta = record.rekonMeta[taxValue] || {};
-            const autoKodeAkun = DEFAULT_KODE_AKUN[taxValue] || '-';
+            const autoKodeAkun = resolveKodeAkunForTaxDetail(taxItem);
 
             document.getElementById('edit-rekon-record-id').value = recordId;
             document.getElementById('edit-rekon-tax-value').value = taxValue;
@@ -3063,6 +3212,7 @@ function writeSheetJson_(ss, name, arr) {
             }
 
             const parseMoney = id => Number((document.getElementById(id)?.value || '').replace(/\D/g, '')) || 0;
+            const taxItem = Array.isArray(record.taxDetails) ? record.taxDetails.find(td => td.value === taxValue) : null;
 
             record.rekonMeta[taxValue] = {
                 opd: document.getElementById('edit-opd').value.trim(),
@@ -3070,7 +3220,7 @@ function writeSheetJson_(ss, name, arr) {
                 tanggal: document.getElementById('edit-tanggal').value.trim(),
                 nilaiSp2d: parseMoney('edit-nilai-sp2d'),
                 nilaiBelanja: parseMoney('edit-nilai-belanja'),
-                kodeAkun: DEFAULT_KODE_AKUN[taxValue] || '',
+                kodeAkun: resolveKodeAkunForTaxDetail(taxItem),
                 tanggalSetor: document.getElementById('edit-tgl-setor').value,
                 kodeBilling: document.getElementById('edit-kode-billing').value.trim(),
                 ntpn: document.getElementById('edit-ntpn').value.trim(),
