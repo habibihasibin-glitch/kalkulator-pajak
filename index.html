@@ -668,6 +668,23 @@
                             </div>
 
                             <div id="multi-honorarium-panel" class="hidden space-y-3 pt-3 border-t border-[#E2E8F0]">
+                                <div id="honorarium-recipients-list" class="space-y-3"></div>
+
+                                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-1">
+                                    <button type="button" onclick="addHonorariumRecipientRow()"
+                                        class="btn-secondary btn-sm inline-flex items-center justify-center gap-1.5 text-[#4F46E5]">
+                                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                                        <span>Tambah Penerima</span>
+                                    </button>
+                                    <div class="flex flex-wrap items-center gap-3 text-[12px] tabular-nums">
+                                        <span class="text-[#64748B]">Bruto: <strong id="multi-honor-bruto" class="text-[#0F172A]">Rp 0</strong></span>
+                                        <span class="text-[#64748B]">PPh 21: <strong id="multi-honor-pph21" class="text-[#D97706]">Rp 0</strong></span>
+                                        <span class="text-[#64748B]">Netto: <strong id="multi-honor-netto" class="text-[#16A34A]">Rp 0</strong></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- Jenis Pajak (Otomatis & Terkunci sesuai Kategori) -->
                         <div>
                             <div class="flex items-center justify-between mb-2">
@@ -1620,6 +1637,26 @@ function writeSheetJson_(ss, name, arr) {
             });
 
             const activeBtn = document.getElementById(`nav-${tabName}`);
+            if (activeBtn) {
+                activeBtn.classList.add('nav-item-active');
+            }
+
+            const meta = PAGE_META[tabName] || PAGE_META.dashboard;
+            const titleEl = document.getElementById('topbar-page-title');
+            const subEl = document.getElementById('topbar-page-subtitle');
+            if (titleEl) titleEl.textContent = meta.title;
+            if (subEl) subEl.textContent = meta.subtitle;
+
+            toggleMobileSidebar(false);
+
+            if (tabName === 'dashboard') renderDashboard();
+            if (tabName === 'rekanan') renderRekananList();
+            if (tabName === 'laporan') renderReportTable();
+            if (tabName === 'rekonsiliasi') renderRekonsiliasiTable();
+            if (tabName === 'sheets') renderSheetsConfigUI();
+            if (window.lucide) window.lucide.createIcons();
+        };
+
         function applyLockedTaxSelection(selectedValues) {
             const multiActive = isMultiHonorariumActive();
             document.querySelectorAll('.tax-checkbox').forEach(cb => {
