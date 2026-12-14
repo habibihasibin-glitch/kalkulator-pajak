@@ -717,6 +717,15 @@
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                 <label class="tax-option-card flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-lg border border-[#E2E8F0] bg-white transition-colors">
                                     <div class="flex items-center gap-2.5 min-w-0">
+                                        <input type="checkbox" value="ppn" data-label="PPN (11%)" data-rate="0.11" onchange="calculateTax()"
+                                            class="tax-checkbox w-4 h-4 rounded accent-[#4F46E5] shrink-0">
+                                        <span class="text-[13px] font-medium text-[#0F172A] truncate">PPN (11%)</span>
+                                    </div>
+                                    <span class="text-[11px] text-[#64748B] shrink-0">DPP 100/111</span>
+                                </label>
+
+                                <label class="tax-option-card flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-lg border border-[#E2E8F0] bg-white transition-colors">
+                                    <div class="flex items-center gap-2.5 min-w-0">
                                         <input type="checkbox" value="pph21" data-label="PPh Pasal 21" data-rate="0.05" onchange="calculateTax()"
                                             class="tax-checkbox w-4 h-4 rounded accent-[#4F46E5] shrink-0">
                                         <span id="pph21-card-label" class="text-[13px] font-medium text-[#0F172A] truncate">PPh Pasal 21</span>
