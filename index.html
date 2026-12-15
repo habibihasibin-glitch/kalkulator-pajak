@@ -2249,6 +2249,11 @@ function writeSheetJson_(ss, name, arr) {
                         Hapus
                     </button>
                 </div>
+                <select data-field="pick" onchange="handleRecipientPick('${rowId}')" aria-label="Pilih dari rekanan tersimpan"
+                    class="${rekananList.length ? '' : 'hidden'} w-full ui-input ui-input-sm">
+                    <option value="">-- Pilih dari Rekanan Tersimpan (opsional) --</option>
+                    ${rekananList.map(r => `<option value="${escapeHTML(String(r.id))}">${escapeHTML(r.nama)} (${escapeHTML(r.npwp)})</option>`).join('')}
+                </select>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <input type="text" data-field="nama" value="${namaVal}" oninput="calculateTax()" placeholder="Nama Penerima"
                         class="w-full ui-input ui-input-sm">
@@ -2289,6 +2294,22 @@ function writeSheetJson_(ss, name, arr) {
 
             listEl.appendChild(row);
             handleRecipientSchemeChange(rowId, false);
+        };
+
+        window.handleRecipientPick = function(rowId) {
+            const row = document.getElementById(rowId);
+            if (!row) return;
+            const sel = row.querySelector('[data-field="pick"]');
+            const r = rekananList.find(x => String(x.id) === String(sel?.value));
+            if (!r) return;
+            row.querySelector('[data-field="nama"]').value = r.nama;
+            row.querySelector('[data-field="nik"]').value = (r.npwp && r.npwp !== '-') ? r.npwp : '';
+            if (r.skemaHonor) {
+                const sc = row.querySelector('[data-field="scheme"]');
+                if (sc) sc.value = r.skemaHonor;
+                handleRecipientSchemeChange(rowId, false);
+            }
+            calculateTax();
         };
 
         window.handleRecipientSchemeChange = function(rowId, shouldRecalc = true) {
@@ -2586,6 +2607,32 @@ function writeSheetJson_(ss, name, arr) {
                 }
             }
 
+            // Penerima honorarium (mode multi-penerima) ikut masuk ke master Rekanan
+            let honorAdded = 0;
+            if (multiActive && honorSummary && Array.isArray(honorSummary.recipients)) {
+                honorSummary.recipients.forEach(p => {
+                    const nm = (p.nama || '').trim();
+                    if (!nm || nm === '-') return;
+                    const np = (p.nikNpwp && p.nikNpwp !== '-') ? p.nikNpwp.trim() : '-';
+                    const existing = rekananList.find(r =>
+                        r.nama.trim().toLowerCase() === nm.toLowerCase() && (r.npwp || '-').trim() === np);
+                    if (existing) {
+                        if (!existing.skemaHonor && p.scheme && p.scheme !== 'manual') {
+                            existing.skemaHonor = p.scheme;
+                            honorAdded += 0;
+                        }
+                        return;
+                    }
+                    const entry = { id: Date.now() + 100 + honorAdded, nama: nm, npwp: np, alamat: '' };
+                    if (p.scheme && p.scheme !== 'manual') entry.skemaHonor = p.scheme;
+                    rekananList.unshift(entry);
+                    honorAdded += 1;
+                });
+                saveRekananToStorage();
+                populateRekananDropdown();
+                renderRekananList();
+            }
+
             const newRecord = {
                 id: Date.now(),
                 tanggal: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }),
@@ -2614,9 +2661,11 @@ function writeSheetJson_(ss, name, arr) {
             renderDashboard();
             resetForm();
             showToast(
-                autoSavedRekanan
-                    ? 'Perhitungan disimpan & rekanan baru otomatis masuk ke tab Rekanan!'
-                    : 'Perhitungan berhasil disimpan ke Laporan & Rekonsiliasi!',
+                honorAdded > 0
+                    ? `Perhitungan disimpan & ${honorAdded} penerima honorarium baru masuk ke tab Rekanan!`
+                    : autoSavedRekanan
+                        ? 'Perhitungan disimpan & rekanan baru otomatis masuk ke tab Rekanan!'
+                        : 'Perhitungan berhasil disimpan ke Laporan & Rekonsiliasi!',
                 'success'
             );
         };
@@ -2899,6 +2948,7 @@ function writeSheetJson_(ss, name, arr) {
                     <div class="min-w-0">
                         <p class="text-[14px] font-semibold text-[#0F172A] truncate">${escapeHTML(r.nama)}</p>
                         <p class="text-[12px] font-mono text-[#4F46E5] mt-0.5">NPWP: ${escapeHTML(r.npwp)}</p>
+                        ${r.skemaHonor ? '<span class="ui-badge ui-badge-indigo mt-1">Penerima honorarium</span>' : ''}
                         ${r.alamat ? `<p class="text-[12px] text-[#64748B] mt-1">${escapeHTML(r.alamat)}</p>` : ''}
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
