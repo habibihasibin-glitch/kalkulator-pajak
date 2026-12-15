@@ -24,6 +24,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -754,6 +755,18 @@
                                 </select>
                             </div>
 
+                            <!-- Opsi PPN untuk Belanja Jasa (default: hanya PPh 23) -->
+                            <div id="jasa-ppn-wrapper" class="hidden mt-2.5 p-3 rounded-lg bg-[#EEF2FF] border border-[#E0E7FF]">
+                                <label class="flex items-start gap-2.5 cursor-pointer">
+                                    <input type="checkbox" id="toggle-jasa-ppn" onchange="handleJasaPpnToggle()"
+                                        class="w-4 h-4 mt-0.5 rounded accent-[#4F46E5] shrink-0">
+                                    <span>
+                                        <span class="block text-[12px] font-semibold text-[#3730A3]">Penyedia jasa memungut PPN (11%)</span>
+                                        <span class="block text-[11px] text-[#64748B] mt-0.5">Kosongkan bila hanya dipotong PPh 23, mis. pemeliharaan halaman atau jasa telekomunikasi.</span>
+                                    </span>
+                                </label>
+                            </div>
+
                             <!-- Pilihan Skema PPh 21 Final / TER (Muncul saat Belanja Honorarium dipilih & bukan multi-penerima) -->
                             <div id="honorarium-scheme-wrapper" class="hidden mt-2.5 p-3 rounded-lg bg-[#EEF2FF] border border-[#E0E7FF]">
                                 <label for="select-honorarium-scheme" class="block text-[12px] font-semibold text-[#3730A3] mb-1.5">
@@ -861,15 +874,6 @@
                                         <span id="pph21-card-label" class="text-[13px] font-medium text-[#0F172A] truncate">PPh Pasal 21</span>
                                     </div>
                                     <span id="pph21-card-badge" class="text-[11px] text-[#64748B] shrink-0">Honorarium</span>
-                                </label>
-
-                                <label class="tax-option-card flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-lg border border-[#E2E8F0] bg-white transition-colors">
-                                    <div class="flex items-center gap-2.5 min-w-0">
-                                        <input type="checkbox" value="pph21" data-label="PPh Pasal 21 (5%)" data-rate="0.05" onchange="calculateTax()"
-                                            class="tax-checkbox w-4 h-4 rounded accent-[#4F46E5] shrink-0">
-                                        <span class="text-[13px] font-medium text-[#0F172A] truncate">PPh Pasal 21 (5%)</span>
-                                    </div>
-                                    <span class="text-[11px] text-[#64748B] shrink-0">Honorarium</span>
                                 </label>
 
                                 <label class="tax-option-card flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-lg border border-[#E2E8F0] bg-white transition-colors">
@@ -1408,6 +1412,22 @@
 
             <!-- ==================== TAB 6: GOOGLE SPREADSHEET SYNC ==================== -->
             <section id="tab-sheets" class="tab-content hidden space-y-6">
+                <div class="ui-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div class="min-w-0">
+                        <span class="ui-badge ui-badge-indigo mb-2">Database Supabase</span>
+                        <p class="text-[14px] font-semibold text-[#0F172A] truncate">Masuk sebagai <span id="sb-user">-</span></p>
+                        <p id="sb-status" class="text-[12px] text-[#64748B] mt-0.5">Belum terhubung</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2.5">
+                        <button type="button" onclick="sbForceUpload()" class="btn-secondary btn-sm inline-flex items-center gap-2 text-[#4F46E5]">
+                            <i data-lucide="upload-cloud" class="w-4 h-4"></i><span>Unggah Ulang Semua</span>
+                        </button>
+                        <button type="button" onclick="sbLogout()" class="btn-secondary btn-sm inline-flex items-center gap-2">
+                            <i data-lucide="log-out" class="w-4 h-4"></i><span>Keluar</span>
+                        </button>
+                    </div>
+                </div>
+
                 <div class="ui-card p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                     <div>
                         <span class="ui-badge ui-badge-indigo mb-2">Integrasi Google Apps Script</span>
@@ -1737,6 +1757,32 @@ function writeSheetJson_(ss, name, arr) {
         </div>
     </div>
 
+    <!-- Layar Login Supabase -->
+    <div id="auth-overlay" class="fixed inset-0 z-[100] flex items-center justify-center p-4 overflow-y-auto" style="background:var(--color-bg-main);padding-top:max(1rem,env(safe-area-inset-top));padding-bottom:max(1rem,env(safe-area-inset-bottom))">
+        <form id="auth-form" onsubmit="sbLogin(event)" class="ui-card w-full max-w-[400px] p-6 space-y-4">
+            <div class="text-center">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-[#4F46E5] text-white flex items-center justify-center"><i data-lucide="lock" class="w-6 h-6"></i></div>
+                <h1 class="text-[20px] font-semibold text-[#0F172A] mt-3">Masuk</h1>
+                <p class="text-[13px] text-[#64748B]">Kalkulator Pajak Kegiatan</p>
+            </div>
+            <div id="auth-config" class="hidden space-y-2.5 p-3 rounded-lg bg-[#EEF2FF] border border-[#E0E7FF]">
+                <p class="text-[12px] font-semibold text-[#3730A3]">Konfigurasi Supabase (sekali saja)</p>
+                <input type="url" id="auth-url" placeholder="https://xxxx.supabase.co" class="w-full ui-input ui-input-sm">
+                <input type="text" id="auth-key" placeholder="Anon / publishable key" class="w-full ui-input ui-input-sm">
+            </div>
+            <div>
+                <label for="auth-email" class="block text-[13px] font-medium text-[#334155] mb-1.5">Email</label>
+                <input type="email" id="auth-email" required autocomplete="username" inputmode="email" class="w-full ui-input">
+            </div>
+            <div>
+                <label for="auth-password" class="block text-[13px] font-medium text-[#334155] mb-1.5">Kata sandi</label>
+                <input type="password" id="auth-password" required autocomplete="current-password" class="w-full ui-input">
+            </div>
+            <p id="auth-error" class="hidden text-[12px] c-del"></p>
+            <button id="auth-submit" type="submit" class="w-full btn-primary">Masuk</button>
+        </form>
+    </div>
+
     <!-- Toast Notification Container -->
     <div id="toast-container" class="toast-wrap fixed z-[70] flex flex-col gap-2 pointer-events-none"></div>
 
@@ -1798,6 +1844,7 @@ function writeSheetJson_(ss, name, arr) {
             } catch (e) {
                 console.error('Gagal menyimpan laporan:', e);
             }
+            sbSchedule();
         }
 
         function saveRekananToStorage() {
@@ -1806,6 +1853,7 @@ function writeSheetJson_(ss, name, arr) {
             } catch (e) {
                 console.error('Gagal menyimpan rekanan:', e);
             }
+            sbSchedule();
         }
 
         function escapeHTML(str) {
@@ -1947,6 +1995,8 @@ function writeSheetJson_(ss, name, arr) {
                     card.classList.toggle('bg-[#F8FAFC]', !isSelected);
                     card.classList.toggle('opacity-55', !isSelected);
                     card.classList.add('cursor-not-allowed');
+                    // Hanya tampilkan pajak yang berlaku untuk kategori ini
+                    card.classList.toggle('hidden', !isSelected);
                 }
             });
         }
@@ -1970,13 +2020,20 @@ function writeSheetJson_(ss, name, arr) {
             if (honorSchemeWrapper) {
                 honorSchemeWrapper.classList.toggle('hidden', category !== 'honorarium' || isMultiHonorariumActive());
             }
+            const jasaWrapper = document.getElementById('jasa-ppn-wrapper');
+            if (jasaWrapper) {
+                jasaWrapper.classList.toggle('hidden', category !== 'jasa');
+            }
 
             if (category === 'barang') {
                 applyLockedTaxSelection(['ppn', 'pph22']);
                 if (hint) hint.textContent = 'Belanja Barang: otomatis memilih PPN (11%) & PPh Pasal 22 (1,5%). Pilihan lain dikunci.';
             } else if (category === 'jasa') {
-                applyLockedTaxSelection(['ppn', 'pph23']);
-                if (hint) hint.textContent = 'Belanja Jasa: otomatis memilih PPN (11%) & PPh Pasal 23 (2%). Pilihan lain dikunci.';
+                const withPpn = Boolean(document.getElementById('toggle-jasa-ppn')?.checked);
+                applyLockedTaxSelection(withPpn ? ['ppn', 'pph23'] : ['pph23']);
+                if (hint) hint.textContent = withPpn
+                    ? 'Belanja Jasa: otomatis memilih PPN (11%) & PPh Pasal 23 (2%).'
+                    : 'Belanja Jasa: otomatis memilih PPh Pasal 23 (2%) saja. Centang opsi PPN bila penyedia memungut PPN.';
             } else if (category === 'catering') {
                 applyLockedTaxSelection(['pb1', 'pph23']);
                 if (hint) hint.textContent = 'Belanja Catering: otomatis memilih PB1 / Restoran (10%) & PPh Pasal 23 (2%). Pilihan lain dikunci.';
@@ -1993,6 +2050,10 @@ function writeSheetJson_(ss, name, arr) {
             }
 
             calculateTax();
+        };
+
+        window.handleJasaPpnToggle = function() {
+            handleCategoryChange('jasa');
         };
 
         window.handlePph42Toggle = function(changedBox) {
@@ -2470,7 +2531,8 @@ function writeSheetJson_(ss, name, arr) {
             const pph21LabelEl = document.getElementById('pph21-card-label');
             const pph21BadgeEl = document.getElementById('pph21-card-badge');
 
-            const checkedBoxes = Array.from(document.querySelectorAll('.tax-checkbox:checked'));
+            const checkedBoxes = Array.from(document.querySelectorAll('.tax-checkbox:checked'))
+                .filter((cb, i, arr) => arr.findIndex(x => x.value === cb.value) === i);
             const hasPpn = checkedBoxes.some(cb => cb.value === 'ppn');
 
             const dpp = hasPpn ? (pagu * 100) / 111 : pagu;
@@ -4427,6 +4489,221 @@ function writeSheetJson_(ss, name, arr) {
         }
         document.addEventListener('DOMContentLoaded', applyThemeIcon);
 
+        // ==================== SUPABASE: LOGIN & SINKRONISASI ====================
+        const SUPABASE_CONFIG = { url: '', anonKey: '' }; // opsional: isi di sini agar layar login tidak meminta konfigurasi
+        const SB_LS = { url: 'kalkulator_pajak_sb_url_v1', key: 'kalkulator_pajak_sb_key_v1' };
+        let sb = null;
+        let sbReady = false;
+        let sbTimer = null;
+        let sbQueue = Promise.resolve();
+        const sbSnap = { rekanan: new Map(), laporan_pajak: new Map() };
+
+        function sbConfig() {
+            let url = SUPABASE_CONFIG.url, key = SUPABASE_CONFIG.anonKey;
+            try { url = url || localStorage.getItem(SB_LS.url) || ''; key = key || localStorage.getItem(SB_LS.key) || ''; } catch (e) {}
+            return { url: (url || '').trim(), key: (key || '').trim() };
+        }
+
+        function sbClient() {
+            if (sb) return sb;
+            const { url, key } = sbConfig();
+            if (!url || !key || !window.supabase) return null;
+            sb = window.supabase.createClient(url, key);
+            return sb;
+        }
+
+        function sbSetStatus(text) {
+            const el = document.getElementById('sb-status');
+            if (el) el.textContent = text;
+        }
+
+        function sbShowAuth(errMsg) {
+            const { url, key } = sbConfig();
+            document.getElementById('auth-config')?.classList.toggle('hidden', Boolean(url && key));
+            document.getElementById('auth-overlay')?.classList.remove('hidden');
+            const err = document.getElementById('auth-error');
+            if (err) {
+                err.textContent = errMsg || '';
+                err.classList.toggle('hidden', !errMsg);
+            }
+            if (window.lucide) window.lucide.createIcons();
+        }
+
+        const sbToRekananRow = r => ({
+            id: Number(r.id), nama: r.nama || '-', npwp: r.npwp || '-',
+            alamat: r.alamat || '', skema_honor: r.skemaHonor || ''
+        });
+        const sbToLaporanRow = r => ({
+            id: Number(r.id), tanggal: r.tanggal || null, nama_kegiatan: r.namaKegiatan || '-',
+            kategori: r.kategori || null, rekanan_nama: r.rekananNama || null, rekanan_npwp: r.rekananNpwp || null,
+            pagu: Number(r.pagu) || 0, dpp: Number(r.dpp) || 0,
+            nominal_pajak: Number(r.nominalPajak) || 0, nilai_bersih: Number(r.nilaiBersih) || 0,
+            payload: r
+        });
+
+        async function sbFetchAll(table, cols) {
+            const c = sbClient();
+            const out = [];
+            for (let from = 0; ; from += 1000) {
+                const { data, error } = await c.from(table).select(cols).order('id', { ascending: false }).range(from, from + 999);
+                if (error) throw error;
+                out.push(...data);
+                if (data.length < 1000) break;
+            }
+            return out;
+        }
+
+        async function sbLoadAll() {
+            sbSetStatus('Memuat data dari Supabase...');
+            const [rk, lp] = await Promise.all([sbFetchAll('rekanan', '*'), sbFetchAll('laporan_pajak', 'id,payload')]);
+
+            if (rk.length === 0 && lp.length === 0) {
+                // Supabase masih kosong: data lokal diunggah otomatis
+                sbSnap.rekanan = new Map(); sbSnap.laporan_pajak = new Map();
+                sbReady = true;
+                if (taxRecords.length || rekananList.length) {
+                    await sbFlush();
+                    showToast('Supabase masih kosong, data di perangkat ini diunggah.', 'success');
+                } else {
+                    sbSetStatus('Terhubung (data kosong)');
+                }
+                return;
+            }
+
+            rekananList = rk.map(r => {
+                const o = { id: Number(r.id), nama: r.nama, npwp: r.npwp, alamat: r.alamat || '' };
+                if (r.skema_honor) o.skemaHonor = r.skema_honor;
+                return o;
+            });
+            taxRecords = lp.map(r => r.payload);
+            sbSnap.rekanan = new Map(rekananList.map(x => [x.id, JSON.stringify(x)]));
+            sbSnap.laporan_pajak = new Map(taxRecords.map(x => [Number(x.id), JSON.stringify(x)]));
+            try {
+                localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(taxRecords));
+                localStorage.setItem(STORAGE_KEYS.REKANAN, JSON.stringify(rekananList));
+            } catch (e) {}
+            sbReady = true;
+
+            updateBadges();
+            populateRekananDropdown();
+            renderDashboard();
+            renderRekananList();
+            renderReportTable();
+            renderRekonsiliasiTable();
+            sbSetStatus(`Terhubung • ${taxRecords.length} transaksi, ${rekananList.length} rekanan`);
+        }
+
+        async function sbFlushOnce() {
+            const c = sbClient();
+            if (!c || !sbReady) return;
+            try {
+                const jobs = [
+                    ['rekanan', rekananList, sbToRekananRow],
+                    ['laporan_pajak', taxRecords, sbToLaporanRow]
+                ];
+                for (const [table, list, toRow] of jobs) {
+                    const snap = sbSnap[table];
+                    const cur = new Map(list.map(x => [Number(x.id), x]));
+                    const curStr = new Map([...cur].map(([id, x]) => [id, JSON.stringify(x)]));
+                    const up = [...cur].filter(([id]) => snap.get(id) !== curStr.get(id)).map(([, x]) => x);
+                    const del = [...snap.keys()].filter(id => !cur.has(id));
+
+                    for (let i = 0; i < up.length; i += 100) {
+                        const rows = up.slice(i, i + 100).map(x => ({ ...toRow(x), updated_at: new Date().toISOString() }));
+                        const { error } = await c.from(table).upsert(rows, { onConflict: 'id' });
+                        if (error) throw error;
+                    }
+                    for (let i = 0; i < del.length; i += 100) {
+                        const { error } = await c.from(table).delete().in('id', del.slice(i, i + 100));
+                        if (error) throw error;
+                    }
+                    sbSnap[table] = curStr;
+                }
+                sbSetStatus('Tersimpan ke Supabase • ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }));
+            } catch (err) {
+                console.error('Gagal menyimpan ke Supabase:', err);
+                sbSetStatus('Gagal menyimpan ke Supabase');
+                showToast('Gagal menyimpan ke Supabase: ' + (err.message || 'periksa koneksi & kebijakan RLS'), 'error');
+            }
+        }
+
+        function sbFlush() {
+            sbQueue = sbQueue.then(sbFlushOnce);
+            return sbQueue;
+        }
+
+        function sbSchedule() {
+            if (!sbReady) return;
+            clearTimeout(sbTimer);
+            sbTimer = setTimeout(sbFlush, 400);
+        }
+
+        window.sbForceUpload = async function() {
+            if (!sbReady) { showToast('Belum terhubung ke Supabase.', 'error'); return; }
+            sbSnap.rekanan = new Map(); sbSnap.laporan_pajak = new Map();
+            await sbFlush();
+            showToast('Semua data diunggah ulang ke Supabase.', 'success');
+        };
+
+        async function sbOnSession(session) {
+            document.getElementById('auth-overlay')?.classList.add('hidden');
+            const u = document.getElementById('sb-user');
+            if (u) u.textContent = session?.user?.email || '-';
+            try {
+                await sbLoadAll();
+            } catch (err) {
+                console.error('Gagal memuat dari Supabase:', err);
+                sbReady = false;
+                sbSetStatus('Offline / gagal memuat (memakai data perangkat)');
+                showToast('Gagal memuat dari Supabase, memakai data di perangkat.', 'error');
+            }
+        }
+
+        window.sbLogin = async function(ev) {
+            ev.preventDefault();
+            const btn = document.getElementById('auth-submit');
+            const urlIn = document.getElementById('auth-url')?.value.trim();
+            const keyIn = document.getElementById('auth-key')?.value.trim();
+            try {
+                if (urlIn) localStorage.setItem(SB_LS.url, urlIn);
+                if (keyIn) localStorage.setItem(SB_LS.key, keyIn);
+            } catch (e) {}
+            sb = null;
+            const c = sbClient();
+            if (!c) { sbShowAuth('Isi URL dan key Supabase terlebih dahulu (atau pustaka Supabase gagal dimuat).'); return; }
+
+            btn.disabled = true; btn.textContent = 'Memproses...';
+            const { data, error } = await c.auth.signInWithPassword({
+                email: document.getElementById('auth-email').value.trim(),
+                password: document.getElementById('auth-password').value
+            });
+            btn.disabled = false; btn.textContent = 'Masuk';
+
+            if (error) {
+                sbShowAuth(/invalid login/i.test(error.message) ? 'Email atau kata sandi salah.' : 'Gagal masuk: ' + error.message);
+                return;
+            }
+            document.getElementById('auth-password').value = '';
+            await sbOnSession(data.session);
+        };
+
+        window.sbLogout = async function() {
+            try { await sbClient()?.auth.signOut(); } catch (e) {}
+            try {
+                localStorage.removeItem(STORAGE_KEYS.RECORDS);
+                localStorage.removeItem(STORAGE_KEYS.REKANAN);
+            } catch (e) {}
+            location.reload();
+        };
+
+        async function sbInit() {
+            const c = sbClient();
+            if (!c) { sbShowAuth(window.supabase ? '' : 'Pustaka Supabase gagal dimuat. Periksa koneksi internet.'); return; }
+            const { data } = await c.auth.getSession();
+            if (data.session) await sbOnSession(data.session); else sbShowAuth();
+            c.auth.onAuthStateChange(evt => { if (evt === 'SIGNED_OUT') { sbReady = false; sbShowAuth(); } });
+        }
+
         function renderDashboard() { renderDashboardBase(); renderDashRecentCards(); }
         function renderReportTable() { populatePeriodSelects(); renderReportTableBase(); renderReportCards(); if (window.lucide) window.lucide.createIcons(); }
         function renderRekonsiliasiTable() { populatePeriodSelects(); renderRekonsiliasiTableBase(); renderRekonCards(); if (window.lucide) window.lucide.createIcons(); }
@@ -4441,6 +4718,7 @@ function writeSheetJson_(ss, name, arr) {
             renderRekonsiliasiTable();
             renderSheetsConfigUI();
             handleCategoryChange('barang');
+            sbInit();
             if (window.lucide && typeof window.lucide.createIcons === 'function') {
                 window.lucide.createIcons();
             }
