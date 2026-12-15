@@ -2,8 +2,21 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#4F46E5">
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('kalkulator_pajak_theme_v1');
+                var dark = t ? t === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (dark) {
+                    document.documentElement.classList.add('dark');
+                    var m = document.querySelector('meta[name=theme-color]');
+                    if (m) m.setAttribute('content', '#0B0F1C');
+                }
+            } catch (e) {}
+        })();
+    </script>
     <link rel="manifest" href="./manifest.json">
     <link rel="icon" type="image/png" href="./icon-512.png">
     <link rel="apple-touch-icon" href="./icon-512.png">
@@ -21,10 +34,10 @@
             --color-primary-light: #EEF2FF;
             --color-primary-hover: #4338CA;
             --color-primary-soft: #E0E7FF;
-            --color-bg-main: #F8FAFC;
+            --color-bg-main: #F5F6FB;
             --color-surface: #FFFFFF;
             --color-bg-secondary: #F1F5F9;
-            --color-border: #E2E8F0;
+            --color-border: #E7E9F2;
             --color-text-primary: #0F172A;
             --color-text-secondary: #64748B;
             --color-text-muted: #94A3B8;
@@ -37,305 +50,423 @@
             --color-danger-bg: #FEE2E2;
             --color-info: #2563EB;
             --color-info-bg: #DBEAFE;
+            --nav-h: 64px;
         }
+
+        html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             background-color: var(--color-bg-main);
             color: var(--color-text-primary);
             line-height: 1.5;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-font-smoothing: antialiased;
         }
 
-        .tabular-nums {
-            font-variant-numeric: tabular-nums;
-        }
+        button { cursor: pointer; }
 
-        /* Design System: Card */
+        .tabular-nums { font-variant-numeric: tabular-nums; }
+
+        .tab-content:not(.hidden) { animation: tabIn .25s ease; }
+        @keyframes tabIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+        /* Card */
         .ui-card {
             background-color: var(--color-surface);
             border: 1px solid var(--color-border);
-            border-radius: 12px;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+            border-radius: 18px;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 6px 16px rgba(15, 23, 42, 0.03);
         }
-
         .ui-subcard {
-            background-color: var(--color-bg-main);
+            background-color: #F8F9FD;
             border: 1px solid var(--color-border);
-            border-radius: 10px;
+            border-radius: 14px;
         }
 
-        /* Design System: Form Inputs & Selects */
+        /* Inputs */
         .ui-input {
             background-color: var(--color-surface);
-            border: 1px solid var(--color-border);
-            border-radius: 8px;
+            border: 1.5px solid var(--color-border);
+            border-radius: 12px;
             color: var(--color-text-primary);
             font-size: 14px;
-            padding: 0 13px;
-            height: 44px;
+            padding: 0 14px;
+            height: 46px;
             transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
         }
-
-        .ui-input::placeholder {
-            color: var(--color-text-muted);
-        }
-
-        .ui-input:focus {
+        .ui-input::placeholder, .ui-textarea::placeholder { color: var(--color-text-muted); }
+        .ui-input:focus, .ui-textarea:focus {
             outline: none;
             border-color: var(--color-primary);
-            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
         }
-
-        .ui-input:disabled,
-        .ui-input[readonly] {
+        .ui-input:disabled, .ui-input[readonly] {
             background-color: var(--color-bg-secondary);
             color: var(--color-text-secondary);
         }
-
-        .ui-input-sm {
-            height: 38px;
-            font-size: 13px;
-            padding: 0 12px;
-        }
-
+        .ui-input-sm { height: 42px; font-size: 13px; padding: 0 12px; }
         .ui-textarea {
             background-color: var(--color-surface);
-            border: 1px solid var(--color-border);
-            border-radius: 8px;
+            border: 1.5px solid var(--color-border);
+            border-radius: 12px;
             color: var(--color-text-primary);
             font-size: 14px;
-            padding: 10px 13px;
+            padding: 10px 14px;
             transition: border-color 150ms ease, box-shadow 150ms ease;
         }
 
-        .ui-textarea::placeholder {
-            color: var(--color-text-muted);
-        }
-
-        .ui-textarea:focus {
-            outline: none;
-            border-color: var(--color-primary);
-            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
-        }
-
-        /* Design System: Buttons */
-        .btn-primary {
-            background-color: var(--color-primary);
-            color: #FFFFFF;
-            border: 1px solid var(--color-primary);
-            border-radius: 8px;
-            min-height: 42px;
-            padding: 0 16px;
+        /* Buttons */
+        .btn-primary, .btn-secondary, .btn-danger {
+            border-radius: 12px;
+            min-height: 46px;
+            padding: 0 18px;
             font-size: 14px;
             font-weight: 600;
             transition: background-color 150ms ease, transform 120ms ease, opacity 150ms ease;
         }
-
-        .btn-primary:hover {
-            background-color: var(--color-primary-hover);
-            border-color: var(--color-primary-hover);
-        }
-
-        .btn-primary:active {
-            transform: translateY(1px);
-        }
-
-        .btn-primary:disabled {
-            background-color: var(--color-disabled);
-            border-color: var(--color-disabled);
-            cursor: not-allowed;
-        }
-
-        .btn-secondary {
-            background-color: #FFFFFF;
-            color: #334155;
-            border: 1px solid var(--color-border);
-            border-radius: 8px;
-            min-height: 42px;
-            padding: 0 16px;
-            font-size: 14px;
-            font-weight: 600;
-            transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
-        }
-
-        .btn-secondary:hover {
-            background-color: var(--color-bg-main);
-            border-color: #CBD5E1;
-        }
-
-        .btn-secondary:active {
-            transform: translateY(1px);
-        }
-
-        .btn-danger {
-            background-color: var(--color-danger);
+        .btn-primary {
+            background-color: var(--color-primary);
             color: #FFFFFF;
-            border: 1px solid var(--color-danger);
-            border-radius: 8px;
-            min-height: 42px;
-            padding: 0 16px;
-            font-size: 14px;
-            font-weight: 600;
-            transition: background-color 150ms ease, transform 120ms ease;
+            border: 1px solid var(--color-primary);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
         }
-
-        .btn-danger:hover {
-            background-color: #B91C1C;
-            border-color: #B91C1C;
+        .btn-primary:hover { background-color: var(--color-primary-hover); border-color: var(--color-primary-hover); }
+        .btn-primary:disabled {
+            background-color: var(--color-disabled); border-color: var(--color-disabled);
+            box-shadow: none; cursor: not-allowed;
         }
-
-        .btn-danger:active {
-            transform: translateY(1px);
+        .btn-secondary {
+            background-color: #FFFFFF; color: #334155; border: 1.5px solid var(--color-border);
         }
+        .btn-secondary:hover { background-color: #F8F9FD; border-color: #CBD5E1; }
+        .btn-danger { background-color: var(--color-danger); color: #FFFFFF; border: 1px solid var(--color-danger); }
+        .btn-danger:hover { background-color: #B91C1C; }
+        .btn-primary:active, .btn-secondary:active, .btn-danger:active { transform: scale(.97); }
+        .btn-sm { min-height: 40px; padding: 0 14px; font-size: 13px; }
+        .btn-xs { min-height: 34px; padding: 0 12px; font-size: 12px; border-radius: 10px; }
 
-        .btn-sm {
-            min-height: 36px;
-            padding: 0 12px;
-            font-size: 13px;
-        }
-
-        .btn-xs {
-            min-height: 30px;
-            padding: 0 10px;
-            font-size: 12px;
-        }
-
-        /* Design System: Option Pill (Category Radio) */
+        /* Option Pill */
         .ui-option-pill {
             background-color: #FFFFFF;
-            border: 1px solid var(--color-border);
-            border-radius: 8px;
+            border: 1.5px solid var(--color-border);
+            border-radius: 12px;
             color: #334155;
             font-size: 13px;
             font-weight: 500;
             transition: all 150ms ease;
         }
-
-        .ui-option-pill:hover {
-            background-color: var(--color-bg-main);
-            border-color: #CBD5E1;
-        }
-
+        .ui-option-pill:hover { background-color: #F8F9FD; border-color: #CBD5E1; }
         .peer:checked + .ui-option-pill {
             background-color: var(--color-primary-light);
             color: var(--color-primary);
             border-color: var(--color-primary);
             font-weight: 600;
         }
+        .peer:focus-visible + .ui-option-pill { box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15); }
 
-        /* Design System: Badges */
+        /* Badges */
         .ui-badge {
-            display: inline-flex;
-            align-items: center;
-            border-radius: 6px;
-            font-size: 12px;
-            font-weight: 500;
-            padding: 4px 9px;
-            line-height: 1.2;
+            display: inline-flex; align-items: center; border-radius: 8px;
+            font-size: 12px; font-weight: 600; padding: 3px 9px; line-height: 1.3;
         }
+        .ui-badge-indigo { background-color: #EEF2FF; color: #4F46E5; }
+        .ui-badge-success { background-color: #DCFCE7; color: #15803D; }
+        .ui-badge-warning { background-color: var(--c-tax-bg); color: var(--c-tax); }
+        .ui-badge-cat { background-color: #CCFBF1; color: #0F766E; }
+        .ui-badge-danger { background-color: #FEE2E2; color: #B91C1C; }
+        .ui-badge-info { background-color: #DBEAFE; color: #1D4ED8; }
+        .ui-badge-neutral { background-color: #F1F5F9; color: #475569; }
 
-        .ui-badge-indigo {
-            background-color: #EEF2FF;
-            color: #4F46E5;
-        }
-
-        .ui-badge-success {
-            background-color: #DCFCE7;
-            color: #15803D;
-        }
-
-        .ui-badge-warning {
-            background-color: #FEF3C7;
-            color: #B45309;
-        }
-
-        .ui-badge-danger {
-            background-color: #FEE2E2;
-            color: #B91C1C;
-        }
-
-        .ui-badge-info {
-            background-color: #DBEAFE;
-            color: #1D4ED8;
-        }
-
-        .ui-badge-neutral {
-            background-color: #F1F5F9;
-            color: #475569;
-        }
-
-        /* Sidebar Navigation */
+        /* Sidebar (desktop) */
         .nav-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            width: 100%;
-            padding: 10px 12px;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: 500;
-            color: #64748B;
-            transition: background-color 160ms ease, color 160ms ease;
+            display: flex; align-items: center; justify-content: space-between; width: 100%;
+            padding: 11px 12px; border-radius: 12px; font-size: 14px; font-weight: 500;
+            color: #64748B; transition: background-color 160ms ease, color 160ms ease;
         }
+        .nav-item:hover { background-color: #F5F6FB; color: #0F172A; }
+        .nav-item-active { background-color: #EEF2FF !important; color: #4F46E5 !important; font-weight: 600 !important; }
 
-        .nav-item:hover {
-            background-color: #F8FAFC;
-            color: #0F172A;
-        }
-
-        .nav-item-active {
-            background-color: #EEF2FF !important;
-            color: #4F46E5 !important;
-            font-weight: 600 !important;
-        }
-
-        /* Desktop Sidebar Collapsed Mode */
         @media (min-width: 1024px) {
-            body.sidebar-collapsed #app-sidebar {
-                width: 76px;
-            }
+            body.sidebar-collapsed #app-sidebar { width: 76px; }
             body.sidebar-collapsed .sidebar-label,
             body.sidebar-collapsed .sidebar-brand-text,
             body.sidebar-collapsed .sidebar-badge,
-            body.sidebar-collapsed .sidebar-footer-note {
-                display: none;
-            }
-            body.sidebar-collapsed .nav-item {
-                justify-content: center;
-                padding-left: 0;
-                padding-right: 0;
-            }
-            body.sidebar-collapsed .nav-item-inner {
-                justify-content: center;
+            body.sidebar-collapsed .sidebar-footer-note { display: none; }
+            body.sidebar-collapsed .nav-item { justify-content: center; padding-left: 0; padding-right: 0; }
+            body.sidebar-collapsed .nav-item-inner { justify-content: center; }
+        }
+
+        /* KPI hero card */
+        .kpi-hero {
+            background: linear-gradient(135deg, #16A34A 0%, #15803D 100%);
+            border: 0; color: #fff; position: relative; overflow: hidden;
+            box-shadow: 0 10px 26px rgba(22, 163, 74, 0.28);
+        }
+        .kpi-hero::after {
+            content: ''; position: absolute; right: -40px; top: -50px; width: 170px; height: 170px;
+            border-radius: 50%; background: rgba(255, 255, 255, 0.12); pointer-events: none;
+        }
+        .kpi-hero * { color: #fff !important; position: relative; z-index: 1; }
+        .kpi-hero [class*="bg-[#DCFCE7]"] { background: rgba(255, 255, 255, 0.2) !important; }
+        .kpi-hero p[id] { font-size: 28px !important; letter-spacing: -0.03em; }
+
+        /* Bottom navigation (mobile, ala Instagram) */
+        .bnav {
+            position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+            height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+            padding-bottom: env(safe-area-inset-bottom);
+            background: rgba(255, 255, 255, 0.92);
+            -webkit-backdrop-filter: saturate(180%) blur(16px);
+            backdrop-filter: saturate(180%) blur(16px);
+            border-top: 1px solid var(--color-border);
+            display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
+        }
+        .bn {
+            position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 3px; height: var(--nav-h); color: #94A3B8; font-size: 10px; font-weight: 600; transition: color .15s;
+        }
+        .bn svg { width: 25px; height: 25px; transition: transform .15s; }
+        .bn:active svg { transform: scale(.86); }
+        .bn.on { color: var(--color-primary); }
+        .bn.on svg { stroke-width: 2.4; }
+        .bn.on::before {
+            content: ''; position: absolute; top: 0; width: 26px; height: 3px;
+            border-radius: 0 0 4px 4px; background: var(--color-primary);
+        }
+        .bn.fab::before { display: none; }
+        .bn.fab .pill {
+            width: 54px; height: 54px; border-radius: 19px; margin-top: -22px;
+            background: linear-gradient(135deg, #4F46E5, #7C3AED); color: #fff;
+            display: grid; place-items: center; border: 4px solid #fff;
+            box-shadow: 0 10px 22px rgba(79, 70, 229, 0.4); transition: transform .15s;
+        }
+        .bn.fab:active .pill { transform: scale(.92); }
+        .bn.fab .pill svg { width: 26px; height: 26px; stroke-width: 2; color: #fff; }
+        .bn.fab.on { color: var(--color-primary); }
+
+        /* Sheet menu "Lainnya" */
+        .sheet-overlay {
+            position: fixed; inset: 0; z-index: 55; background: rgba(15, 23, 42, 0.4);
+            opacity: 0; pointer-events: none; transition: opacity .2s;
+        }
+        .sheet-overlay.show { opacity: 1; pointer-events: auto; }
+        .more-sheet {
+            position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: #fff;
+            border-radius: 26px 26px 0 0; padding: 10px 16px calc(20px + env(safe-area-inset-bottom));
+            transform: translateY(105%); transition: transform .28s cubic-bezier(.2, .8, .2, 1);
+        }
+        .more-sheet.show { transform: none; }
+        .more-sheet .grab { width: 40px; height: 5px; border-radius: 9px; background: #DDE1EA; margin: 0 auto 14px; }
+        .more-item {
+            display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px;
+            border-radius: 16px; text-align: left; transition: background .15s;
+        }
+        .more-item:active { background: #F5F6FB; }
+        .more-item .ico {
+            width: 44px; height: 44px; border-radius: 14px; background: #EEF2FF; color: #4F46E5;
+            display: grid; place-items: center; flex-shrink: 0;
+        }
+
+        /* Bar simpan di Kalkulator (mobile) */
+        .calc-bar-inner {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            background: #0F172A; color: #fff; border-radius: 18px; padding: 10px 10px 10px 16px;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.35);
+        }
+        .calc-bar-inner small { display: block; font-size: 11px; opacity: .7; }
+        .calc-bar-inner b { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+        main.has-calcbar { padding-bottom: 200px; }
+
+        /* Toast */
+        .toast-wrap {
+            left: 16px; right: 16px;
+            bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 84px);
+        }
+        @media (min-width: 1024px) {
+            .toast-wrap { left: auto; right: 20px; bottom: 20px; }
+            .bnav, #calc-bar, .more-sheet, .sheet-overlay { display: none !important; }
+        }
+
+        /* Mobile tweaks */
+        @media (max-width: 1023px) {
+            .ui-input, .ui-input-sm, .ui-textarea { font-size: 16px; }
+            .ui-input-sm { height: 44px; }
+        }
+        /* Modal jadi bottom sheet di HP */
+        @media (max-width: 639px) {
+            .modal-shell { align-items: flex-end !important; padding: 0 !important; }
+            .modal-shell > div {
+                max-width: none !important; width: 100%; max-height: 92vh !important; overflow-y: auto;
+                border-radius: 24px 24px 0 0 !important;
+                padding-bottom: calc(24px + env(safe-area-inset-bottom)) !important;
             }
         }
 
-        /* Custom Minimal Scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #F5F6FB; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+        /* ===== Warna semantik =====
+           Hijau = dana bersih / sudah disetor | Kuning = pajak | Merah = hapus / kurang setor
+           Tiap jenis pajak punya satu warna tetap (--tx-*) di Dashboard, Laporan, Rekonsiliasi. */
+        :root {
+            --c-net: #16A34A; --c-net-bg: #DCFCE7;
+            --c-tax: #A16207; --c-tax-bg: #FEF9C3; --c-tax-fill: #EAB308;
+            --c-del: #DC2626; --c-del-bg: #FEE2E2;
+            --tx-ppn: #1D4ED8;
+            --tx-pph21: #6D28D9;
+            --tx-pph22: #0E7490;
+            --tx-pph23: #A21CAF;
+            --tx-pph42: #C2410C;
+            --tx-pb1: #475569;
         }
-        ::-webkit-scrollbar-track {
-            background: #F8FAFC;
+        html.dark {
+            color-scheme: dark;
+            --c-net: #4ADE80; --c-net-bg: rgba(74, 222, 128, .15);
+            --c-tax: #FACC15; --c-tax-bg: rgba(250, 204, 21, .15); --c-tax-fill: #FACC15;
+            --c-del: #F87171; --c-del-bg: rgba(248, 113, 113, .16);
+            --tx-ppn: #60A5FA;
+            --tx-pph21: #A78BFA;
+            --tx-pph22: #22D3EE;
+            --tx-pph23: #E879F9;
+            --tx-pph42: #FB923C;
+            --tx-pb1: #94A3B8;
         }
-        ::-webkit-scrollbar-thumb {
-            background: #CBD5E1;
-            border-radius: 9999px;
+        .c-net { color: var(--c-net); }
+        .c-tax { color: var(--c-tax); }
+        .c-del { color: var(--c-del); }
+        .bg-c-tax { background-color: var(--c-tax-bg); }
+        .tx-text { color: var(--tx); }
+        .tx-dot { display: inline-block; width: 9px; height: 9px; border-radius: 9999px; background: var(--tx); flex-shrink: 0; }
+        .tx-badge { background-color: color-mix(in srgb, var(--tx) 14%, transparent); color: var(--tx); }
+
+        /* ===== Bottom sheet konfirmasi hapus (merah) ===== */
+        .del-overlay {
+            position: fixed; inset: 0; z-index: 80; background: rgba(127, 29, 29, .5);
+            opacity: 0; pointer-events: none; transition: opacity .2s;
         }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94A3B8;
+        .del-overlay.show { opacity: 1; pointer-events: auto; }
+        .del-sheet {
+            position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; margin: 0 auto; max-width: 520px;
+            background: #FEF2F2; border-top: 4px solid #DC2626; border-radius: 26px 26px 0 0;
+            padding: 10px 20px calc(20px + env(safe-area-inset-bottom));
+            box-shadow: 0 -14px 44px rgba(220, 38, 38, .28);
+            transform: translateY(105%); visibility: hidden;
+            transition: transform .28s cubic-bezier(.2, .8, .2, 1), visibility 0s .28s;
         }
+        .del-sheet.show { transform: none; visibility: visible; transition: transform .28s cubic-bezier(.2, .8, .2, 1); }
+        .del-sheet .grab { width: 40px; height: 5px; border-radius: 9px; background: #FCA5A5; margin: 0 auto 16px; }
+        .del-ico { width: 48px; height: 48px; border-radius: 16px; background: #DC2626; color: #fff; display: grid; place-items: center; flex-shrink: 0; }
+        .del-title { font-size: 17px; font-weight: 700; color: #991B1B; line-height: 1.3; }
+        .del-desc { font-size: 13px; color: #7F1D1D; margin-top: 3px; line-height: 1.5; }
+        .del-detail { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: #FEE2E2; border: 1px solid #FECACA; font-size: 13px; color: #7F1D1D; line-height: 1.5; }
+        .del-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+        .btn-del {
+            min-height: 46px; border-radius: 12px; background: #DC2626; color: #fff; border: 1px solid #DC2626;
+            font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            padding: 0 14px; transition: background-color 150ms ease, transform 120ms ease;
+        }
+        .btn-del:hover { background: #B91C1C; }
+        .btn-del:active { transform: scale(.97); }
+
+        /* ===== Mode gelap ===== */
+        html.dark {
+            --color-primary: #818CF8; --color-primary-dark: #C7D2FE; --color-primary-light: rgba(129, 140, 248, .16);
+            --color-primary-hover: #6366F1; --color-primary-soft: rgba(129, 140, 248, .25);
+            --color-bg-main: #0B0F1C; --color-surface: #141A2C; --color-bg-secondary: #1B2237;
+            --color-border: #283152; --color-text-primary: #F1F5F9; --color-text-secondary: #94A3B8;
+            --color-text-muted: #7B88A6; --color-disabled: #3A4466;
+        }
+        html.dark body { background-color: var(--color-bg-main); color: var(--color-text-primary); }
+        html.dark .ui-card { box-shadow: none; }
+        html.dark .ui-subcard { background-color: #1A2136; }
+        html.dark .btn-primary { background-color: #4F46E5; border-color: #4F46E5; box-shadow: none; }
+        html.dark .btn-primary:hover { background-color: #6366F1; border-color: #6366F1; }
+        html.dark .btn-primary:disabled { background-color: #3A4466; border-color: #3A4466; }
+        html.dark .btn-secondary { background-color: #1A2136; color: #CBD5E1; border-color: #2F3960; }
+        html.dark .btn-secondary:hover { background-color: #232C47; border-color: #3A4570; }
+        html.dark .ui-option-pill { background-color: #1A2136; color: #CBD5E1; }
+        html.dark .ui-option-pill:hover { background-color: #232C47; border-color: #3A4570; }
+        html.dark .ui-input:focus, html.dark .ui-textarea:focus { box-shadow: 0 0 0 4px rgba(129, 140, 248, .22); }
+        html.dark .ui-badge-indigo { background-color: rgba(129, 140, 248, .18); color: #C7D2FE; }
+        html.dark .ui-badge-success { background-color: rgba(74, 222, 128, .15); color: #86EFAC; }
+        html.dark .ui-badge-danger { background-color: rgba(248, 113, 113, .16); color: #FCA5A5; }
+        html.dark .ui-badge-info { background-color: rgba(96, 165, 250, .16); color: #93C5FD; }
+        html.dark .ui-badge-neutral { background-color: #232C47; color: #CBD5E1; }
+        html.dark .ui-badge-cat { background-color: rgba(45, 212, 191, .15); color: #5EEAD4; }
+        html.dark .nav-item { color: #94A3B8; }
+        html.dark .nav-item:hover { background-color: #1A2136; color: #F1F5F9; }
+        html.dark .nav-item-active { background-color: rgba(129, 140, 248, .16) !important; color: #C7D2FE !important; }
+        html.dark .bnav { background: rgba(20, 26, 44, .92); }
+        html.dark .bn { color: #7B88A6; }
+        html.dark .bn.on, html.dark .bn.fab.on { color: #A5B4FC; }
+        html.dark .bn.fab .pill { border-color: #141A2C; }
+        html.dark .more-sheet { background: #141A2C; }
+        html.dark .more-sheet .grab { background: #3A4466; }
+        html.dark .more-item:active { background: #1A2136; }
+        html.dark .more-item .ico { background: rgba(129, 140, 248, .18); color: #C7D2FE; }
+        html.dark .sheet-overlay { background: rgba(0, 0, 0, .62); }
+        html.dark .calc-bar-inner { background: #1E2640; border: 1px solid #2F3960; }
+        html.dark ::-webkit-scrollbar-track { background: #0B0F1C; }
+        html.dark ::-webkit-scrollbar-thumb { background: #2F3960; }
+        html.dark .kpi-hero { background: linear-gradient(135deg, #15803D 0%, #166534 100%); box-shadow: 0 10px 26px rgba(0, 0, 0, .4); }
+        html.dark .del-sheet { background: #2A1216; box-shadow: 0 -14px 44px rgba(0, 0, 0, .6); }
+        html.dark .del-sheet .grab { background: #7F1D1D; }
+        html.dark .del-title { color: #FCA5A5; }
+        html.dark .del-desc { color: #FECACA; }
+        html.dark .del-detail { background: rgba(248, 113, 113, .12); border-color: #7F1D1D; color: #FECACA; }
+        html.dark .del-overlay { background: rgba(0, 0, 0, .7); }
+        @media (min-width: 1024px) {
+            html.dark [class~="lg:bg-white/85"] { background-color: rgba(20, 26, 44, .85); }
+        }
+        
+        html.dark [class~="text-[#64748B]"]{color:#94A3B8}
+        html.dark [class~="text-[#0F172A]"]{color:#F1F5F9}
+        html.dark [class~="text-[#334155]"]{color:#CBD5E1}
+        html.dark [class~="text-[#4F46E5]"]{color:#A5B4FC}
+        html.dark [class~="text-[#94A3B8]"]{color:#7B88A6}
+        html.dark [class~="text-[#475569]"]{color:#CBD5E1}
+        html.dark [class~="text-[#3730A3]"]{color:#C7D2FE}
+        html.dark [class~="text-[#B91C1C]"]{color:#FCA5A5}
+        html.dark [class~="text-[#15803D]"]{color:#86EFAC}
+        html.dark [class~="bg-white"]{background-color:#141A2C}
+        html.dark [class~="bg-[#F8FAFC]"]{background-color:#1A2136}
+        html.dark [class~="bg-[#F8F9FD]"]{background-color:#1A2136}
+        html.dark [class~="bg-[#F1F5F9]"]{background-color:#232C47}
+        html.dark [class~="bg-[#EEF2FF]"]{background-color:rgba(129,140,248,.16)}
+        html.dark [class~="bg-[#E2E8F0]"]{background-color:#2A3354}
+        html.dark [class~="bg-[#E0E7FF]"]{background-color:rgba(129,140,248,.25)}
+        html.dark [class~="bg-[#DCFCE7]"]{background-color:rgba(74,222,128,.15)}
+        html.dark [class~="bg-[#FEE2E2]"]{background-color:rgba(248,113,113,.16)}
+        html.dark [class~="bg-[#F5F6FB]/85"]{background-color:rgba(11,15,28,.85)}
+        html.dark [class~="bg-[#EEF2FF]/70"]{background-color:rgba(129,140,248,.14)}
+        html.dark [class~="bg-[#0F172A]/40"]{background-color:rgba(0,0,0,.62)}
+        html.dark [class~="border-[#E2E8F0]"]{border-color:#283152}
+        html.dark [class~="border-[#E7E9F2]"]{border-color:#283152}
+        html.dark [class~="border-[#CBD5E1]"]{border-color:#3A4570}
+        html.dark [class~="border-[#E0E7FF]"]{border-color:rgba(129,140,248,.3)}
+        html.dark [class~="border-[#FECACA]"]{border-color:rgba(248,113,113,.35)}
+        html.dark [class~="border-[#BBF7D0]"]{border-color:rgba(74,222,128,.35)}
+        html.dark [class~="border-[#4F46E5]"]{border-color:#818CF8}
+        html.dark [class~="divide-[#E2E8F0]"] > :not([hidden]) ~ :not([hidden]),html.dark [class~="divide-[#E7E9F2]"] > :not([hidden]) ~ :not([hidden]){border-color:#283152}
+        html.dark [class~="hover:bg-[#F8FAFC]"]:hover{background-color:#1E263E}
+        html.dark [class~="hover:bg-[#EEF2FF]"]:hover{background-color:rgba(129,140,248,.2)}
+        html.dark [class~="hover:bg-[#FEE2E2]/60"]:hover{background-color:rgba(248,113,113,.18)}
+        html.dark [class~="hover:bg-[#FEE2E2]/40"]:hover{background-color:rgba(248,113,113,.18)}
+        html.dark [class~="hover:text-[#0F172A]"]:hover{color:#FFFFFF}
+        html.dark [class~="hover:text-[#4F46E5]"]:hover{color:#C7D2FE}
+        html.dark [class~="hover:text-[#4338CA]"]:hover{color:#E0E7FF}
     </style>
 </head>
-<body class="min-h-screen flex bg-[#F8FAFC] text-[#0F172A] antialiased selection:bg-[#E0E7FF] selection:text-[#3730A3]">
+<body class="min-h-screen flex text-[#0F172A] antialiased selection:bg-[#E0E7FF] selection:text-[#3730A3]">
 
-    <!-- Mobile Backdrop Overlay -->
-    <div id="mobile-sidebar-overlay" onclick="toggleMobileSidebar(false)"
-        class="fixed inset-0 z-40 bg-[#0F172A]/30 backdrop-blur-[1px] hidden lg:hidden transition-opacity"></div>
+    
 
     <!-- Left Sidebar (Desktop Permanent + Collapsible, Mobile Drawer) -->
-    <aside id="app-sidebar"
-        class="fixed inset-y-0 left-0 z-50 w-[240px] bg-white border-r border-[#E2E8F0] flex flex-col transition-all duration-200 -translate-x-full lg:translate-x-0 lg:static lg:shrink-0">
+    <aside id="app-sidebar" class="hidden lg:flex lg:flex-col lg:sticky lg:top-0 lg:h-screen w-[248px] bg-white border-r border-[#E7E9F2] transition-all duration-200 lg:shrink-0 z-30">
 
         <!-- Brand & Collapse Toggle -->
         <div class="h-[68px] px-4 border-b border-[#E2E8F0] flex items-center justify-between gap-2 shrink-0">
@@ -355,11 +486,7 @@
                 <i id="sidebar-collapse-icon" data-lucide="panel-left-close" class="w-4 h-4"></i>
             </button>
 
-            <!-- Mobile Close Button -->
-            <button type="button" onclick="toggleMobileSidebar(false)" title="Tutup Menu"
-                class="lg:hidden inline-flex items-center justify-center w-8 h-8 rounded-lg text-[#64748B] hover:text-[#0F172A] hover:bg-[#F8FAFC]">
-                <i data-lucide="x" class="w-4 h-4"></i>
-            </button>
+            
         </div>
 
         <!-- Navigation Menu -->
@@ -421,38 +548,40 @@
     <!-- Right Content Wrapper -->
     <div class="flex-1 flex flex-col min-w-0">
 
-        <!-- Topbar (Height 68px, White Background, Thin Bottom Border) -->
-        <header class="sticky top-0 z-30 h-[68px] bg-white border-b border-[#E2E8F0] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
-            <div class="flex items-center gap-3 min-w-0">
-                <!-- Mobile Hamburger Button -->
-                <button type="button" onclick="toggleMobileSidebar(true)" title="Buka Navigasi"
-                    class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[#E2E8F0] text-[#334155] hover:bg-[#F8FAFC]">
-                    <i data-lucide="menu" class="w-4 h-4"></i>
-                </button>
-                <div class="min-w-0">
-                    <h1 id="topbar-page-title" class="text-[18px] sm:text-[20px] font-bold text-[#0F172A] tracking-tight truncate">Dashboard</h1>
-                    <p id="topbar-page-subtitle" class="hidden sm:block text-[12px] text-[#64748B] truncate">Ringkasan realisasi pagu, kewajiban pajak, dan dana bersih kegiatan</p>
+        <!-- Topbar -->
+        <header class="sticky top-0 z-30 bg-[#F5F6FB]/85 lg:bg-white/85 backdrop-blur-md lg:border-b lg:border-[#E7E9F2] px-4 sm:px-6 lg:px-8 pt-[env(safe-area-inset-top)]">
+            <div class="h-[60px] lg:h-[72px] flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="lg:hidden w-9 h-9 rounded-xl bg-gradient-to-br from-[#4F46E5] to-[#7C3AED] text-white flex items-center justify-center shrink-0 shadow-md shadow-indigo-500/30">
+                        <i data-lucide="calculator" class="w-[18px] h-[18px]"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 id="topbar-page-title" class="text-[19px] sm:text-[20px] lg:text-[22px] font-extrabold text-[#0F172A] tracking-tight truncate leading-tight">Dashboard</h1>
+                        <p id="topbar-page-subtitle" class="hidden sm:block text-[12px] text-[#64748B] truncate">Ringkasan realisasi pagu, kewajiban pajak, dan dana bersih kegiatan</p>
+                    </div>
                 </div>
-            </div>
-
-            <!-- Single Primary Action in Topbar -->
-            <div class="flex items-center gap-3 shrink-0">
-                <button type="button" onclick="switchTab('kalkulator')"
-                    class="btn-primary btn-sm inline-flex items-center gap-2">
-                    <i data-lucide="plus" class="w-4 h-4"></i>
-                    <span>Hitung Baru</span>
-                </button>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button id="theme-toggle" type="button" onclick="toggleTheme()" aria-label="Ganti ke mode gelap" title="Mode gelap"
+                        class="btn-secondary inline-flex items-center justify-center" style="min-height:42px;width:42px;padding:0;border-radius:12px;">
+                        <span id="theme-icon" class="inline-flex"><i data-lucide="moon" class="w-[18px] h-[18px]"></i></span>
+                    </button>
+                    <button type="button" onclick="switchTab('kalkulator')"
+                        class="hidden lg:inline-flex btn-primary btn-sm items-center gap-2 shrink-0">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>Hitung Baru</span>
+                    </button>
+                </div>
             </div>
         </header>
 
         <!-- Main Content Area (Max-width 1440px, Padding 24-32px) -->
-        <main class="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+        <main class="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-28 lg:py-8">
 
             <!-- ==================== TAB 1: DASHBOARD ==================== -->
             <section id="tab-dashboard" class="tab-content space-y-6 lg:space-y-8">
 
                 <!-- 4 KPI Cards -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 lg:gap-6">
+                <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 lg:gap-6">
                     <div class="ui-card p-5 lg:p-6">
                         <div class="flex items-center justify-between mb-3">
                             <span class="text-[13px] font-medium text-[#64748B]">Total Nilai Pagu</span>
@@ -460,29 +589,29 @@
                                 <i data-lucide="wallet" class="w-[18px] h-[18px]"></i>
                             </div>
                         </div>
-                        <p id="dash-pagu" class="text-[24px] lg:text-[26px] font-bold text-[#0F172A] tracking-tight tabular-nums">Rp 0</p>
+                        <p id="dash-pagu" class="text-[17px] sm:text-[22px] lg:text-[26px] break-words font-bold text-[#0F172A] tracking-tight tabular-nums">Rp 0</p>
                         <p class="text-[12px] text-[#64748B] mt-1">Akumulasi bruto kegiatan</p>
                     </div>
 
                     <div class="ui-card p-5 lg:p-6">
                         <div class="flex items-center justify-between mb-3">
                             <span class="text-[13px] font-medium text-[#64748B]">Total Potongan Pajak</span>
-                            <div class="w-9 h-9 rounded-lg bg-[#FEF3C7] text-[#D97706] flex items-center justify-center">
+                            <div class="w-9 h-9 rounded-lg bg-c-tax c-tax flex items-center justify-center">
                                 <i data-lucide="percent" class="w-[18px] h-[18px]"></i>
                             </div>
                         </div>
-                        <p id="dash-pajak" class="text-[24px] lg:text-[26px] font-bold text-[#0F172A] tracking-tight tabular-nums">Rp 0</p>
+                        <p id="dash-pajak" class="text-[17px] sm:text-[22px] lg:text-[26px] break-words font-bold text-[#0F172A] tracking-tight tabular-nums">Rp 0</p>
                         <p class="text-[12px] text-[#64748B] mt-1">Total wajib pungut/potong</p>
                     </div>
 
-                    <div class="ui-card p-5 lg:p-6">
+                    <div class="ui-card kpi-hero p-5 lg:p-6 col-span-2 xl:col-span-1 order-first xl:order-none">
                         <div class="flex items-center justify-between mb-3">
                             <span class="text-[13px] font-medium text-[#64748B]">Total Dana Bersih</span>
-                            <div class="w-9 h-9 rounded-lg bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center">
+                            <div class="w-9 h-9 rounded-lg bg-[#DCFCE7] c-net flex items-center justify-center">
                                 <i data-lucide="banknote" class="w-[18px] h-[18px]"></i>
                             </div>
                         </div>
-                        <p id="dash-bersih" class="text-[24px] lg:text-[26px] font-bold text-[#16A34A] tracking-tight tabular-nums">Rp 0</p>
+                        <p id="dash-bersih" class="text-[17px] sm:text-[22px] lg:text-[26px] break-words font-bold c-net tracking-tight tabular-nums">Rp 0</p>
                         <p class="text-[12px] text-[#64748B] mt-1">Netto dibayarkan ke rekanan</p>
                     </div>
 
@@ -493,7 +622,7 @@
                                 <i data-lucide="layers" class="w-[18px] h-[18px]"></i>
                             </div>
                         </div>
-                        <p id="dash-count" class="text-[24px] lg:text-[26px] font-bold text-[#0F172A] tracking-tight tabular-nums">0 Kegiatan</p>
+                        <p id="dash-count" class="text-[17px] sm:text-[22px] lg:text-[26px] break-words font-bold text-[#0F172A] tracking-tight tabular-nums">0 Kegiatan</p>
                         <p class="text-[12px] text-[#64748B] mt-1">Tercatat dalam laporan</p>
                     </div>
                 </div>
@@ -532,7 +661,8 @@
                             <i data-lucide="arrow-right" class="w-4 h-4"></i>
                         </button>
                     </div>
-                    <div class="overflow-x-auto">
+                    <div id="dash-recent-cards" class="md:hidden divide-y divide-[#E7E9F2]"></div>
+                    <div class="overflow-x-auto hidden md:block">
                         <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[12px] font-semibold uppercase tracking-wider text-[#64748B]">
@@ -563,7 +693,7 @@
                         <!-- Nama Kegiatan -->
                         <div>
                             <label for="nama-kegiatan" class="block text-[13px] font-medium text-[#334155] mb-1.5">
-                                Nama Kegiatan <span class="text-[#DC2626]">*</span>
+                                Nama Kegiatan <span class="c-del">*</span>
                             </label>
                             <input type="text" id="nama-kegiatan" required placeholder="Contoh: Belanja ATK & Cetak Spanduk Sosialisasi"
                                 class="w-full ui-input">
@@ -667,7 +797,7 @@
                         <!-- Nilai Pagu -->
                         <div id="standard-pagu-wrapper">
                             <label for="nilai-pagu" class="block text-[13px] font-medium text-[#334155] mb-1.5">
-                                Nilai Pagu Anggaran (Rp) <span class="text-[#DC2626]">*</span>
+                                Nilai Pagu Anggaran (Rp) <span class="c-del">*</span>
                             </label>
                             <div class="relative">
                                 <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[13px] font-semibold text-[#64748B]">Rp</span>
@@ -701,8 +831,8 @@
                                     </button>
                                     <div class="flex flex-wrap items-center gap-3 text-[12px] tabular-nums">
                                         <span class="text-[#64748B]">Bruto: <strong id="multi-honor-bruto" class="text-[#0F172A]">Rp 0</strong></span>
-                                        <span class="text-[#64748B]">PPh 21: <strong id="multi-honor-pph21" class="text-[#D97706]">Rp 0</strong></span>
-                                        <span class="text-[#64748B]">Netto: <strong id="multi-honor-netto" class="text-[#16A34A]">Rp 0</strong></span>
+                                        <span class="text-[#64748B]">PPh 21: <strong id="multi-honor-pph21" class="c-tax">Rp 0</strong></span>
+                                        <span class="text-[#64748B]">Netto: <strong id="multi-honor-netto" class="c-net">Rp 0</strong></span>
                                     </div>
                                 </div>
                             </div>
@@ -857,14 +987,14 @@
 
                             <div class="border-t border-[#E2E8F0] pt-3 flex items-center justify-between">
                                 <span class="font-semibold text-[#334155]">Total Potongan Pajak</span>
-                                <span id="res-total-pajak" class="text-[15px] font-bold text-[#D97706]">Rp 0</span>
+                                <span id="res-total-pajak" class="text-[15px] font-bold c-tax">Rp 0</span>
                             </div>
                         </div>
 
                         <!-- Highlight Netto Card (Clean Indigo Soft Accent) -->
-                        <div class="rounded-xl bg-[#EEF2FF] border border-[#E0E7FF] p-5">
-                            <span class="block text-[12px] font-semibold text-[#4F46E5] uppercase tracking-wider">Nilai Bersih Diterima (Netto)</span>
-                            <span id="res-bersih" class="block text-[26px] sm:text-[28px] font-bold text-[#0F172A] mt-1 tracking-tight tabular-nums">Rp 0</span>
+                        <div class="rounded-xl bg-[#DCFCE7] border border-[#BBF7D0] p-5">
+                            <span class="block text-[12px] font-semibold text-[#15803D] uppercase tracking-wider">Nilai Bersih Diterima (Netto)</span>
+                            <span id="res-bersih" class="block text-[26px] sm:text-[28px] font-bold c-net mt-1 tracking-tight tabular-nums">Rp 0</span>
                         </div>
                     </div>
                 </div>
@@ -882,7 +1012,7 @@
 
                         <div>
                             <label for="rek-nama" class="block text-[13px] font-medium text-[#334155] mb-1.5">
-                                Nama Rekanan / Badan Usaha <span class="text-[#DC2626]">*</span>
+                                Nama Rekanan / Badan Usaha <span class="c-del">*</span>
                             </label>
                             <input type="text" id="rek-nama" required placeholder="Contoh: CV. Karya Mandiri"
                                 class="w-full ui-input">
@@ -890,7 +1020,7 @@
 
                         <div>
                             <label for="rek-npwp" class="block text-[13px] font-medium text-[#334155] mb-1.5">
-                                Nomor NPWP (16 Digit) <span class="text-[#DC2626]">*</span>
+                                Nomor NPWP (16 Digit) <span class="c-del">*</span>
                             </label>
                             <input type="text" id="rek-npwp" required inputmode="numeric" oninput="formatNpwpInput(this)" maxlength="16" placeholder="0921964862702000"
                                 class="w-full ui-input font-mono tabular-nums">
@@ -932,7 +1062,7 @@
             </section>
 
             <!-- Modal Pop-up Edit Data Rekanan -->
-            <div id="rekanan-edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#0F172A]/40 backdrop-blur-[1px]">
+            <div id="rekanan-edit-modal" class="modal-shell fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#0F172A]/40 backdrop-blur-[1px]">
                 <div class="bg-white border border-[#E2E8F0] rounded-[14px] shadow-lg w-full max-w-lg p-6 space-y-4">
                     <div class="flex items-start justify-between gap-4 border-b border-[#E2E8F0] pb-4">
                         <div>
@@ -950,7 +1080,7 @@
 
                         <div>
                             <label for="edit-rek-nama" class="block text-[13px] font-medium text-[#334155] mb-1.5">
-                                Nama Rekanan / Badan Usaha <span class="text-[#DC2626]">*</span>
+                                Nama Rekanan / Badan Usaha <span class="c-del">*</span>
                             </label>
                             <input type="text" id="edit-rek-nama" required placeholder="Contoh: CV. Karya Mandiri"
                                 class="w-full ui-input">
@@ -958,7 +1088,7 @@
 
                         <div>
                             <label for="edit-rek-npwp" class="block text-[13px] font-medium text-[#334155] mb-1.5">
-                                Nomor NPWP (16 Digit) <span class="text-[#DC2626]">*</span>
+                                Nomor NPWP (16 Digit) <span class="c-del">*</span>
                             </label>
                             <input type="text" id="edit-rek-npwp" required inputmode="numeric" oninput="formatNpwpInput(this)" maxlength="16" placeholder="0921964862702000"
                                 class="w-full ui-input font-mono tabular-nums">
@@ -984,7 +1114,7 @@
             </div>
 
             <!-- Modal Pop-up Tambah Rekanan dengan Template -->
-            <div id="rekanan-template-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#0F172A]/40 backdrop-blur-[1px]">
+            <div id="rekanan-template-modal" class="modal-shell fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#0F172A]/40 backdrop-blur-[1px]">
                 <div class="bg-white border border-[#E2E8F0] rounded-[14px] shadow-lg w-full max-w-2xl max-h-[88vh] overflow-y-auto p-6 space-y-4">
                     <div class="flex items-start justify-between gap-4 border-b border-[#E2E8F0] pb-4">
                         <div>
@@ -1033,13 +1163,15 @@
                         <p class="text-[13px] text-[#64748B] mt-0.5">Riwayat seluruh perhitungan pajak kegiatan dengan rincian nominal terpisah per jenis pajak.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2.5">
+                        <select id="lap-filter-bulan" onchange="setPeriod(this.value)" aria-label="Filter periode laporan" title="Filter periode"
+                            class="ui-input ui-input-sm"></select>
                         <button type="button" onclick="exportCSV()"
                             class="btn-primary btn-sm inline-flex items-center gap-2">
                             <i data-lucide="download" class="w-4 h-4"></i>
                             <span>Unduh Excel</span>
                         </button>
                         <button type="button" onclick="clearAllRecords()"
-                            class="btn-secondary btn-sm inline-flex items-center gap-2 text-[#DC2626] hover:bg-[#FEE2E2]/40">
+                            class="btn-secondary btn-sm inline-flex items-center gap-2 c-del hover:bg-[#FEE2E2]/40">
                             <i data-lucide="trash-2" class="w-4 h-4"></i>
                             <span>Kosongkan</span>
                         </button>
@@ -1047,28 +1179,29 @@
                 </div>
 
                 <!-- 4 Kartu Ringkasan Laporan -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                     <div class="ui-card p-4 sm:p-5">
                         <span class="text-[12px] font-medium text-[#64748B]">Total Nilai Pagu</span>
-                        <p id="total-laporan-pagu" class="text-[18px] font-bold text-[#0F172A] mt-1 tabular-nums">Rp 0</p>
+                        <p id="total-laporan-pagu" class="text-[15px] sm:text-[18px] font-bold break-words text-[#0F172A] mt-1 tabular-nums">Rp 0</p>
                     </div>
                     <div class="ui-card p-4 sm:p-5">
                         <span class="text-[12px] font-medium text-[#64748B]">Total DPP</span>
-                        <p id="total-laporan-dpp" class="text-[18px] font-bold text-[#4F46E5] mt-1 tabular-nums">Rp 0</p>
+                        <p id="total-laporan-dpp" class="text-[15px] sm:text-[18px] font-bold break-words text-[#4F46E5] mt-1 tabular-nums">Rp 0</p>
                     </div>
                     <div class="ui-card p-4 sm:p-5">
                         <span class="text-[12px] font-medium text-[#64748B]">Total Potongan Pajak</span>
-                        <p id="total-laporan-pajak" class="text-[18px] font-bold text-[#D97706] mt-1 tabular-nums">Rp 0</p>
+                        <p id="total-laporan-pajak" class="text-[15px] sm:text-[18px] font-bold break-words c-tax mt-1 tabular-nums">Rp 0</p>
                     </div>
                     <div class="ui-card p-4 sm:p-5">
                         <span class="text-[12px] font-medium text-[#64748B]">Total Nilai Bersih</span>
-                        <p id="total-laporan-bersih" class="text-[18px] font-bold text-[#16A34A] mt-1 tabular-nums">Rp 0</p>
+                        <p id="total-laporan-bersih" class="text-[15px] sm:text-[18px] font-bold break-words c-net mt-1 tabular-nums">Rp 0</p>
                     </div>
                 </div>
 
                 <!-- Tabel Laporan Riwayat Perhitungan (Kolom Pajak Terpisah per Transaksi) -->
                 <div class="ui-card overflow-hidden">
-                    <div class="overflow-x-auto">
+                    <div id="laporan-cards" class="lg:hidden p-3 space-y-3"></div>
+                    <div class="overflow-x-auto hidden lg:block">
                         <table class="w-full text-left border-collapse min-w-[1460px]">
                             <thead>
                                 <tr class="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[12px] font-semibold uppercase tracking-wider text-[#64748B]">
@@ -1078,15 +1211,15 @@
                                     <th class="py-3.5 px-3.5 min-w-[170px]">Rekanan &amp; NPWP</th>
                                     <th class="py-3.5 px-3.5 text-right whitespace-nowrap">Nilai Pagu</th>
                                     <th class="py-3.5 px-3.5 text-right whitespace-nowrap">DPP</th>
-                                    <th class="py-3.5 px-3.5 text-right whitespace-nowrap">PPN</th>
-                                    <th class="py-3.5 px-3.5 text-right whitespace-nowrap">PPh 21</th>
-                                    <th class="py-3.5 px-3.5 text-right whitespace-nowrap">PPh 22</th>
-                                    <th class="py-3.5 px-3.5 text-right whitespace-nowrap">PPh 23</th>
-                                    <th class="py-3.5 px-3.5 text-right whitespace-nowrap">PPh 4(2)</th>
-                                    <th class="py-3.5 px-3.5 text-right whitespace-nowrap">PB1 / Restoran</th>
+                                    <th class="py-3.5 px-3.5 text-right whitespace-nowrap"><span class="inline-flex items-center gap-1.5"><span class="tx-dot" style="--tx:var(--tx-ppn)"></span>PPN</span></th>
+                                    <th class="py-3.5 px-3.5 text-right whitespace-nowrap"><span class="inline-flex items-center gap-1.5"><span class="tx-dot" style="--tx:var(--tx-pph21)"></span>PPh 21</span></th>
+                                    <th class="py-3.5 px-3.5 text-right whitespace-nowrap"><span class="inline-flex items-center gap-1.5"><span class="tx-dot" style="--tx:var(--tx-pph22)"></span>PPh 22</span></th>
+                                    <th class="py-3.5 px-3.5 text-right whitespace-nowrap"><span class="inline-flex items-center gap-1.5"><span class="tx-dot" style="--tx:var(--tx-pph23)"></span>PPh 23</span></th>
+                                    <th class="py-3.5 px-3.5 text-right whitespace-nowrap"><span class="inline-flex items-center gap-1.5"><span class="tx-dot" style="--tx:var(--tx-pph42)"></span>PPh 4(2)</span></th>
+                                    <th class="py-3.5 px-3.5 text-right whitespace-nowrap"><span class="inline-flex items-center gap-1.5"><span class="tx-dot" style="--tx:var(--tx-pb1)"></span>PB1 / Restoran</span></th>
                                     <th class="py-3.5 px-3.5 text-right whitespace-nowrap">Total Pajak</th>
                                     <th class="py-3.5 px-3.5 text-right whitespace-nowrap">Nilai Bersih</th>
-                                    <th class="py-3.5 px-3.5 text-center w-16 sticky right-0 bg-[#F8FAFC] border-l border-[#E2E8F0]">Aksi</th>
+                                    <th class="py-3.5 px-3.5 text-center w-24 sticky right-0 bg-[#F8FAFC] border-l border-[#E2E8F0]">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody id="laporan-table-body" class="divide-y divide-[#E2E8F0] text-[13px] text-[#0F172A]"></tbody>
@@ -1095,14 +1228,14 @@
                                     <td colspan="4" class="py-3.5 px-3.5 text-right uppercase tracking-wider text-[#64748B]">JUMLAH / TOTAL</td>
                                     <td id="lap-foot-pagu" class="py-3.5 px-3.5 text-right whitespace-nowrap">Rp 0</td>
                                     <td id="lap-foot-dpp" class="py-3.5 px-3.5 text-right text-[#4F46E5] whitespace-nowrap">Rp 0</td>
-                                    <td id="lap-foot-ppn" class="py-3.5 px-3.5 text-right text-[#D97706] whitespace-nowrap">Rp 0</td>
-                                    <td id="lap-foot-pph21" class="py-3.5 px-3.5 text-right text-[#D97706] whitespace-nowrap">Rp 0</td>
-                                    <td id="lap-foot-pph22" class="py-3.5 px-3.5 text-right text-[#D97706] whitespace-nowrap">Rp 0</td>
-                                    <td id="lap-foot-pph23" class="py-3.5 px-3.5 text-right text-[#D97706] whitespace-nowrap">Rp 0</td>
-                                    <td id="lap-foot-pph42" class="py-3.5 px-3.5 text-right text-[#D97706] whitespace-nowrap">Rp 0</td>
-                                    <td id="lap-foot-pb1" class="py-3.5 px-3.5 text-right text-[#D97706] whitespace-nowrap">Rp 0</td>
-                                    <td id="lap-foot-pajak" class="py-3.5 px-3.5 text-right font-bold text-[#D97706] whitespace-nowrap">Rp 0</td>
-                                    <td id="lap-foot-bersih" class="py-3.5 px-3.5 text-right font-bold text-[#16A34A] whitespace-nowrap">Rp 0</td>
+                                    <td id="lap-foot-ppn" class="py-3.5 px-3.5 text-right tx-text whitespace-nowrap" style="--tx:var(--tx-ppn)">Rp 0</td>
+                                    <td id="lap-foot-pph21" class="py-3.5 px-3.5 text-right tx-text whitespace-nowrap" style="--tx:var(--tx-pph21)">Rp 0</td>
+                                    <td id="lap-foot-pph22" class="py-3.5 px-3.5 text-right tx-text whitespace-nowrap" style="--tx:var(--tx-pph22)">Rp 0</td>
+                                    <td id="lap-foot-pph23" class="py-3.5 px-3.5 text-right tx-text whitespace-nowrap" style="--tx:var(--tx-pph23)">Rp 0</td>
+                                    <td id="lap-foot-pph42" class="py-3.5 px-3.5 text-right tx-text whitespace-nowrap" style="--tx:var(--tx-pph42)">Rp 0</td>
+                                    <td id="lap-foot-pb1" class="py-3.5 px-3.5 text-right tx-text whitespace-nowrap" style="--tx:var(--tx-pb1)">Rp 0</td>
+                                    <td id="lap-foot-pajak" class="py-3.5 px-3.5 text-right font-bold c-tax whitespace-nowrap">Rp 0</td>
+                                    <td id="lap-foot-bersih" class="py-3.5 px-3.5 text-right font-bold c-net whitespace-nowrap">Rp 0</td>
                                     <td class="py-3.5 px-3.5 sticky right-0 bg-[#F8FAFC] border-l border-[#E2E8F0]"></td>
                                 </tr>
                             </tfoot>
@@ -1114,14 +1247,14 @@
                         <div class="w-11 h-11 rounded-xl bg-[#F1F5F9] text-[#64748B] flex items-center justify-center mx-auto mb-3">
                             <i data-lucide="file-text" class="w-5 h-5"></i>
                         </div>
-                        <p class="text-[15px] font-semibold text-[#0F172A]">Belum Ada Data Laporan</p>
-                        <p class="text-[13px] text-[#64748B] mt-1">Silakan lakukan perhitungan pada menu Kalkulator lalu simpan ke laporan.</p>
+                        <p id="laporan-empty-title" class="text-[15px] font-semibold text-[#0F172A]">Belum Ada Data Laporan</p>
+                        <p id="laporan-empty-desc" class="text-[13px] text-[#64748B] mt-1">Silakan lakukan perhitungan pada menu Kalkulator lalu simpan ke laporan.</p>
                     </div>
                 </div>
             </section>
 
             <!-- Modal Pop-up Rincian Penerima Honorarium -->
-            <div id="honor-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#0F172A]/40 backdrop-blur-[1px]">
+            <div id="honor-detail-modal" class="modal-shell fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#0F172A]/40 backdrop-blur-[1px]">
                 <div class="bg-white border border-[#E2E8F0] rounded-[14px] shadow-lg w-full max-w-3xl max-h-[88vh] overflow-y-auto p-6 space-y-4">
                     <div class="flex items-start justify-between gap-4 border-b border-[#E2E8F0] pb-4">
                         <div>
@@ -1177,21 +1310,8 @@
                             <option value="sudah">Sudah Disetor</option>
                             <option value="belum">Belum Disetor</option>
                         </select>
-                        <select id="rekon-export-month" title="Filter Bulan Unduh Rekon"
-                            class="ui-input ui-input-sm">
-                            <option value="JANUARI">Bulan: Januari</option>
-                            <option value="FEBRUARI">Bulan: Februari</option>
-                            <option value="MARET">Bulan: Maret</option>
-                            <option value="APRIL">Bulan: April</option>
-                            <option value="MEI">Bulan: Mei</option>
-                            <option value="JUNI">Bulan: Juni</option>
-                            <option value="JULI">Bulan: Juli</option>
-                            <option value="AGUSTUS">Bulan: Agustus</option>
-                            <option value="SEPTEMBER">Bulan: September</option>
-                            <option value="OKTOBER" selected>Bulan: Oktober</option>
-                            <option value="NOVEMBER">Bulan: November</option>
-                            <option value="DESEMBER">Bulan: Desember</option>
-                        </select>
+                        <select id="rekon-filter-bulan" onchange="setPeriod(this.value)" aria-label="Filter periode rekonsiliasi" title="Filter periode (juga dipakai saat unduh)"
+                            class="ui-input ui-input-sm"></select>
                         <button type="button" onclick="exportRekonsiliasiCSV()"
                             class="btn-primary btn-sm inline-flex items-center gap-2">
                             <i data-lucide="download" class="w-4 h-4"></i>
@@ -1201,27 +1321,27 @@
                 </div>
 
                 <!-- 4 Kartu Ringkasan Status Rekonsiliasi -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                     <div class="ui-card p-4 sm:p-5">
                         <span class="text-[12px] font-medium text-[#64748B]">Total Pajak Terpotong</span>
-                        <p id="rekon-kpi-total" class="text-[18px] font-bold text-[#0F172A] mt-1 tabular-nums">Rp 0</p>
+                        <p id="rekon-kpi-total" class="text-[15px] sm:text-[18px] font-bold break-words c-tax mt-1 tabular-nums">Rp 0</p>
                         <p class="text-[12px] text-[#64748B] mt-0.5">Seluruh kewajiban pajak</p>
                     </div>
                     <div class="ui-card p-4 sm:p-5">
                         <span class="text-[12px] font-medium text-[#64748B]">Sudah Disetor (NTPN)</span>
-                        <p id="rekon-kpi-sudah" class="text-[18px] font-bold text-[#16A34A] mt-1 tabular-nums">Rp 0</p>
+                        <p id="rekon-kpi-sudah" class="text-[15px] sm:text-[18px] font-bold break-words c-net mt-1 tabular-nums">Rp 0</p>
                         <p id="rekon-kpi-sudah-count" class="text-[12px] text-[#64748B] mt-0.5">0 record terverifikasi NTPN</p>
                     </div>
                     <div class="ui-card p-4 sm:p-5">
                         <span class="text-[12px] font-medium text-[#64748B]">Belum Disetor</span>
-                        <p id="rekon-kpi-belum" class="text-[18px] font-bold text-[#D97706] mt-1 tabular-nums">Rp 0</p>
+                        <p id="rekon-kpi-belum" class="text-[15px] sm:text-[18px] font-bold break-words c-del mt-1 tabular-nums">Rp 0</p>
                         <p id="rekon-kpi-belum-count" class="text-[12px] text-[#64748B] mt-0.5">0 record menunggu setor</p>
                     </div>
                     <div class="ui-card p-4 sm:p-5">
                         <span class="text-[12px] font-medium text-[#64748B]">Progres Rekonsiliasi</span>
-                        <p id="rekon-kpi-persen" class="text-[18px] font-bold text-[#4F46E5] mt-1 tabular-nums">0%</p>
+                        <p id="rekon-kpi-persen" class="text-[15px] sm:text-[18px] font-bold break-words c-net mt-1 tabular-nums">0%</p>
                         <div class="w-full h-2 rounded-full bg-[#F1F5F9] overflow-hidden mt-2">
-                            <div id="rekon-kpi-bar" class="h-full rounded-full bg-[#4F46E5] transition-all duration-300" style="width: 0%"></div>
+                            <div id="rekon-kpi-bar" class="h-full rounded-full bg-[#16A34A] transition-all duration-300" style="width: 0%"></div>
                         </div>
                     </div>
                 </div>
@@ -1236,7 +1356,8 @@
                         <span id="rekon-periode-label" class="ui-badge ui-badge-neutral self-start sm:self-auto"></span>
                     </div>
 
-                    <div class="overflow-x-auto">
+                    <div id="rekon-cards" class="lg:hidden p-3 space-y-3"></div>
+                    <div class="overflow-x-auto hidden lg:block">
                         <table class="w-full text-left border-collapse min-w-[2050px]">
                             <thead>
                                 <tr class="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[12px] font-semibold uppercase tracking-wider text-[#64748B]">
@@ -1267,7 +1388,7 @@
                                     <td id="rekon-foot-sp2d" class="py-3.5 px-3.5 text-right whitespace-nowrap">Rp 0</td>
                                     <td id="rekon-foot-belanja" class="py-3.5 px-3.5 text-right whitespace-nowrap">Rp 0</td>
                                     <td colspan="5" class="py-3.5 px-3.5"></td>
-                                    <td id="rekon-foot-pajak" class="py-3.5 px-3.5 text-right text-[#4F46E5] font-bold whitespace-nowrap">Rp 0</td>
+                                    <td id="rekon-foot-pajak" class="py-3.5 px-3.5 text-right c-tax font-bold whitespace-nowrap">Rp 0</td>
                                     <td colspan="6" class="py-3.5 px-3.5"></td>
                                 </tr>
                             </tfoot>
@@ -1279,8 +1400,8 @@
                         <div class="w-11 h-11 rounded-xl bg-[#F1F5F9] text-[#64748B] flex items-center justify-center mx-auto mb-3">
                             <i data-lucide="scale" class="w-5 h-5"></i>
                         </div>
-                        <p class="text-[15px] font-semibold text-[#0F172A]">Tabel Rekonsiliasi Masih Kosong</p>
-                        <p class="text-[13px] text-[#64748B] mt-1">Simpan perhitungan di menu Kalkulator (selain Pajak Restoran/PB1) untuk memunculkan baris rekonsiliasi.</p>
+                        <p id="rekon-empty-title" class="text-[15px] font-semibold text-[#0F172A]">Tabel Rekonsiliasi Masih Kosong</p>
+                        <p id="rekon-empty-desc" class="text-[13px] text-[#64748B] mt-1">Simpan perhitungan di menu Kalkulator (selain Pajak Restoran/PB1) untuk memunculkan baris rekonsiliasi.</p>
                     </div>
                 </div>
             </section>
@@ -1421,8 +1542,56 @@ function writeSheetJson_(ss, name, arr) {
         </main>
     </div>
 
+    <!-- Bar Simpan Kalkulator (HP) -->
+    <div id="calc-bar" class="hidden lg:hidden fixed inset-x-0 z-40 px-3" style="bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 10px);">
+        <div class="calc-bar-inner">
+            <div>
+                <small>Nilai bersih diterima</small>
+                <b id="calc-bar-net" class="tabular-nums" style="color:#4ADE80">Rp 0</b>
+            </div>
+            <button type="submit" form="tax-form" class="btn-primary btn-sm inline-flex items-center gap-2">
+                <i data-lucide="save" class="w-4 h-4"></i>
+                <span>Simpan</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Menu Bawah (HP) -->
+    <nav class="bnav" aria-label="Navigasi Bawah">
+        <button type="button" class="bn on" data-bn="dashboard" onclick="switchTab('dashboard')" aria-label="Dashboard">
+            <i data-lucide="layout-dashboard"></i><span>Beranda</span>
+        </button>
+        <button type="button" class="bn" data-bn="rekanan" onclick="switchTab('rekanan')" aria-label="Rekanan">
+            <i data-lucide="users"></i><span>Rekanan</span>
+        </button>
+        <button type="button" class="bn fab" data-bn="kalkulator" onclick="switchTab('kalkulator')" aria-label="Hitung Pajak">
+            <div class="pill"><i data-lucide="calculator"></i></div><span>Hitung</span>
+        </button>
+        <button type="button" class="bn" data-bn="laporan" onclick="switchTab('laporan')" aria-label="Laporan">
+            <i data-lucide="file-spreadsheet"></i><span>Laporan</span>
+        </button>
+        <button type="button" class="bn" data-bn="more" onclick="openMoreSheet()" aria-label="Menu Lainnya">
+            <i data-lucide="layout-grid"></i><span>Lainnya</span>
+        </button>
+    </nav>
+
+    <!-- Sheet Menu Lainnya -->
+    <div id="more-overlay" class="sheet-overlay" onclick="closeMoreSheet()"></div>
+    <div id="more-sheet" class="more-sheet" role="dialog" aria-label="Menu Lainnya">
+        <div class="grab"></div>
+        <p class="px-2 pb-2 text-[17px] font-bold text-[#0F172A]">Menu Lainnya</p>
+        <button type="button" class="more-item" onclick="switchTab('rekonsiliasi')">
+            <span class="ico"><i data-lucide="scale" class="w-5 h-5"></i></span>
+            <span><b class="block text-[15px] text-[#0F172A]">Rekonsiliasi Pajak</b><small class="text-[12px] text-[#64748B]">Pencocokan potongan pajak &amp; status setor NTPN</small></span>
+        </button>
+        <button type="button" class="more-item" onclick="switchTab('sheets')">
+            <span class="ico"><i data-lucide="cloud" class="w-5 h-5"></i></span>
+            <span><b class="block text-[15px] text-[#0F172A]">Google Sheets</b><small class="text-[12px] text-[#64748B]">Sinkronisasi data dengan spreadsheet</small></span>
+        </button>
+    </div>
+
     <!-- Modal Pop-up Edit Baris Rekonsiliasi -->
-    <div id="rekon-edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#0F172A]/40 backdrop-blur-[1px]">
+    <div id="rekon-edit-modal" class="modal-shell fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#0F172A]/40 backdrop-blur-[1px]">
         <div class="bg-white border border-[#E2E8F0] rounded-[14px] shadow-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6 space-y-5">
             <div class="flex items-start justify-between gap-4 border-b border-[#E2E8F0] pb-4">
                 <div>
@@ -1548,8 +1717,28 @@ function writeSheetJson_(ss, name, arr) {
         </div>
     </div>
 
+    <!-- Bottom sheet konfirmasi hapus (merah) -->
+    <div id="del-overlay" class="del-overlay" onclick="closeDeleteSheet()"></div>
+    <div id="del-sheet" class="del-sheet" role="alertdialog" aria-modal="true" aria-labelledby="del-title" aria-describedby="del-desc">
+        <div class="grab"></div>
+        <div class="flex items-start gap-3.5">
+            <span class="del-ico"><i data-lucide="trash-2" class="w-6 h-6"></i></span>
+            <div class="min-w-0">
+                <p id="del-title" class="del-title">Hapus data ini?</p>
+                <p id="del-desc" class="del-desc"></p>
+            </div>
+        </div>
+        <div id="del-detail" class="del-detail hidden"></div>
+        <div class="del-actions">
+            <button id="del-cancel" type="button" class="btn-secondary" onclick="closeDeleteSheet()">Batal</button>
+            <button id="del-confirm" type="button" class="btn-del" onclick="confirmDeleteSheet()">
+                <i data-lucide="trash-2" class="w-4 h-4"></i><span id="del-confirm-label">Ya, Hapus</span>
+            </button>
+        </div>
+    </div>
+
     <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <div id="toast-container" class="toast-wrap fixed z-[70] flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- Application Script -->
     <script>
@@ -1681,6 +1870,7 @@ function writeSheetJson_(ss, name, arr) {
         };
 
         window.toggleMobileSidebar = function(open) {
+            return; // drawer diganti menu bawah
             const sidebar = document.getElementById('app-sidebar');
             const overlay = document.getElementById('mobile-sidebar-overlay');
             if (!sidebar || !overlay) return;
@@ -1720,6 +1910,19 @@ function writeSheetJson_(ss, name, arr) {
             if (subEl) subEl.textContent = meta.subtitle;
 
             toggleMobileSidebar(false);
+
+            document.querySelectorAll('[data-bn]').forEach(b => {
+                const n = b.dataset.bn;
+                const on = n === tabName || (n === 'more' && (tabName === 'rekonsiliasi' || tabName === 'sheets'));
+                b.classList.toggle('on', on);
+                if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+            });
+            if (typeof closeMoreSheet === 'function') closeMoreSheet();
+            const calcBar = document.getElementById('calc-bar');
+            if (calcBar) calcBar.classList.toggle('hidden', tabName !== 'kalkulator');
+            const mainEl = document.querySelector('main');
+            if (mainEl) mainEl.classList.toggle('has-calcbar', tabName === 'kalkulator');
+            window.scrollTo({ top: 0 });
 
             if (tabName === 'dashboard') renderDashboard();
             if (tabName === 'rekanan') renderRekananList();
@@ -2042,7 +2245,7 @@ function writeSheetJson_(ss, name, arr) {
                 <div class="flex items-center justify-between gap-2">
                     <span class="text-[12px] font-semibold text-[#4F46E5]">Penerima Honorarium</span>
                     <button type="button" onclick="removeHonorariumRecipientRow('${rowId}')" title="Hapus Penerima"
-                        class="text-[12px] font-medium text-[#DC2626] hover:underline">
+                        class="text-[12px] font-medium c-del hover:underline">
                         Hapus
                     </button>
                 </div>
@@ -2079,8 +2282,8 @@ function writeSheetJson_(ss, name, arr) {
                     </div>
                 </div>
                 <div class="flex items-center justify-between text-[12px] pt-2 border-t border-[#E2E8F0] tabular-nums">
-                    <span class="text-[#64748B]">PPh 21: <strong data-field="pph21Preview" class="text-[#D97706]">Rp 0</strong></span>
-                    <span class="text-[#64748B]">Netto: <strong data-field="nettoPreview" class="text-[#16A34A]">Rp 0</strong></span>
+                    <span class="text-[#64748B]">PPh 21: <strong data-field="pph21Preview" class="c-tax">Rp 0</strong></span>
+                    <span class="text-[#64748B]">Netto: <strong data-field="nettoPreview" class="c-net">Rp 0</strong></span>
                 </div>
             `;
 
@@ -2218,8 +2421,8 @@ function writeSheetJson_(ss, name, arr) {
                     <td class="py-3 px-3.5 font-mono text-[#334155]">${escapeHTML(p.nikNpwp)}</td>
                     <td class="py-3 px-3.5"><span class="ui-badge ui-badge-indigo">${escapeHTML(p.schemeLabel)}</span></td>
                     <td class="py-3 px-3.5 text-right font-medium">${formatRupiah(p.bruto)}</td>
-                    <td class="py-3 px-3.5 text-right font-semibold text-[#D97706]">${formatRupiah(p.pph21)}</td>
-                    <td class="py-3 px-3.5 text-right font-semibold text-[#16A34A]">${formatRupiah(p.netto)}</td>
+                    <td class="py-3 px-3.5 text-right font-semibold c-tax">${formatRupiah(p.pph21)}</td>
+                    <td class="py-3 px-3.5 text-right font-semibold c-net">${formatRupiah(p.netto)}</td>
                 </tr>
             `).join('');
 
@@ -2303,6 +2506,8 @@ function writeSheetJson_(ss, name, arr) {
             document.getElementById('res-dpp').textContent = formatRupiah(dpp);
             document.getElementById('res-total-pajak').textContent = formatRupiah(nominalPajak);
             document.getElementById('res-bersih').textContent = formatRupiah(nilaiBersih);
+            const cbn = document.getElementById('calc-bar-net');
+            if (cbn) cbn.textContent = formatRupiah(nilaiBersih);
 
             const listEl = document.getElementById('res-tax-list');
             if (selectedTaxes.length === 0) {
@@ -2310,7 +2515,7 @@ function writeSheetJson_(ss, name, arr) {
             } else {
                 listEl.innerHTML = selectedTaxes.map(t => `
                     <div class="flex items-center justify-between">
-                        <span class="text-[#334155]">${escapeHTML(t.label)}</span>
+                        <span class="text-[#334155] inline-flex items-center gap-2"><span class="tx-dot" style="--tx:var(--tx-${taxKeyOf(t.value)})"></span>${escapeHTML(t.label)}</span>
                         <span class="font-semibold text-[#0F172A]">${formatRupiah(t.amount)}</span>
                     </div>
                 `).join('');
@@ -2661,7 +2866,7 @@ function writeSheetJson_(ss, name, arr) {
             showToast('Data rekanan berhasil diperbarui!', 'success');
         };
 
-        window.deleteRekanan = function(id) {
+        window.performDeleteRekanan = function(id) {
             rekananList = rekananList.filter(r => r.id !== id);
             saveRekananToStorage();
             updateBadges();
@@ -2702,7 +2907,7 @@ function writeSheetJson_(ss, name, arr) {
                             <i data-lucide="edit-3" class="w-4 h-4"></i>
                         </button>
                         <button type="button" onclick="deleteRekanan(${r.id})" title="Hapus Rekanan"
-                            class="p-2 rounded-lg text-[#64748B] hover:text-[#DC2626] hover:bg-[#FEE2E2]/60 transition-colors">
+                            class="p-2 rounded-lg c-del hover:bg-[#FEE2E2]/60 transition-colors">
                             <i data-lucide="trash-2" class="w-4 h-4"></i>
                         </button>
                     </div>
@@ -2713,7 +2918,7 @@ function writeSheetJson_(ss, name, arr) {
         }
 
         // Render Dashboard & Chart
-        function renderDashboard() {
+        function renderDashboardBase() {
             let totalPagu = 0;
             let totalPajak = 0;
             let totalBersih = 0;
@@ -2773,7 +2978,7 @@ function writeSheetJson_(ss, name, arr) {
             const taxBreakdownEl = document.getElementById('dash-tax-breakdown');
             if (taxBreakdownEl) {
                 const taxEntries = Object.values(taxTotals);
-                const chartColors = ['#4F46E5', '#6366F1', '#818CF8', '#A5B4FC', '#C7D2FE', '#CBD5E1'];
+                const chartColors = ['var(--tx-ppn)', 'var(--tx-pph21)', 'var(--tx-pph22)', 'var(--tx-pph23)', 'var(--tx-pph42)', 'var(--tx-pb1)'];
 
                 if (totalPajak <= 0) {
                     taxBreakdownEl.innerHTML = `
@@ -2890,8 +3095,8 @@ function writeSheetJson_(ss, name, arr) {
                                     <span class="ui-badge ui-badge-neutral">${catLabel}</span>
                                 </td>
                                 <td class="py-3.5 px-5 text-right font-medium text-[#0F172A] tabular-nums">${formatRupiah(item.pagu)}</td>
-                                <td class="py-3.5 px-5 text-right font-medium text-[#D97706] tabular-nums">${formatRupiah(item.nominalPajak)}</td>
-                                <td class="py-3.5 px-5 text-right font-semibold text-[#16A34A] tabular-nums">${formatRupiah(item.nilaiBersih)}</td>
+                                <td class="py-3.5 px-5 text-right font-medium c-tax tabular-nums">${formatRupiah(item.nominalPajak)}</td>
+                                <td class="py-3.5 px-5 text-right font-semibold c-net tabular-nums">${formatRupiah(item.nilaiBersih)}</td>
                             </tr>
                         `;
                     }).join('');
@@ -2923,7 +3128,7 @@ function writeSheetJson_(ss, name, arr) {
         }
 
         // Laporan & Ekspor Excel (Setiap Jenis Pajak Terpisah per Kolom)
-        function renderReportTable() {
+        function renderReportTableBase() {
             const tbody = document.getElementById('laporan-table-body');
             const tfoot = document.getElementById('laporan-table-foot');
             const emptyState = document.getElementById('laporan-empty');
@@ -2942,15 +3147,27 @@ function writeSheetJson_(ss, name, arr) {
             let totalPajak = 0;
             let totalBersih = 0;
 
-            const hasData = taxRecords.length > 0;
+            const viewRecords = getFilteredRecords();
+            const hasData = viewRecords.length > 0;
             if (emptyState) emptyState.classList.toggle('hidden', hasData);
             if (tfoot) tfoot.classList.toggle('hidden', !hasData);
+            const lapTitle = document.getElementById('laporan-empty-title');
+            const lapDesc = document.getElementById('laporan-empty-desc');
+            if (lapTitle && lapDesc) {
+                if (taxRecords.length > 0 && !hasData) {
+                    lapTitle.textContent = 'Tidak Ada Transaksi di Periode Ini';
+                    lapDesc.textContent = 'Belum ada perhitungan pada ' + periodLabel(activePeriod) + '. Pilih periode lain atau "Semua periode".';
+                } else {
+                    lapTitle.textContent = 'Belum Ada Data Laporan';
+                    lapDesc.textContent = 'Silakan lakukan perhitungan pada menu Kalkulator lalu simpan ke laporan.';
+                }
+            }
 
-            const formatTaxCell = amount => amount > 0
-                ? `<span class="font-medium text-[#D97706]">${formatRupiah(amount)}</span>`
+            const formatTaxCell = (amount, key) => amount > 0
+                ? `<span class="font-medium tx-text" style="--tx:var(--tx-${key})">${formatRupiah(amount)}</span>`
                 : '<span class="text-[#94A3B8]">-</span>';
 
-            taxRecords.forEach((item, index) => {
+            viewRecords.forEach((item, index) => {
                 const pagu = item.pagu || 0;
                 const dpp = item.dpp || item.pagu || 0;
                 const pajak = item.nominalPajak || 0;
@@ -2973,7 +3190,7 @@ function writeSheetJson_(ss, name, arr) {
                     : item.kategori === 'jasa'
                         ? '<span class="ml-1.5 ui-badge ui-badge-indigo">Jasa</span>'
                         : item.kategori === 'catering'
-                            ? '<span class="ml-1.5 ui-badge ui-badge-warning">Catering</span>'
+                            ? '<span class="ml-1.5 ui-badge ui-badge-cat">Catering</span>'
                             : item.kategori === 'konsultasi_konstruksi'
                                 ? '<span class="ml-1.5 ui-badge ui-badge-info">Konsultasi Konstruksi</span>'
                                 : item.kategori === 'konstruksi'
@@ -3001,19 +3218,25 @@ function writeSheetJson_(ss, name, arr) {
                     </td>
                     <td class="py-3.5 px-3.5 text-right font-medium text-[#0F172A] whitespace-nowrap tabular-nums">${formatRupiah(pagu)}</td>
                     <td class="py-3.5 px-3.5 text-right font-medium text-[#4F46E5] whitespace-nowrap tabular-nums">${formatRupiah(dpp)}</td>
-                    <td class="py-3.5 px-3.5 text-right whitespace-nowrap tabular-nums">${formatTaxCell(split.ppn)}</td>
-                    <td class="py-3.5 px-3.5 text-right whitespace-nowrap tabular-nums">${formatTaxCell(split.pph21)}</td>
-                    <td class="py-3.5 px-3.5 text-right whitespace-nowrap tabular-nums">${formatTaxCell(split.pph22)}</td>
-                    <td class="py-3.5 px-3.5 text-right whitespace-nowrap tabular-nums">${formatTaxCell(split.pph23)}</td>
-                    <td class="py-3.5 px-3.5 text-right whitespace-nowrap tabular-nums">${formatTaxCell(split.pph42)}</td>
-                    <td class="py-3.5 px-3.5 text-right whitespace-nowrap tabular-nums">${formatTaxCell(split.pb1)}</td>
+                    <td class="py-3.5 px-3.5 text-right whitespace-nowrap tabular-nums">${formatTaxCell(split.ppn, 'ppn')}</td>
+                    <td class="py-3.5 px-3.5 text-right whitespace-nowrap tabular-nums">${formatTaxCell(split.pph21, 'pph21')}</td>
+                    <td class="py-3.5 px-3.5 text-right whitespace-nowrap tabular-nums">${formatTaxCell(split.pph22, 'pph22')}</td>
+                    <td class="py-3.5 px-3.5 text-right whitespace-nowrap tabular-nums">${formatTaxCell(split.pph23, 'pph23')}</td>
+                    <td class="py-3.5 px-3.5 text-right whitespace-nowrap tabular-nums">${formatTaxCell(split.pph42, 'pph42')}</td>
+                    <td class="py-3.5 px-3.5 text-right whitespace-nowrap tabular-nums">${formatTaxCell(split.pb1, 'pb1')}</td>
                     <td class="py-3.5 px-3.5 text-right font-bold text-[#0F172A] whitespace-nowrap tabular-nums">${formatRupiah(pajak)}</td>
-                    <td class="py-3.5 px-3.5 text-right font-semibold text-[#16A34A] whitespace-nowrap tabular-nums">${formatRupiah(bersih)}</td>
+                    <td class="py-3.5 px-3.5 text-right font-semibold c-net whitespace-nowrap tabular-nums">${formatRupiah(bersih)}</td>
                     <td class="py-3.5 px-3.5 text-center sticky right-0 bg-white border-l border-[#E2E8F0]">
-                        <button type="button" onclick="deleteRecord(${item.id})" title="Hapus Baris"
-                            class="p-2 rounded-lg text-[#64748B] hover:text-[#DC2626] hover:bg-[#FEE2E2]/60 transition-colors">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        </button>
+                        <div class="flex items-center justify-center gap-0.5">
+                            <button type="button" onclick="shareRecordWA(${item.id})" title="Bagikan ringkasan ke WhatsApp" aria-label="Bagikan ke WhatsApp"
+                                class="p-2 rounded-lg text-[#64748B] hover:text-[#4F46E5] hover:bg-[#EEF2FF] transition-colors">
+                                <i data-lucide="share-2" class="w-4 h-4"></i>
+                            </button>
+                            <button type="button" onclick="deleteRecord(${item.id})" title="Hapus Baris" aria-label="Hapus baris"
+                                class="p-2 rounded-lg c-del hover:bg-[#FEE2E2]/60 transition-colors">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
                     </td>
                 `;
                 tbody.appendChild(tr);
@@ -3040,28 +3263,31 @@ function writeSheetJson_(ss, name, arr) {
             if (window.lucide) window.lucide.createIcons();
         }
 
-        window.deleteRecord = function(id) {
+        window.performDeleteRecord = function(id) {
             taxRecords = taxRecords.filter(r => r.id !== id);
             saveRecordsToStorage();
             updateBadges();
             renderReportTable();
             renderDashboard();
+            renderRekonsiliasiTable();
             showToast('Baris laporan berhasil dihapus.');
         };
 
-        window.clearAllRecords = function() {
+        window.performClearAllRecords = function() {
             if (taxRecords.length === 0) return;
             taxRecords = [];
             saveRecordsToStorage();
             updateBadges();
             renderReportTable();
             renderDashboard();
+            renderRekonsiliasiTable();
             showToast('Seluruh data laporan telah dikosongkan.');
         };
 
         window.exportCSV = function() {
-            if (taxRecords.length === 0) {
-                showToast('Tidak ada data untuk diunduh.', 'error');
+            const exportRecords = getFilteredRecords();
+            if (exportRecords.length === 0) {
+                showToast('Tidak ada data untuk diunduh pada periode ini.', 'error');
                 return;
             }
 
@@ -3079,6 +3305,7 @@ function writeSheetJson_(ss, name, arr) {
             const rows = [
                 ['LAPORAN PERHITUNGAN PAJAK KEGIATAN'],
                 [`Dicetak: ${new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })}`],
+                [`Periode: ${periodLabel(activePeriod)}`],
                 [],
                 [
                     'No', 'Tanggal', 'Kategori', 'Nama Kegiatan', 'Nama Rekanan', 'NPWP',
@@ -3088,7 +3315,7 @@ function writeSheetJson_(ss, name, arr) {
                 ]
             ];
 
-            taxRecords.forEach((item, index) => {
+            exportRecords.forEach((item, index) => {
                 const pagu = Math.round(item.pagu || 0);
                 const dpp = Math.round(item.dpp || item.pagu || 0);
                 const pajak = Math.round(item.nominalPajak || 0);
@@ -3149,7 +3376,7 @@ function writeSheetJson_(ss, name, arr) {
                 sumBersih
             ]);
 
-            const fileName = `Laporan_Pajak_${new Date().toISOString().slice(0, 10)}.xlsx`;
+            const fileName = `Laporan_Pajak_${activePeriod === 'all' ? new Date().toISOString().slice(0, 10) : activePeriod}.xlsx`;
 
             if (window.XLSX) {
                 const wb = XLSX.utils.book_new();
@@ -3239,6 +3466,7 @@ function writeSheetJson_(ss, name, arr) {
 
                     entries.push({
                         recordId: record.id,
+                        periodKey: getRecordMonthKey(record),
                         taxValue: td.value,
                         taxLabel: stripTaxTariff(td.label),
                         taxAmount: Number(td.amount) || 0,
@@ -3274,7 +3502,7 @@ function writeSheetJson_(ss, name, arr) {
             document.getElementById('modal-rekon-title').textContent = `Edit Rekonsiliasi • ${cleanTaxLabel}`;
             document.getElementById('modal-rekon-subtitle').textContent = `Uraian: ${record.namaKegiatan}`;
 
-            const allEntries = buildRekonsiliasiEntries();
+            const allEntries = getPeriodEntries();
             const entryIndex = allEntries.findIndex(e => e.recordId === recordId && e.taxValue === taxValue);
             document.getElementById('view-rekon-no').textContent = entryIndex >= 0 ? `#${entryIndex + 1}` : '-';
             document.getElementById('view-rekon-rekanan').textContent = record.rekananNama || '-';
@@ -3346,7 +3574,7 @@ function writeSheetJson_(ss, name, arr) {
             showToast('Data rekonsiliasi berhasil diperbarui!', 'success');
         };
 
-        function renderRekonsiliasiTable() {
+        function renderRekonsiliasiTableBase() {
             const tbody = document.getElementById('rekon-table-body');
             const tfoot = document.getElementById('rekon-table-foot');
             const emptyState = document.getElementById('rekon-empty');
@@ -3356,10 +3584,10 @@ function writeSheetJson_(ss, name, arr) {
             if (!tbody) return;
 
             if (periodeLabel) {
-                periodeLabel.textContent = 'Periode: ' + new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+                periodeLabel.textContent = 'Periode: ' + periodLabel(activePeriod);
             }
 
-            const allEntries = buildRekonsiliasiEntries();
+            const allEntries = getPeriodEntries();
 
             let totalAllPajak = 0;
             let totalSudahPajak = 0;
@@ -3396,6 +3624,17 @@ function writeSheetJson_(ss, name, arr) {
 
             tbody.innerHTML = '';
             const hasData = filteredEntries.length > 0;
+            const rkTitle = document.getElementById('rekon-empty-title');
+            const rkDesc = document.getElementById('rekon-empty-desc');
+            if (rkTitle && rkDesc) {
+                if (taxRecords.length > 0 && !hasData) {
+                    rkTitle.textContent = 'Tidak Ada Baris yang Cocok';
+                    rkDesc.textContent = 'Tidak ada baris rekonsiliasi untuk ' + periodLabel(activePeriod) + ' dengan filter status ini. Ubah periode atau status setor.';
+                } else {
+                    rkTitle.textContent = 'Tabel Rekonsiliasi Masih Kosong';
+                    rkDesc.textContent = 'Simpan perhitungan di menu Kalkulator (selain Pajak Restoran/PB1) untuk memunculkan baris rekonsiliasi.';
+                }
+            }
 
             if (emptyState) emptyState.classList.toggle('hidden', hasData);
             if (tfoot) tfoot.classList.toggle('hidden', !hasData);
@@ -3426,20 +3665,26 @@ function writeSheetJson_(ss, name, arr) {
                     <td class="py-3.5 px-3.5 font-mono text-[#334155] whitespace-nowrap">${escapeHTML(entry.npwpRekanan)}</td>
                     <td class="py-3.5 px-3.5 font-mono font-semibold text-center whitespace-nowrap">${cellText(m.kodeAkun)}</td>
                     <td class="py-3.5 px-3.5 whitespace-nowrap">
-                        <span class="ui-badge ui-badge-neutral">${escapeHTML(entry.taxLabel)}</span>
+                        <span class="ui-badge tx-badge" style="--tx:var(--tx-${taxKeyOf(entry.taxValue)})">${escapeHTML(entry.taxLabel)}</span>
                     </td>
-                    <td class="py-3.5 px-3.5 text-right font-semibold text-[#4F46E5] whitespace-nowrap tabular-nums">${formatRupiah(entry.taxAmount)}</td>
+                    <td class="py-3.5 px-3.5 text-right font-semibold c-tax whitespace-nowrap tabular-nums">${formatRupiah(entry.taxAmount)}</td>
                     <td class="py-3.5 px-3.5 whitespace-nowrap">${cellText(m.tanggalSetor)}</td>
                     <td class="py-3.5 px-3.5 font-mono whitespace-nowrap">${cellText(m.kodeBilling)}</td>
-                    <td class="py-3.5 px-3.5 font-mono font-semibold text-[#16A34A] whitespace-nowrap">${cellText(m.ntpn)}</td>
+                    <td class="py-3.5 px-3.5 font-mono font-semibold c-net whitespace-nowrap">${cellText(m.ntpn)}</td>
                     <td class="py-3.5 px-3.5 font-mono whitespace-nowrap">${cellText(m.ntb)}</td>
                     <td class="py-3.5 px-3.5 max-w-[200px] truncate text-[#64748B]" title="${escapeHTML(m.keterangan)}">${cellText(m.keterangan)}</td>
                     <td class="py-3.5 px-3.5 text-center sticky right-0 bg-white border-l border-[#E2E8F0]">
+                        <div class="flex items-center justify-center gap-1.5">
                         <button type="button" onclick="openRekonEditModal(${entry.recordId}, '${escapeHTML(entry.taxValue)}')"
                             class="btn-secondary btn-xs inline-flex items-center gap-1.5 text-[#4F46E5] whitespace-nowrap">
                             <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
                             <span>Edit</span>
                         </button>
+                            <button type="button" onclick="shareRekonWA(${entry.recordId}, '${escapeHTML(entry.taxValue)}')" title="Bagikan ringkasan ke WhatsApp" aria-label="Bagikan ke WhatsApp"
+                                class="p-2 rounded-lg text-[#64748B] hover:text-[#4F46E5] hover:bg-[#EEF2FF] transition-colors">
+                                <i data-lucide="share-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
                     </td>
                 `;
                 tbody.appendChild(tr);
@@ -3455,14 +3700,22 @@ function writeSheetJson_(ss, name, arr) {
         }
 
         window.exportRekonsiliasiCSV = function() {
-            const entries = buildRekonsiliasiEntries();
+            const entries = getPeriodEntries();
             if (entries.length === 0) {
-                showToast('Tidak ada data rekonsiliasi untuk diunduh.', 'error');
+                showToast('Tidak ada data rekonsiliasi untuk diunduh pada periode ini.', 'error');
                 return;
             }
 
-            const selectedMonth = (document.getElementById('rekon-export-month')?.value || 'OKTOBER').toUpperCase();
-            const exportYear = new Date().getFullYear();
+            let periodTitle = 'SEMUA PERIODE';
+            let periodFile = 'Semua_Periode';
+            let periodShort = 'semua periode';
+            if (/^\d{4}-\d{2}$/.test(activePeriod)) {
+                const [py, pm] = activePeriod.split('-');
+                const mn = ID_MONTHS[Number(pm) - 1].toUpperCase();
+                periodTitle = `BULAN ${mn} TAHUN ${py}`;
+                periodFile = `${mn}_${py}`;
+                periodShort = `${mn} ${py}`;
+            }
 
             let sumSp2d = 0;
             let sumBelanja = 0;
@@ -3472,7 +3725,7 @@ function writeSheetJson_(ss, name, arr) {
                 ['KERTAS KERJA REKONSILIASI PAJAK PUSAT KE REKENING KAS NEGARA'],
                 ['BERDASARKAN TRANSAKSI PENGELUARAN ATAS BEBAN APBD'],
                 ['KAB. SAMBAS'],
-                [`BULAN ${selectedMonth} TAHUN ${exportYear}`],
+                [periodTitle],
                 [],
                 [
                     'NO', 'OPD', 'NOMOR SP2D', 'TANGGAL', 'NILAI SP2D', 'NILAI BELANJA',
@@ -3522,7 +3775,7 @@ function writeSheetJson_(ss, name, arr) {
                 '', '', '', '', ''
             ]);
 
-            const fileName = `Rekonsiliasi_Pajak_${selectedMonth}_${exportYear}.xlsx`;
+            const fileName = `Rekonsiliasi_Pajak_${periodFile}.xlsx`;
 
             if (window.XLSX) {
                 const wb = XLSX.utils.book_new();
@@ -3534,7 +3787,7 @@ function writeSheetJson_(ss, name, arr) {
                 ];
                 XLSX.utils.book_append_sheet(wb, ws, 'Rekonsiliasi');
                 XLSX.writeFile(wb, fileName);
-                showToast(`File Excel rekonsiliasi (${selectedMonth} ${exportYear}) berhasil diunduh!`, 'success');
+                showToast(`File Excel rekonsiliasi (${periodShort}) berhasil diunduh!`, 'success');
                 return;
             }
 
@@ -3547,7 +3800,7 @@ function writeSheetJson_(ss, name, arr) {
             link.download = fileName.replace('.xlsx', '.csv');
             link.click();
             setTimeout(() => URL.revokeObjectURL(url), 1000);
-            showToast(`File rekonsiliasi (${selectedMonth} ${exportYear}) berhasil diunduh!`, 'success');
+            showToast(`File rekonsiliasi (${periodShort}) berhasil diunduh!`, 'success');
         };
 
         // ==================== GOOGLE SPREADSHEET SYNC ====================
@@ -3759,6 +4012,374 @@ function writeSheetJson_(ss, name, arr) {
                 showToast('Gagal sinkronisasi ke Google Spreadsheet.', 'error');
             }
         };
+
+        
+        // ==================== TAMPILAN MOBILE (menu bawah & kartu) ====================
+        window.openMoreSheet = function() {
+            document.getElementById('more-overlay')?.classList.add('show');
+            document.getElementById('more-sheet')?.classList.add('show');
+            if (window.lucide) window.lucide.createIcons();
+        };
+        window.closeMoreSheet = function() {
+            document.getElementById('more-overlay')?.classList.remove('show');
+            document.getElementById('more-sheet')?.classList.remove('show');
+        };
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMoreSheet(); });
+
+        const CAT_LABELS = {
+            barang: 'Barang', jasa: 'Jasa', catering: 'Catering',
+            konsultasi_konstruksi: 'Konsultasi Konstruksi', konstruksi: 'Konstruksi', honorarium: 'Honorarium'
+        };
+
+        function renderDashRecentCards() {
+            const el = document.getElementById('dash-recent-cards');
+            if (!el) return;
+            if (taxRecords.length === 0) {
+                el.innerHTML = '<p class="p-8 text-center text-[13px] text-[#64748B]">Belum ada data kegiatan. Mulai hitung di menu Kalkulator.</p>';
+                return;
+            }
+            el.innerHTML = taxRecords.slice(0, 5).map(item => `
+                <div class="p-4 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-[#EEF2FF] text-[#4F46E5] flex items-center justify-center shrink-0 text-[13px] font-bold">${escapeHTML((CAT_LABELS[item.kategori] || 'U').charAt(0))}</div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-[14px] font-semibold text-[#0F172A] truncate">${escapeHTML(item.namaKegiatan)}</p>
+                        <p class="text-[12px] text-[#64748B] truncate">${escapeHTML(item.tanggal)} · ${escapeHTML(CAT_LABELS[item.kategori] || 'Umum')}</p>
+                    </div>
+                    <div class="text-right shrink-0 tabular-nums">
+                        <p class="text-[14px] font-bold c-net">${formatRupiah(item.nilaiBersih)}</p>
+                        <p class="text-[11px] text-[#64748B]">pajak ${formatRupiah(item.nominalPajak)}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderReportCards() {
+            const el = document.getElementById('laporan-cards');
+            if (!el) return;
+            el.innerHTML = getFilteredRecords().map((item, i) => {
+                const sp = extractRecordTaxBreakdown(item);
+                const chips = [['ppn', 'PPN'], ['pph21', 'PPh 21'], ['pph22', 'PPh 22'], ['pph23', 'PPh 23'], ['pph42', 'PPh 4(2)'], ['pb1', 'PB1']]
+                    .filter(c => sp[c[0]] > 0)
+                    .map(c => `<span class="ui-badge tx-badge tabular-nums" style="--tx:var(--tx-${c[0]})">${c[1]} ${formatRupiah(sp[c[0]])}</span>`).join('');
+                const honorBtn = Array.isArray(item.honorariumRecipients) && item.honorariumRecipients.length > 0
+                    ? `<button type="button" onclick="openHonorDetailModal(${item.id})" class="btn-secondary btn-xs inline-flex items-center gap-1.5 text-[#4F46E5]"><i data-lucide="users" class="w-3.5 h-3.5"></i><span>${item.honorariumRecipients.length} Penerima</span></button>` : '';
+                return `
+                <div class="rounded-2xl border border-[#E7E9F2] bg-white p-4 space-y-3">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-[14px] font-semibold text-[#0F172A] leading-snug">${escapeHTML(item.namaKegiatan)}</p>
+                            <p class="text-[12px] text-[#64748B] mt-0.5">${i + 1}. ${escapeHTML(item.tanggal)}</p>
+                        </div>
+                        <span class="ui-badge ui-badge-indigo shrink-0">${escapeHTML(CAT_LABELS[item.kategori] || 'Umum')}</span>
+                    </div>
+                    <div class="text-[12px] text-[#64748B]">
+                        <span class="font-medium text-[#334155]">${escapeHTML(item.rekananNama || '-')}</span>
+                        <span class="font-mono"> · ${escapeHTML(item.rekananNpwp || '-')}</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 rounded-xl bg-[#F8F9FD] p-3 tabular-nums">
+                        <div><p class="text-[11px] text-[#64748B]">Pagu</p><p class="text-[12.5px] font-semibold text-[#0F172A] break-words">${formatRupiah(item.pagu)}</p></div>
+                        <div><p class="text-[11px] text-[#64748B]">Pajak</p><p class="text-[12.5px] font-semibold c-tax break-words">${formatRupiah(item.nominalPajak)}</p></div>
+                        <div><p class="text-[11px] text-[#64748B]">Bersih</p><p class="text-[12.5px] font-bold c-net break-words">${formatRupiah(item.nilaiBersih)}</p></div>
+                    </div>
+                    ${chips ? `<div class="flex flex-wrap gap-1.5">${chips}</div>` : ''}
+                    <div class="flex items-center justify-between gap-2 pt-1">
+                        <div>${honorBtn}</div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="shareRecordWA(${item.id})" class="btn-secondary btn-xs inline-flex items-center gap-1.5 text-[#4F46E5]"><i data-lucide="share-2" class="w-3.5 h-3.5"></i><span>Bagikan</span></button>
+                            <button type="button" onclick="deleteRecord(${item.id})" class="btn-secondary btn-xs inline-flex items-center gap-1.5 c-del"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>Hapus</span></button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderRekonCards() {
+            const el = document.getElementById('rekon-cards');
+            if (!el) return;
+            const filterVal = document.getElementById('rekon-filter-status')?.value || 'all';
+            const list = getPeriodEntries().filter(e => filterVal === 'all' ? true : (filterVal === 'sudah' ? e.isSudahSetor : !e.isSudahSetor));
+            el.innerHTML = list.map((e, i) => {
+                const m = e.meta;
+                const row = (label, val, mono) => (val && String(val).trim() !== '')
+                    ? `<div class="flex justify-between gap-3 text-[12px]"><span class="text-[#64748B] shrink-0">${label}</span><span class="${mono ? 'font-mono' : ''} text-[#0F172A] text-right break-all">${escapeHTML(val)}</span></div>` : '';
+                return `
+                <div class="rounded-2xl border border-[#E7E9F2] bg-white p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="ui-badge tx-badge" style="--tx:var(--tx-${taxKeyOf(e.taxValue)})">${i + 1}. ${escapeHTML(e.taxLabel)}</span>
+                        <span class="ui-badge ${e.isSudahSetor ? 'ui-badge-success' : 'ui-badge-danger'}">${e.isSudahSetor ? 'Sudah disetor' : 'Belum disetor'}</span>
+                    </div>
+                    <div>
+                        <p class="text-[14px] font-semibold text-[#0F172A] leading-snug">${escapeHTML(e.uraianKegiatan)}</p>
+                        <p class="text-[12px] text-[#64748B] mt-0.5">${escapeHTML(e.namaRekanan)} · <span class="font-mono">${escapeHTML(e.npwpRekanan)}</span></p>
+                    </div>
+                    <div class="flex items-center justify-between rounded-xl bg-c-tax px-3.5 py-3">
+                        <span class="text-[12px] font-semibold c-tax">Potongan pajak</span>
+                        <span class="text-[16px] font-bold c-tax tabular-nums">${formatRupiah(e.taxAmount)}</span>
+                    </div>
+                    <div class="space-y-1.5">
+                        ${row('Kode akun', m.kodeAkun, true)}
+                        ${row('No. SP2D', m.nomorSp2d, true)}
+                        ${row('Tgl setor', m.tanggalSetor)}
+                        ${row('Kode billing', m.kodeBilling, true)}
+                        ${row('NTPN', m.ntpn, true)}
+                        ${row('NTB', m.ntb, true)}
+                        ${row('Keterangan', m.keterangan)}
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="openRekonEditModal(${e.recordId}, '${escapeHTML(e.taxValue)}')" class="btn-secondary btn-sm flex-1 inline-flex items-center justify-center gap-2 text-[#4F46E5]">
+                            <i data-lucide="edit-3" class="w-4 h-4"></i><span>Lengkapi / Edit</span>
+                        </button>
+                        <button type="button" onclick="shareRekonWA(${e.recordId}, '${escapeHTML(e.taxValue)}')" class="btn-secondary btn-sm inline-flex items-center justify-center gap-2 text-[#4F46E5]" aria-label="Bagikan ke WhatsApp">
+                            <i data-lucide="share-2" class="w-4 h-4"></i><span>Bagikan</span>
+                        </button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        // ==================== FILTER PERIODE (Laporan & Rekonsiliasi) ====================
+        const ID_MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        const MONTH_ALIASES = { jan: 0, feb: 1, mar: 2, apr: 3, mei: 4, may: 4, jun: 5, jul: 6, agu: 7, aug: 7, ags: 7, sep: 8, okt: 9, oct: 9, nov: 10, des: 11, dec: 11 };
+        let activePeriod = 'all';
+
+        function taxKeyOf(value) {
+            const v = String(value || '');
+            if (v.startsWith('pph42')) return 'pph42';
+            return ['ppn', 'pph21', 'pph22', 'pph23', 'pb1'].includes(v) ? v : 'pb1';
+        }
+
+        function getRecordMonthKey(rec) {
+            const t = String((rec && rec.tanggal) || '').trim();
+            let m = t.match(/(\d{1,2})\s+([A-Za-z]+)\.?\s+(\d{4})/);
+            if (m) {
+                const mi = MONTH_ALIASES[m[2].slice(0, 3).toLowerCase()];
+                if (mi !== undefined) return `${m[3]}-${String(mi + 1).padStart(2, '0')}`;
+            }
+            m = t.match(/^(\d{4})-(\d{2})-\d{2}/);
+            if (m) return `${m[1]}-${m[2]}`;
+            m = t.match(/^\d{1,2}[\/\-](\d{1,2})[\/\-](\d{4})/);
+            if (m) return `${m[2]}-${m[1].padStart(2, '0')}`;
+            const id = Number(rec && rec.id);
+            if (id > 946684800000 && id < 4102444800000) {
+                const d = new Date(id);
+                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+            }
+            return 'unknown';
+        }
+
+        function periodLabel(key) {
+            if (key === 'all') return 'Semua periode';
+            if (key === 'unknown') return 'Tanggal tidak dikenali';
+            const [y, mo] = key.split('-');
+            return `${ID_MONTHS[Number(mo) - 1]} ${y}`;
+        }
+
+        function getFilteredRecords() {
+            return activePeriod === 'all' ? taxRecords : taxRecords.filter(r => getRecordMonthKey(r) === activePeriod);
+        }
+
+        function getPeriodEntries() {
+            return buildRekonsiliasiEntries().filter(e => activePeriod === 'all' || e.periodKey === activePeriod);
+        }
+
+        function populatePeriodSelects() {
+            const counts = {};
+            taxRecords.forEach(r => {
+                const k = getRecordMonthKey(r);
+                counts[k] = (counts[k] || 0) + 1;
+            });
+            const keys = Object.keys(counts).sort((a, b) => {
+                if (a === 'unknown') return 1;
+                if (b === 'unknown') return -1;
+                return b.localeCompare(a);
+            });
+            if (activePeriod !== 'all' && !keys.includes(activePeriod)) activePeriod = 'all';
+            const html = `<option value="all">Semua periode (${taxRecords.length})</option>` +
+                keys.map(k => `<option value="${k}">${escapeHTML(periodLabel(k))} (${counts[k]})</option>`).join('');
+            ['lap-filter-bulan', 'rekon-filter-bulan'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.innerHTML = html;
+                el.value = activePeriod;
+            });
+        }
+
+        window.setPeriod = function(value) {
+            activePeriod = value || 'all';
+            renderReportTable();
+            renderRekonsiliasiTable();
+        };
+
+        // ==================== BAGIKAN KE WHATSAPP ====================
+        function openWhatsApp(text) {
+            const a = document.createElement('a');
+            a.href = 'https://wa.me/?text=' + encodeURIComponent(text);
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+        }
+
+        window.shareRecordWA = function(id) {
+            const r = taxRecords.find(x => x.id === id);
+            if (!r) return;
+            const lines = [
+                '*Ringkasan Perhitungan Pajak*',
+                '',
+                `Kegiatan: ${r.namaKegiatan}`,
+                `Tanggal: ${r.tanggal || '-'}`,
+                `Kategori: ${CAT_LABELS[r.kategori] || 'Umum'}`,
+                `Rekanan: ${r.rekananNama || '-'}`
+            ];
+            if (r.rekananNpwp && r.rekananNpwp !== '-') lines.push(`NPWP: ${r.rekananNpwp}`);
+            if (Array.isArray(r.honorariumRecipients) && r.honorariumRecipients.length > 0) {
+                lines.push(`Jumlah penerima honor: ${r.honorariumRecipients.length} orang`);
+            }
+            lines.push('', `Nilai pagu: ${formatRupiah(r.pagu)}`, `DPP: ${formatRupiah(r.dpp || r.pagu)}`);
+            if (Array.isArray(r.taxDetails) && r.taxDetails.length > 0) {
+                lines.push('', '*Potongan pajak:*');
+                r.taxDetails.forEach(td => lines.push(`• ${td.label}: ${formatRupiah(td.amount)}`));
+            }
+            lines.push('', `Total pajak: ${formatRupiah(r.nominalPajak)}`, `*Dana bersih: ${formatRupiah(r.nilaiBersih)}*`);
+            openWhatsApp(lines.join('\n'));
+        };
+
+        window.shareRekonWA = function(recordId, taxValue) {
+            const e = buildRekonsiliasiEntries().find(x => x.recordId === recordId && x.taxValue === taxValue);
+            if (!e) return;
+            const m = e.meta;
+            const lines = [
+                '*Ringkasan Rekonsiliasi Pajak*',
+                '',
+                `Kegiatan: ${e.uraianKegiatan}`,
+                `Rekanan: ${e.namaRekanan}`
+            ];
+            if (e.npwpRekanan && e.npwpRekanan !== '-') lines.push(`NPWP: ${e.npwpRekanan}`);
+            lines.push('', `Jenis pajak: ${e.taxLabel}`, `Jumlah potongan: ${formatRupiah(e.taxAmount)}`);
+            if (m.kodeAkun && m.kodeAkun !== '-') lines.push(`Kode akun: ${m.kodeAkun}`);
+            if (m.nomorSp2d) lines.push(`No. SP2D: ${m.nomorSp2d}`);
+            if (m.opd) lines.push(`OPD: ${m.opd}`);
+            lines.push('', e.isSudahSetor ? '*Status: Sudah disetor* ✅' : '*Status: Belum disetor* ⚠️');
+            if (m.tanggalSetor) lines.push(`Tanggal setor: ${m.tanggalSetor}`);
+            if (m.kodeBilling) lines.push(`Kode billing: ${m.kodeBilling}`);
+            if (m.ntpn) lines.push(`NTPN: ${m.ntpn}`);
+            if (m.ntb) lines.push(`NTB: ${m.ntb}`);
+            if (m.keterangan) lines.push(`Keterangan: ${m.keterangan}`);
+            openWhatsApp(lines.join('\n'));
+        };
+
+        // ==================== KONFIRMASI HAPUS (BOTTOM SHEET MERAH) ====================
+        let _delAction = null;
+
+        window.openDeleteSheet = function(opts) {
+            _delAction = typeof opts.onConfirm === 'function' ? opts.onConfirm : null;
+            document.getElementById('del-title').textContent = opts.title || 'Hapus data ini?';
+            document.getElementById('del-desc').textContent = opts.desc || '';
+            document.getElementById('del-confirm-label').textContent = opts.confirmLabel || 'Ya, Hapus';
+            const detailEl = document.getElementById('del-detail');
+            if (opts.detailHtml) {
+                detailEl.innerHTML = opts.detailHtml;
+                detailEl.classList.remove('hidden');
+            } else {
+                detailEl.classList.add('hidden');
+                detailEl.innerHTML = '';
+            }
+            document.getElementById('del-overlay').classList.add('show');
+            document.getElementById('del-sheet').classList.add('show');
+            document.body.style.overflow = 'hidden';
+            if (window.lucide) window.lucide.createIcons();
+            setTimeout(() => document.getElementById('del-cancel')?.focus(), 60);
+        };
+
+        window.closeDeleteSheet = function() {
+            document.getElementById('del-overlay')?.classList.remove('show');
+            document.getElementById('del-sheet')?.classList.remove('show');
+            document.body.style.overflow = '';
+            _delAction = null;
+        };
+
+        window.confirmDeleteSheet = function() {
+            const fn = _delAction;
+            closeDeleteSheet();
+            if (fn) fn();
+        };
+
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDeleteSheet(); });
+
+        window.deleteRecord = function(id) {
+            const r = taxRecords.find(x => x.id === id);
+            if (!r) return;
+            openDeleteSheet({
+                title: 'Hapus transaksi ini?',
+                desc: 'Transaksi akan hilang dari Laporan dan Rekonsiliasi, termasuk data SP2D, billing, dan NTPN yang sudah diisi. Tindakan ini tidak bisa dibatalkan.',
+                detailHtml: `<b>${escapeHTML(r.namaKegiatan)}</b><br>${escapeHTML(r.tanggal || '-')} · Pajak ${formatRupiah(r.nominalPajak)} · Bersih ${formatRupiah(r.nilaiBersih)}`,
+                confirmLabel: 'Ya, Hapus',
+                onConfirm: () => performDeleteRecord(id)
+            });
+        };
+
+        window.clearAllRecords = function() {
+            if (taxRecords.length === 0) {
+                showToast('Belum ada data laporan untuk dikosongkan.');
+                return;
+            }
+            const n = taxRecords.length;
+            openDeleteSheet({
+                title: 'Kosongkan seluruh laporan?',
+                desc: `${n} transaksi dari semua periode akan dihapus permanen, beserta data rekonsiliasinya. Unduh Excel dulu jika masih perlu arsip.`,
+                confirmLabel: `Ya, Hapus ${n} Transaksi`,
+                onConfirm: () => performClearAllRecords()
+            });
+        };
+
+        window.deleteRekanan = function(id) {
+            const r = rekananList.find(x => x.id === id);
+            if (!r) return;
+            openDeleteSheet({
+                title: 'Hapus rekanan ini?',
+                desc: 'Rekanan dihapus dari daftar. Transaksi lama yang memakai rekanan ini tidak berubah.',
+                detailHtml: `<b>${escapeHTML(r.nama)}</b><br>NPWP: ${escapeHTML(r.npwp)}`,
+                confirmLabel: 'Ya, Hapus',
+                onConfirm: () => performDeleteRekanan(id)
+            });
+        };
+
+        // ==================== MODE GELAP ====================
+        function applyThemeIcon() {
+            const dark = document.documentElement.classList.contains('dark');
+            const holder = document.getElementById('theme-icon');
+            const btn = document.getElementById('theme-toggle');
+            if (holder) holder.innerHTML = `<i data-lucide="${dark ? 'sun' : 'moon'}" class="w-[18px] h-[18px]"></i>`;
+            if (btn) {
+                btn.setAttribute('aria-label', dark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap');
+                btn.setAttribute('title', dark ? 'Mode terang' : 'Mode gelap');
+            }
+            const meta = document.querySelector('meta[name=theme-color]');
+            if (meta) meta.setAttribute('content', dark ? '#0B0F1C' : '#4F46E5');
+            if (window.lucide) window.lucide.createIcons();
+        }
+
+        window.toggleTheme = function() {
+            const dark = document.documentElement.classList.toggle('dark');
+            try { localStorage.setItem('kalkulator_pajak_theme_v1', dark ? 'dark' : 'light'); } catch (e) {}
+            applyThemeIcon();
+        };
+
+        if (window.matchMedia) {
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ev => {
+                let saved = null;
+                try { saved = localStorage.getItem('kalkulator_pajak_theme_v1'); } catch (e) {}
+                if (saved) return;
+                document.documentElement.classList.toggle('dark', ev.matches);
+                applyThemeIcon();
+            });
+        }
+        document.addEventListener('DOMContentLoaded', applyThemeIcon);
+
+        function renderDashboard() { renderDashboardBase(); renderDashRecentCards(); }
+        function renderReportTable() { populatePeriodSelects(); renderReportTableBase(); renderReportCards(); if (window.lucide) window.lucide.createIcons(); }
+        function renderRekonsiliasiTable() { populatePeriodSelects(); renderRekonsiliasiTableBase(); renderRekonCards(); if (window.lucide) window.lucide.createIcons(); }
 
         document.addEventListener('DOMContentLoaded', () => {
             loadStorageData();
