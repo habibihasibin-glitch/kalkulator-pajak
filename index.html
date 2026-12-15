@@ -1434,6 +1434,11 @@
                         <p class="text-[13px] text-[#64748B] mt-0.5">Data <strong>Rekanan</strong>, <strong>Laporan</strong>, dan <strong>Rekonsiliasi Pajak</strong> tersinkron otomatis antara Komputer dan HP Android.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2.5">
+                        <button type="button" onclick="restoreLocalBackup()"
+                            class="btn-secondary btn-sm inline-flex items-center gap-2">
+                            <i data-lucide="history" class="w-4 h-4"></i>
+                            <span>Pulihkan Cadangan Lokal</span>
+                        </button>
                         <button type="button" onclick="syncAllWithSupabase('pull', true)"
                             class="btn-secondary btn-sm inline-flex items-center gap-2 text-[#4F46E5]">
                             <i data-lucide="download-cloud" class="w-4 h-4"></i>
@@ -1452,7 +1457,7 @@
                     <div class="lg:col-span-7 ui-card p-5 sm:p-6 space-y-5">
                         <div class="border-b border-[#E5E8F0] pb-4">
                             <h3 class="text-[16px] font-semibold text-[#0F172A]">Koneksi Project Supabase</h3>
-                            <p class="text-[13px] text-[#64748B] mt-0.5">Buka <em>Project Settings &rarr; API</em> di dashboard Supabase, lalu tempelkan URL dan Anon Public Key di bawah ini.</p>
+                            <p class="text-[13px] text-[#64748B] mt-0.5">Buka <em>Project Settings &rarr; API</em> di dashboard Supabase, lalu tempelkan URL dan Publishable / Anon Key di bawah ini.</p>
                         </div>
 
                         <div class="space-y-3.5">
@@ -1462,8 +1467,8 @@
                                     class="w-full ui-input font-mono text-[13px]">
                             </div>
                             <div>
-                                <label for="supabase-anon-key" class="block text-[13px] font-medium text-[#334155] mb-1.5">Supabase Anon / Public Key</label>
-                                <input type="password" id="supabase-anon-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                                <label for="supabase-anon-key" class="block text-[13px] font-medium text-[#334155] mb-1.5">Supabase Publishable / Anon Key</label>
+                                <input type="password" id="supabase-anon-key" placeholder="sb_publishable_... atau eyJhbGciOi..."
                                     class="w-full ui-input font-mono text-[13px]">
                             </div>
                             <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
@@ -1542,7 +1547,7 @@ create table if not exists public.laporan_pajak (
   updated_at timestamptz default now()
 );
 
--- 3. Izinkan akses API (Anon Key)
+-- 3. Izinkan akses API (Anon / Publishable Key)
 alter table public.rekanan enable row level security;
 alter table public.laporan_pajak enable row level security;
 
@@ -1763,6 +1768,8 @@ create policy "public_all_laporan" on public.laporan_pajak
         const STORAGE_KEYS = {
             RECORDS: 'kalkulator_pajak_records_v2',
             REKANAN: 'kalkulator_pajak_rekanan_v2',
+            BACKUP_RECORDS: 'kalkulator_pajak_backup_records_v2',
+            BACKUP_REKANAN: 'kalkulator_pajak_backup_rekanan_v2',
             SUPABASE_URL: 'kalkulator_pajak_supabase_url_v1',
             SUPABASE_KEY: 'kalkulator_pajak_supabase_key_v1',
             SUPABASE_AUTOSYNC: 'kalkulator_pajak_supabase_autosync_v1',
@@ -1801,12 +1808,24 @@ create policy "public_all_laporan" on public.laporan_pajak
         let supabaseClient = null;
         let supabaseAutoSyncTimer = null;
 
+        function writeBackupSnapshot(recordsArr, rekananArr) {
+            try {
+                if (Array.isArray(recordsArr) && recordsArr.length > 0) {
+                    localStorage.setItem(STORAGE_KEYS.BACKUP_RECORDS, JSON.stringify(recordsArr));
+                }
+                if (Array.isArray(rekananArr) && rekananArr.length > 0) {
+                    localStorage.setItem(STORAGE_KEYS.BACKUP_REKANAN, JSON.stringify(rekananArr));
+                }
+            } catch (e) {}
+        }
+
         function loadStorageData() {
             try {
                 const rawRecords = localStorage.getItem(STORAGE_KEYS.RECORDS);
                 const rawRekanan = localStorage.getItem(STORAGE_KEYS.REKANAN);
                 taxRecords = rawRecords ? JSON.parse(rawRecords) : [];
                 rekananList = rawRekanan ? JSON.parse(rawRekanan) : [];
+                writeBackupSnapshot(taxRecords, rekananList);
             } catch (e) {
                 console.error('Gagal memuat data penyimpanan:', e);
                 taxRecords = [];
@@ -1817,6 +1836,7 @@ create policy "public_all_laporan" on public.laporan_pajak
         function saveRecordsToStorage(skipCloudSync = false) {
             try {
                 localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(taxRecords));
+                writeBackupSnapshot(taxRecords, null);
                 if (!skipCloudSync) scheduleSupabaseAutoSync();
             } catch (e) {
                 console.error('Gagal menyimpan laporan:', e);
@@ -1826,11 +1846,41 @@ create policy "public_all_laporan" on public.laporan_pajak
         function saveRekananToStorage(skipCloudSync = false) {
             try {
                 localStorage.setItem(STORAGE_KEYS.REKANAN, JSON.stringify(rekananList));
+                writeBackupSnapshot(null, rekananList);
                 if (!skipCloudSync) scheduleSupabaseAutoSync();
             } catch (e) {
                 console.error('Gagal menyimpan rekanan:', e);
             }
         }
+
+        window.restoreLocalBackup = function() {
+            try {
+                const bRec = localStorage.getItem(STORAGE_KEYS.BACKUP_RECORDS);
+                const bRek = localStorage.getItem(STORAGE_KEYS.BACKUP_REKANAN);
+                const parsedRec = bRec ? JSON.parse(bRec) : [];
+                const parsedRek = bRek ? JSON.parse(bRek) : [];
+
+                if (!parsedRec.length && !parsedRek.length) {
+                    showToast('Tidak ditemukan cadangan lokal yang tersimpan.', 'error');
+                    return;
+                }
+
+                if (parsedRec.length) taxRecords = parsedRec;
+                if (parsedRek.length) rekananList = parsedRek;
+                localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(taxRecords));
+                localStorage.setItem(STORAGE_KEYS.REKANAN, JSON.stringify(rekananList));
+
+                updateBadges();
+                populateRekananDropdown();
+                renderDashboard();
+                renderRekananList();
+                renderReportTable();
+                renderRekonsiliasiTable();
+                showToast(`Cadangan lokal dipulihkan (${taxRecords.length} laporan, ${rekananList.length} rekanan).`, 'success');
+            } catch (e) {
+                showToast('Gagal memulihkan cadangan lokal.', 'error');
+            }
+        };
 
         function escapeHTML(str) {
             return String(str ?? '')
@@ -3833,7 +3883,7 @@ create policy "public_all_laporan" on public.laporan_pajak
         }
 
         window.saveSupabaseConfig = async function(shouldPullNow = true) {
-            const url = (document.getElementById('supabase-url')?.value || '').trim();
+            const url = (document.getElementById('supabase-url')?.value || '').trim().replace(/\/+$/, '');
             const anonKey = (document.getElementById('supabase-anon-key')?.value || '').trim();
             const autoSync = Boolean(document.getElementById('supabase-autosync-toggle')?.checked);
 
@@ -3841,6 +3891,8 @@ create policy "public_all_laporan" on public.laporan_pajak
                 showToast('Masukkan Project URL Supabase yang valid (https://xxxx.supabase.co).', 'error');
                 return;
             }
+
+            writeBackupSnapshot(taxRecords, rekananList);
 
             try {
                 localStorage.setItem(STORAGE_KEYS.SUPABASE_URL, url);
@@ -3855,8 +3907,14 @@ create policy "public_all_laporan" on public.laporan_pajak
             renderSupabaseConfigUI();
 
             if (shouldPullNow && supabaseClient) {
-                showToast('Konfigurasi Supabase disimpan. Mengambil data terbaru...', 'info');
-                await syncAllWithSupabase('pull', true);
+                const hasLocalData = taxRecords.length > 0 || rekananList.length > 0;
+                if (hasLocalData) {
+                    showToast('Menyinkronkan data lokal Anda ke Supabase...', 'info');
+                    await syncAllWithSupabase('push', true);
+                } else {
+                    showToast('Konfigurasi Supabase disimpan. Mengambil data dari Supabase...', 'info');
+                    await syncAllWithSupabase('pull', true);
+                }
             } else {
                 showToast('Pengaturan Supabase diperbarui.', 'success');
             }
@@ -3917,12 +3975,13 @@ create policy "public_all_laporan" on public.laporan_pajak
             if (!supabaseClient) initSupabaseClient();
             if (!supabaseClient) {
                 if (notifyUser) {
-                    showToast('Isi Project URL & Anon Key Supabase terlebih dahulu.', 'error');
+                    showToast('Isi Project URL & Key Supabase terlebih dahulu.', 'error');
                     switchTab('supabase');
                 }
                 return;
             }
 
+            writeBackupSnapshot(taxRecords, rekananList);
             updateSupabaseSyncStatus(direction === 'pull' ? 'Menarik data dari Supabase...' : 'Menyimpan ke Supabase...');
 
             try {
@@ -3935,36 +3994,39 @@ create policy "public_all_laporan" on public.laporan_pajak
                     if (rekRes.error) throw rekRes.error;
                     if (lapRes.error) throw lapRes.error;
 
-                    if (Array.isArray(rekRes.data)) {
-                        rekananList = rekRes.data.map(row => ({
+                    const cloudRek = Array.isArray(rekRes.data) ? rekRes.data.map(row => ({
+                        id: Number(row.id),
+                        nama: row.nama || '-',
+                        npwp: row.npwp || '-',
+                        alamat: row.alamat || '',
+                        ...(row.skema_honor ? { skemaHonor: row.skema_honor } : {})
+                    })) : [];
+
+                    const cloudLap = Array.isArray(lapRes.data) ? lapRes.data.map(row => {
+                        if (row.payload && typeof row.payload === 'object') {
+                            return { ...row.payload, id: Number(row.id) };
+                        }
+                        return {
                             id: Number(row.id),
-                            nama: row.nama || '-',
-                            npwp: row.npwp || '-',
-                            alamat: row.alamat || '',
-                            ...(row.skema_honor ? { skemaHonor: row.skema_honor } : {})
-                        }));
+                            tanggal: row.tanggal || '',
+                            namaKegiatan: row.nama_kegiatan || '-',
+                            kategori: row.kategori || 'barang',
+                            rekananNama: row.rekanan_nama || '-',
+                            rekananNpwp: row.rekanan_npwp || '-',
+                            pagu: Number(row.pagu) || 0,
+                            dpp: Number(row.dpp) || 0,
+                            nominalPajak: Number(row.nominal_pajak) || 0,
+                            nilaiBersih: Number(row.nilai_bersih) || 0,
+                            taxDetails: []
+                        };
+                    }) : [];
+
+                    if (cloudRek.length > 0 || rekananList.length === 0) {
+                        rekananList = cloudRek;
                         saveRekananToStorage(true);
                     }
-
-                    if (Array.isArray(lapRes.data)) {
-                        taxRecords = lapRes.data.map(row => {
-                            if (row.payload && typeof row.payload === 'object') {
-                                return { ...row.payload, id: Number(row.id) };
-                            }
-                            return {
-                                id: Number(row.id),
-                                tanggal: row.tanggal || '',
-                                namaKegiatan: row.nama_kegiatan || '-',
-                                kategori: row.kategori || 'barang',
-                                rekananNama: row.rekanan_nama || '-',
-                                rekananNpwp: row.rekanan_npwp || '-',
-                                pagu: Number(row.pagu) || 0,
-                                dpp: Number(row.dpp) || 0,
-                                nominalPajak: Number(row.nominal_pajak) || 0,
-                                nilaiBersih: Number(row.nilai_bersih) || 0,
-                                taxDetails: []
-                            };
-                        });
+                    if (cloudLap.length > 0 || taxRecords.length === 0) {
+                        taxRecords = cloudLap;
                         saveRecordsToStorage(true);
                     }
 
@@ -4020,9 +4082,9 @@ create policy "public_all_laporan" on public.laporan_pajak
                 }
             } catch (err) {
                 console.error('Galat sinkronisasi Supabase:', err);
-                updateSupabaseSyncStatus('Gagal sinkronisasi (cek SQL / URL / Key)');
+                updateSupabaseSyncStatus('Gagal sinkronisasi (data lokal tetap aman)');
                 if (notifyUser) {
-                    showToast('Gagal sinkronisasi Supabase: ' + (err.message || 'Periksa tabel & koneksi'), 'error');
+                    showToast('Gagal sinkronisasi Supabase: ' + (err.message || 'Periksa SQL / URL / Key'), 'error');
                 }
             }
         };
