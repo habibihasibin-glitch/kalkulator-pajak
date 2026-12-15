@@ -659,8 +659,8 @@
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <input type="text" id="input-rekanan-nama" placeholder="Nama CV / PT / Perorangan"
                                     class="w-full ui-input ui-input-sm">
-                                <input type="text" id="input-rekanan-npwp" oninput="formatNpwpInput(this)" maxlength="20" placeholder="NPWP 16 Digit (0000 0000 0000 0000)"
-                                    class="w-full ui-input ui-input-sm tabular-nums">
+                                <input type="text" id="input-rekanan-npwp" inputmode="numeric" oninput="formatNpwpInput(this)" maxlength="16" placeholder="NPWP 16 Digit (0921964862702000)"
+                                    class="w-full ui-input ui-input-sm font-mono tabular-nums">
                             </div>
                         </div>
 
@@ -892,8 +892,8 @@
                             <label for="rek-npwp" class="block text-[13px] font-medium text-[#334155] mb-1.5">
                                 Nomor NPWP (16 Digit) <span class="text-[#DC2626]">*</span>
                             </label>
-                            <input type="text" id="rek-npwp" required oninput="formatNpwpInput(this)" maxlength="20" placeholder="0000 0000 0000 0000"
-                                class="w-full ui-input tabular-nums">
+                            <input type="text" id="rek-npwp" required inputmode="numeric" oninput="formatNpwpInput(this)" maxlength="16" placeholder="0921964862702000"
+                                class="w-full ui-input font-mono tabular-nums">
                         </div>
 
                         <div>
@@ -1587,19 +1587,7 @@ function writeSheetJson_(ss, name, arr) {
         }
 
         window.formatNpwpInput = function(input) {
-            const digits = input.value.replace(/\D/g, '').slice(0, 16);
-            if (digits.length === 16) {
-                input.value = digits.replace(/(\d{4})(?=\d)/g, '$1 ');
-                return;
-            }
-            let formatted = '';
-            if (digits.length > 0) formatted += digits.slice(0, 2);
-            if (digits.length >= 3) formatted += '.' + digits.slice(2, 5);
-            if (digits.length >= 6) formatted += '.' + digits.slice(5, 8);
-            if (digits.length >= 9) formatted += '.' + digits.slice(8, 9);
-            if (digits.length >= 10) formatted += '-' + digits.slice(9, 12);
-            if (digits.length >= 13) formatted += '.' + digits.slice(12, 15);
-            input.value = formatted;
+            input.value = input.value.replace(/\D/g, '').slice(0, 16);
         };
 
         function showToast(message, type = 'info') {
@@ -2009,7 +1997,7 @@ function writeSheetJson_(ss, name, arr) {
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <input type="text" data-field="nama" value="${namaVal}" oninput="calculateTax()" placeholder="Nama Penerima"
                         class="w-full ui-input ui-input-sm">
-                    <input type="text" data-field="nik" value="${nikVal}" oninput="formatNpwpInput(this); calculateTax();" maxlength="20" placeholder="NIK / NPWP 16 Digit"
+                    <input type="text" data-field="nik" value="${nikVal}" inputmode="numeric" oninput="formatNpwpInput(this); calculateTax();" maxlength="16" placeholder="NIK / NPWP 16 Digit"
                         class="w-full ui-input ui-input-sm font-mono">
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -2382,28 +2370,28 @@ function writeSheetJson_(ss, name, arr) {
                 id: 'tpl-atk',
                 tag: 'Belanja Barang / ATK',
                 nama: 'CV. Berkah Jaya Sejahtera',
-                npwp: '0123 4567 8701 0000',
+                npwp: '0921964862702000',
                 alamat: 'Jl. Pembangunan No. 12 — Penyedia ATK & Perlengkapan Kantor'
             },
             {
                 id: 'tpl-cetak',
                 tag: 'Percetakan & Dokumentasi',
                 nama: 'PT. Media Cipta Grafika',
-                npwp: '0234 5678 9702 0000',
+                npwp: '0234567897020000',
                 alamat: 'Jl. Merdeka No. 45 — Jasa Cetak Spanduk, Buku & Materi Publikasi'
             },
             {
                 id: 'tpl-jasa',
                 tag: 'Jasa Pemeliharaan & Servis',
                 nama: 'CV. Prima Teknik Mandiri',
-                npwp: '0345 6789 0703 0000',
+                npwp: '0345678907030000',
                 alamat: 'Jl. Diponegoro No. 88 — Pemeliharaan Peralatan, AC & TI'
             },
             {
                 id: 'tpl-konstruksi',
                 tag: 'Jasa Konstruksi',
                 nama: 'PT. Bangun Persada Nusantara',
-                npwp: '0456 7890 1704 0000',
+                npwp: '0456789017040000',
                 alamat: 'Jl. Jenderal Sudirman No. 101 — Pengecatan & Renovasi Bangunan'
             }
         ];
