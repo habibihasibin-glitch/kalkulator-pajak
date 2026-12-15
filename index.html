@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kalkulator Pajak Kegiatan - Modern Indigo</title>
+  <title>Kalkulator Pajak Kegiatan</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -37,15 +37,14 @@
               800: '#3730a3',
               900: '#312e81',
               950: '#1e1b4b',
-            }
-          }
-        }
-      }
+            },
+          },
+        },
+      },
     };
   </script>
 
   <style>
-    /* Custom scrollbar & smooth transitions */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -54,11 +53,11 @@
       background: transparent;
     }
     ::-webkit-scrollbar-thumb {
-      background: rgba(99, 102, 241, 0.25);
+      background: rgba(99, 102, 241, 0.28);
       border-radius: 9999px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: rgba(99, 102, 241, 0.45);
+      background: rgba(99, 102, 241, 0.5);
     }
 
     @media print {
@@ -72,10 +71,9 @@
     }
   </style>
 </head>
-<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans antialiased selection:bg-indigo-500 selection:text-white">
-  <!-- App Wrapper -->
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans antialiased selection:bg-indigo-600 selection:text-white">
   <div id="app" class="min-h-screen flex flex-col lg:flex-row">
-    <!-- Desktop Sidebar -->
+    <!-- ==================== DESKTOP SIDEBAR ==================== -->
     <aside class="hidden lg:flex lg:flex-col lg:w-72 lg:fixed lg:inset-y-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 z-30 no-print">
       <!-- Brand Header -->
       <div class="h-16 px-6 flex items-center justify-between border-b border-slate-200 dark:border-slate-800">
@@ -84,15 +82,14 @@
             <i data-lucide="calculator" class="w-5 h-5"></i>
           </div>
           <div>
-            <span class="font-bold text-sm tracking-tight text-slate-900 dark:text-white block leading-none">PajakKegiatan</span>
-            <span class="text-[11px] font-medium text-indigo-600 dark:text-indigo-400">Modern Indigo</span>
+            <span class="font-bold text-sm tracking-tight text-slate-900 dark:text-white block leading-tight">Kalkulator Pajak Kegiatan</span>
+            <span class="text-[11px] font-medium text-indigo-600 dark:text-indigo-400">Bendahara & Belanja Kegiatan</span>
           </div>
         </div>
         <button
-          id="desktop-theme-btn"
           type="button"
           onclick="toggleTheme()"
-          aria-label="Ganti Tema"
+          aria-label="Ganti Tema Terang atau Gelap"
           class="p-2 rounded-xl text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 dark:text-slate-400 dark:hover:text-indigo-400 dark:hover:bg-slate-800 transition"
         >
           <i data-lucide="moon" class="w-4 h-4 hidden dark:block"></i>
@@ -187,38 +184,49 @@
         </button>
       </nav>
 
-      <!-- Sidebar Footer Summary -->
-      <div class="p-4 border-t border-slate-200 dark:border-slate-800">
+      <!-- Sidebar Footer -->
+      <div class="p-4 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
         <div class="p-3.5 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/50 border border-indigo-100 dark:border-indigo-900/60">
-          <div class="text-xs font-semibold text-indigo-900 dark:text-indigo-200">Total Transaksi Tersimpan</div>
-          <div id="sidebar-total-count" class="text-lg font-extrabold text-indigo-600 dark:text-indigo-400 mt-0.5">0 Data</div>
-          <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Sinkronisasi lokal otomatis aktif</div>
+          <div class="text-xs font-semibold text-indigo-900 dark:text-indigo-200">Data Kegiatan Tersimpan</div>
+          <div id="sidebar-total-count" class="text-lg font-extrabold text-indigo-600 dark:text-indigo-400 mt-0.5">0 Transaksi</div>
+          <div id="sidebar-rekanan-count" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">0 Rekanan • 0 Rekonsiliasi</div>
         </div>
       </div>
     </aside>
 
-    <!-- Main Content Container -->
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
     <div class="flex-1 lg:pl-72 flex flex-col min-h-screen pb-24 lg:pb-8">
-      <!-- Top Header (Mobile + Desktop Utility) -->
+      <!-- Top Header -->
       <header class="sticky top-0 z-20 h-16 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 lg:px-8 flex items-center justify-between no-print">
-        <div class="flex items-center gap-3">
-          <div class="lg:hidden w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="lg:hidden w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white shrink-0">
             <i data-lucide="calculator" class="w-4 h-4"></i>
           </div>
-          <div>
-            <h1 id="page-title" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-tight">Dashboard</h1>
-            <p id="page-subtitle" class="hidden sm:block text-xs text-slate-500 dark:text-slate-400">Ringkasan perhitungan pajak kegiatan, PPh, dan PPN</p>
+          <div class="min-w-0">
+            <h1 id="page-title" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate">Dashboard</h1>
+            <p id="page-subtitle" class="hidden sm:block text-xs text-slate-500 dark:text-slate-400 truncate">
+              Ringkasan belanja kegiatan, PPh, PPN, dan PB1
+            </p>
           </div>
         </div>
 
-        <div class="flex items-center gap-2 sm:gap-3">
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onclick="navigateTo('sheets')"
+            class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-xs font-semibold transition"
+          >
+            <i data-lucide="arrow-down-to-line" class="w-3.5 h-3.5"></i>
+            <span>Tarik Sheets</span>
+          </button>
+
           <button
             type="button"
             onclick="navigateTo('calculator')"
             class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold shadow-sm shadow-indigo-600/25 transition"
           >
             <i data-lucide="plus" class="w-4 h-4"></i>
-            <span>Hitung Baru</span>
+            <span>Hitung Pajak</span>
           </button>
 
           <button
@@ -233,24 +241,24 @@
         </div>
       </header>
 
-      <!-- Toast / Status Banner -->
+      <!-- Toast Notifications -->
       <div id="toast-container" class="fixed top-20 right-4 sm:right-6 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0 no-print"></div>
 
       <!-- Page Views -->
       <main class="flex-1 px-4 sm:px-6 lg:px-8 pt-6 max-w-7xl w-full mx-auto space-y-6">
-        <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+        <!-- ==================== 1. DASHBOARD ==================== -->
         <section id="view-dashboard" class="page-view space-y-6">
           <!-- KPI Grid -->
           <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Bruto Kegiatan</span>
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total DPP Kegiatan</span>
                 <span class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
                   <i data-lucide="wallet" class="w-4 h-4"></i>
                 </span>
               </div>
-              <div id="kpi-bruto" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-3">Rp 0</div>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Akumulasi nilai kontrak/kegiatan</p>
+              <div id="kpi-dpp" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-3">Rp 0</div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Akumulasi dasar pengenaan pajak</p>
             </div>
 
             <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
@@ -261,51 +269,47 @@
                 </span>
               </div>
               <div id="kpi-pph" class="text-xl sm:text-2xl font-extrabold text-amber-600 dark:text-amber-400 mt-3">Rp 0</div>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">PPh Pasal 21, 22, 23, & 4(2)</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">PPh Ps. 21, 22 (1,5%), 23 (2%), & 4(2)</p>
             </div>
 
             <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total PPN Dipungut</span>
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">PPN 11% & PB1 10%</span>
                 <span class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                   <i data-lucide="receipt" class="w-4 h-4"></i>
                 </span>
               </div>
-              <div id="kpi-ppn" class="text-xl sm:text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-3">Rp 0</div>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">PPN standar / tarif efektif kegiatan</p>
+              <div id="kpi-ppn-pb1" class="text-xl sm:text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-3">Rp 0</div>
+              <p id="kpi-ppn-pb1-sub" class="text-xs text-slate-500 dark:text-slate-400 mt-1">PPN 11%: Rp 0 • PB1 10%: Rp 0</p>
             </div>
 
             <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Netto Diterima Rekanan</span>
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Netto Dibayarkan</span>
                 <span class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
                   <i data-lucide="banknote" class="w-4 h-4"></i>
                 </span>
               </div>
               <div id="kpi-netto" class="text-xl sm:text-2xl font-extrabold text-indigo-600 dark:text-indigo-400 mt-3">Rp 0</div>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Setelah potongan pajak kegiatan</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Nilai bersih penerimaan kegiatan</p>
             </div>
           </div>
 
           <!-- Breakdown & Recent Activity -->
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <!-- Breakdown Jenis Pajak -->
             <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
               <div class="flex items-center justify-between mb-4">
-                <h2 class="text-base font-bold text-slate-900 dark:text-white">Ringkasan Jenis Pajak</h2>
+                <h2 class="text-base font-bold text-slate-900 dark:text-white">Rekap Jenis Pajak</h2>
                 <i data-lucide="pie-chart" class="w-4 h-4 text-indigo-500"></i>
               </div>
-              <div id="dashboard-tax-breakdown" class="space-y-3.5 text-sm">
-                <!-- Diisi oleh renderDashboard() -->
-              </div>
+              <div id="dashboard-tax-breakdown" class="space-y-3 text-sm"></div>
             </div>
 
-            <!-- Transaksi Terbaru -->
             <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
               <div class="flex items-center justify-between mb-4">
                 <div>
-                  <h2 class="text-base font-bold text-slate-900 dark:text-white">Perhitungan Kegiatan Terbaru</h2>
-                  <p class="text-xs text-slate-500 dark:text-slate-400">5 kalkulasi pajak kegiatan terakhir yang tersimpan</p>
+                  <h2 class="text-base font-bold text-slate-900 dark:text-white">Kegiatan Terbaru</h2>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">5 perhitungan pajak kegiatan terakhir</p>
                 </div>
                 <button
                   type="button"
@@ -315,22 +319,20 @@
                   Lihat Semua →
                 </button>
               </div>
-              <div id="dashboard-recent-list" class="divide-y divide-slate-100 dark:divide-slate-800">
-                <!-- Diisi oleh renderDashboard() -->
-              </div>
+              <div id="dashboard-recent-list" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
             </div>
           </div>
         </section>
 
-        <!-- ==================== VIEW 2: KALKULATOR ==================== -->
+        <!-- ==================== 2. KALKULATOR ==================== -->
         <section id="view-calculator" class="page-view hidden space-y-6">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <!-- Form Input Kalkulator -->
+            <!-- Form Input -->
             <form id="calc-form" onsubmit="handleSaveCalculation(event)" class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
               <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
                 <div>
-                  <h2 class="text-base font-bold text-slate-900 dark:text-white">Form Kalkulator Pajak Kegiatan</h2>
-                  <p class="text-xs text-slate-500 dark:text-slate-400">Hitung PPh, PPN, dan nilai bersih pembayaran kegiatan</p>
+                  <h2 class="text-base font-bold text-slate-900 dark:text-white">Kalkulator Pajak Kegiatan</h2>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Mendukung PPh Ps. 21 (Honor/TER/Final), Ps. 22 (1,5%), Ps. 23 (2%), Ps. 4(2), PPN 11%, & PB1 10%</p>
                 </div>
                 <button
                   type="button"
@@ -367,12 +369,12 @@
               </div>
 
               <div>
-                <label for="calc-kegiatan" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Nama Kegiatan / Uraian Belanja</label>
+                <label for="calc-kegiatan" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Uraian / Nama Kegiatan</label>
                 <input
                   id="calc-kegiatan"
                   type="text"
                   required
-                  placeholder="Contoh: Belanja Jasa EO & Dokumentasi Seminar Nasional"
+                  placeholder="Contoh: Belanja Jasa Konsultansi & Publikasi Workshop"
                   oninput="recalculatePreview()"
                   class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
@@ -385,18 +387,19 @@
                     id="calc-rekanan"
                     type="text"
                     required
-                    placeholder="Contoh: CV Karya Kreatif Nusantara"
+                    placeholder="Contoh: CV Borneo Digital Kreatif"
                     oninput="recalculatePreview()"
                     class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   />
                 </div>
 
                 <div>
-                  <label for="calc-npwp" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">NPWP / NIK Rekanan</label>
+                  <label for="calc-npwp" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">NPWP 16 Digit / NIK</label>
                   <input
                     id="calc-npwp"
                     type="text"
-                    placeholder="00.000.000.0-000.000"
+                    maxlength="20"
+                    placeholder="6101234567890001"
                     oninput="recalculatePreview()"
                     class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   />
@@ -405,9 +408,9 @@
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label for="calc-bruto" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Nilai Bruto / DPP (Rp)</label>
+                  <label for="calc-nilai" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Nilai Input (Rp)</label>
                   <input
-                    id="calc-bruto"
+                    id="calc-nilai"
                     type="number"
                     min="0"
                     step="1"
@@ -419,36 +422,41 @@
                 </div>
 
                 <div>
-                  <label for="calc-dasar-nilai" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Basis Nilai Input</label>
+                  <label for="calc-basis" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Basis Nilai Input</label>
                   <select
-                    id="calc-dasar-nilai"
+                    id="calc-basis"
                     onchange="recalculatePreview()"
                     class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   >
                     <option value="dpp">Nilai Input adalah DPP / Bruto</option>
-                    <option value="include_ppn">Nilai Input sudah Termasuk PPN (Gross Up / Inc.)</option>
+                    <option value="include_ppn">Sudah Termasuk PPN 11%</option>
+                    <option value="include_pb1">Sudah Termasuk PB1 10%</option>
                   </select>
                 </div>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label for="calc-pph-type" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Jenis PPh Kegiatan</label>
+                  <label for="calc-skema-pph" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Skema PPh Kegiatan</label>
                   <select
-                    id="calc-pph-type"
-                    onchange="syncDefaultRates(); recalculatePreview();"
+                    id="calc-skema-pph"
+                    onchange="handleSkemaChange()"
                     class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   >
-                    <option value="PPh 23 (2%)">PPh Pasal 23 — Jasa / Sewa (2%)</option>
-                    <option value="PPh 22 (1.5%)">PPh Pasal 22 — Pengadaan Barang (1.5%)</option>
-                    <option value="PPh 21 (2.5%)">PPh Pasal 21 — Honorarium / Narasumber (2.5%)</option>
-                    <option value="PPh 4(2) (10%)">PPh Pasal 4(2) — Sewa Tanah/Bangunan (10%)</option>
-                    <option value="PPh Final UMKM (0.5%)">PPh Final PP 55 / UMKM (0.5%)</option>
-                    <option value="Tanpa PPh (0%)">Tanpa PPh (0%)</option>
+                    <option value="pph23_2">PPh Pasal 23 — Jasa / Sewa (2%)</option>
+                    <option value="pph22_1_5">PPh Pasal 22 — Belanja Barang (1,5%)</option>
+                    <option value="pph21_honor">PPh Pasal 21 — Honorarium Kegiatan (2,5%)</option>
+                    <option value="pph21_ter">PPh Pasal 21 — Tarif Efektif Bulanan / TER</option>
+                    <option value="pph21_final">PPh Pasal 21 — Final PNS Gol. IV / Pejabat (15%)</option>
+                    <option value="pph4_2_konsultasi">PPh Final Ps. 4(2) — Jasa Konstruksi Konsultansi (3,5%)</option>
+                    <option value="pph4_2_konstruksi_sbu">PPh Final Ps. 4(2) — Pelaksanaan Konstruksi SBU (1,75%)</option>
+                    <option value="pph4_2_konstruksi_nonsbu">PPh Final Ps. 4(2) — Konstruksi Non-SBU (4%)</option>
+                    <option value="pph4_2_sewa">PPh Final Ps. 4(2) — Sewa Tanah/Bangunan (10%)</option>
+                    <option value="tanpa_pph">Tanpa PPh (0%)</option>
                   </select>
                 </div>
 
-                <div>
+                <div id="wrap-pph-rate">
                   <label for="calc-pph-rate" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Tarif PPh (%)</label>
                   <input
                     id="calc-pph-rate"
@@ -461,64 +469,107 @@
                     class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   />
                 </div>
+
+                <div id="wrap-ter-rate" class="hidden">
+                  <label for="calc-ter-rate" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Tarif TER Kategori A/B/C (%)</label>
+                  <input
+                    id="calc-ter-rate"
+                    type="number"
+                    min="0"
+                    max="34"
+                    step="0.25"
+                    value="5"
+                    oninput="recalculatePreview()"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
-                <div>
-                  <label for="calc-ppn-rate" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Tarif PPN (%)</label>
-                  <select
-                    id="calc-ppn-rate"
-                    onchange="recalculatePreview()"
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  >
-                    <option value="0">0% (Non-PKP / Dikecualikan)</option>
-                    <option value="11">11% (PPN Umum)</option>
-                    <option value="12">12% (PPN Tarif Baru)</option>
-                  </select>
-                </div>
-
-                <div class="pt-4 sm:pt-6">
-                  <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+              <!-- PPN 11% & PB1 10% -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2">
+                  <label class="flex items-center justify-between cursor-pointer select-none">
+                    <span class="text-xs font-semibold text-slate-800 dark:text-slate-200">PPN 11%</span>
+                    <input
+                      id="calc-use-ppn"
+                      type="checkbox"
+                      onchange="recalculatePreview()"
+                      class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500"
+                    />
+                  </label>
+                  <label class="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 cursor-pointer select-none">
                     <input
                       id="calc-ppn-dipungut"
                       type="checkbox"
                       checked
                       onchange="recalculatePreview()"
-                      class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300 dark:border-slate-600"
+                      class="w-3.5 h-3.5 rounded text-indigo-600"
                     />
-                    <span class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300">Potong/Pungut PPN pada pembayaran</span>
+                    <span>Dipungut/disetor bendahara/pemotong</span>
+                  </label>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2">
+                  <label class="flex items-center justify-between cursor-pointer select-none">
+                    <span class="text-xs font-semibold text-slate-800 dark:text-slate-200">PB1 10% (Restoran/Hotel/Katering)</span>
+                    <input
+                      id="calc-use-pb1"
+                      type="checkbox"
+                      onchange="recalculatePreview()"
+                      class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500"
+                    />
+                  </label>
+                  <label class="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 cursor-pointer select-none">
+                    <input
+                      id="calc-pb1-dipungut"
+                      type="checkbox"
+                      checked
+                      onchange="recalculatePreview()"
+                      class="w-3.5 h-3.5 rounded text-indigo-600"
+                    />
+                    <span>Dipungut pada pembayaran kegiatan</span>
                   </label>
                 </div>
               </div>
 
-              <div>
-                <label for="calc-catatan" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Catatan / Kode Akun / No. Kuitansi</label>
-                <input
-                  id="calc-catatan"
-                  type="text"
-                  placeholder="Opsional: Kuitansi #014/KEG/XII/2026"
-                  oninput="recalculatePreview()"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                />
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="calc-sp2d" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">No. SP2D / Kuitansi</label>
+                  <input
+                    id="calc-sp2d"
+                    type="text"
+                    placeholder="00125/SP2D/XII/2026"
+                    oninput="recalculatePreview()"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+                <div>
+                  <label for="calc-ntpn" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Nomor NTPN (Opsional)</label>
+                  <input
+                    id="calc-ntpn"
+                    type="text"
+                    placeholder="9A8B7C6D5E4F3G2H"
+                    oninput="recalculatePreview()"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
               </div>
 
-              <div class="pt-2 flex flex-wrap items-center gap-3">
-                <button
-                  type="submit"
-                  class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-sm font-semibold shadow-sm shadow-indigo-600/25 transition"
-                >
-                  <i data-lucide="save" class="w-4 h-4"></i>
-                  <span>Simpan ke Laporan</span>
-                </button>
-              </div>
+              <button
+                type="submit"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-sm font-semibold shadow-sm shadow-indigo-600/25 transition"
+              >
+                <i data-lucide="save" class="w-4 h-4"></i>
+                <span>Simpan Perhitungan ke Laporan</span>
+              </button>
             </form>
 
-            <!-- Hasil Perhitungan Real-time -->
+            <!-- Ringkasan Hasil Real-Time -->
             <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between space-y-6">
               <div class="space-y-4">
                 <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
                   <div>
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Ringkasan Real-Time</span>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Preview Perhitungan</span>
                     <h3 class="text-base font-bold text-slate-900 dark:text-white">Rincian Pajak & Pembayaran</h3>
                   </div>
                   <span class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
@@ -526,85 +577,98 @@
                   </span>
                 </div>
 
-                <div class="space-y-3 text-sm">
-                  <div class="flex items-center justify-between py-1.5">
+                <div class="space-y-2.5 text-sm">
+                  <div class="flex items-center justify-between py-1">
                     <span class="text-slate-500 dark:text-slate-400">Dasar Pengenaan Pajak (DPP)</span>
                     <span id="prev-dpp" class="font-bold text-slate-900 dark:text-white">Rp 0</span>
                   </div>
 
-                  <div class="flex items-center justify-between py-1.5">
+                  <div class="flex items-center justify-between py-1">
                     <span class="text-slate-500 dark:text-slate-400">Potongan PPh (<span id="prev-pph-label">PPh 23 (2%)</span>)</span>
                     <span id="prev-pph" class="font-bold text-amber-600 dark:text-amber-400">- Rp 0</span>
                   </div>
 
-                  <div class="flex items-center justify-between py-1.5">
-                    <span class="text-slate-500 dark:text-slate-400">PPN (<span id="prev-ppn-label">0%</span>)</span>
+                  <div class="flex items-center justify-between py-1">
+                    <span class="text-slate-500 dark:text-slate-400">PPN 11%</span>
                     <span id="prev-ppn" class="font-bold text-emerald-600 dark:text-emerald-400">Rp 0</span>
                   </div>
 
+                  <div class="flex items-center justify-between py-1">
+                    <span class="text-slate-500 dark:text-slate-400">PB1 10%</span>
+                    <span id="prev-pb1" class="font-bold text-emerald-600 dark:text-emerald-400">Rp 0</span>
+                  </div>
+
                   <div class="border-t border-dashed border-slate-200 dark:border-slate-700 pt-3 flex items-center justify-between">
-                    <span class="font-semibold text-slate-700 dark:text-slate-200">Total Tagihan Bruto + PPN</span>
-                    <span id="prev-tagihan" class="font-bold text-slate-900 dark:text-white">Rp 0</span>
+                    <span class="font-semibold text-slate-700 dark:text-slate-200">Bruto + Pajak Tidak Langsung</span>
+                    <span id="prev-bruto-pajak" class="font-bold text-slate-900 dark:text-white">Rp 0</span>
                   </div>
 
                   <div class="p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-100 dark:border-indigo-900/60 flex items-center justify-between">
                     <div>
-                      <div class="text-xs font-semibold text-indigo-700 dark:text-indigo-300">Netto Diterima Rekanan</div>
-                      <div class="text-[11px] text-indigo-600/80 dark:text-indigo-400/80">Setelah potongan PPh & penyesuaian PPN</div>
+                      <div class="text-xs font-semibold text-indigo-700 dark:text-indigo-300">Netto Diterima</div>
+                      <div class="text-[11px] text-indigo-600/80 dark:text-indigo-400/80">Setelah potongan PPh & pengaturan pungut pajak</div>
                     </div>
                     <div id="prev-netto" class="text-lg sm:text-xl font-extrabold text-indigo-700 dark:text-indigo-300">Rp 0</div>
                   </div>
                 </div>
               </div>
 
-              <div class="text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/60 p-3.5 rounded-xl border border-slate-100 dark:border-slate-800">
-                <strong class="text-slate-700 dark:text-slate-200">Tips:</strong> Pilih rekanan dari menu <em>Rekanan</em> agar nama dan NPWP terisi otomatis saat melakukan perhitungan kegiatan.
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
+                <strong class="text-slate-700 dark:text-slate-200">Catatan Tarif:</strong> PPh Ps. 22 Barang (1,5%), PPh Ps. 23 Jasa/Sewa (2%), PPh Ps. 21 Honor (2,5%), TER, atau Final (15%), PPh Ps. 4(2) Konsultansi (3,5%), Konstruksi SBU (1,75%), Non-SBU (4%), Sewa Tanah/Bangunan (10%), PPN 11%, dan PB1 10%.
               </div>
             </div>
           </div>
         </section>
 
-        <!-- ==================== VIEW 3: REKANAN ==================== -->
+        <!-- ==================== 3. REKANAN (NPWP 16 DIGIT) ==================== -->
         <section id="view-rekanan" class="page-view hidden space-y-6">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <!-- Form Tambah Rekanan -->
             <form id="rekanan-form" onsubmit="handleAddRekanan(event)" class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4 h-fit">
               <h2 class="text-base font-bold text-slate-900 dark:text-white">Tambah Data Rekanan</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Simpan profil vendor, narasumber, atau penyedia jasa kegiatan.</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Simpan identitas rekanan/penerima dengan format NPWP 16 digit.</p>
 
               <div>
-                <label for="rek-nama" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nama Rekanan / Instansi</label>
+                <label for="rek-nama" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nama Rekanan / Penerima</label>
                 <input
                   id="rek-nama"
                   type="text"
                   required
-                  placeholder="PT Mitra Solusi Event"
+                  placeholder="PT Khatulistiwa Konstruksi"
                   class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
 
               <div>
-                <label for="rek-npwp" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">NPWP / NIK</label>
+                <label for="rek-npwp16" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">NPWP 16 Digit</label>
                 <input
-                  id="rek-npwp"
+                  id="rek-npwp16"
                   type="text"
-                  placeholder="01.234.567.8-999.000"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  required
+                  maxlength="16"
+                  pattern="\d{16}"
+                  placeholder="6101000012340001"
+                  oninput="this.value = this.value.replace(/\D/g, '').slice(0, 16)"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
+                <span class="text-[11px] text-slate-400">Wajib 16 digit angka (NIK / NPWP format baru).</span>
               </div>
 
               <div>
-                <label for="rek-pph" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Jenis PPh Default</label>
+                <label for="rek-skema" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Skema PPh Default</label>
                 <select
-                  id="rek-pph"
+                  id="rek-skema"
                   class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 >
-                  <option value="PPh 23 (2%)">PPh 23 (2%)</option>
-                  <option value="PPh 22 (1.5%)">PPh 22 (1.5%)</option>
-                  <option value="PPh 21 (2.5%)">PPh 21 (2.5%)</option>
-                  <option value="PPh 4(2) (10%)">PPh 4(2) (10%)</option>
-                  <option value="PPh Final UMKM (0.5%)">PPh Final UMKM (0.5%)</option>
-                  <option value="Tanpa PPh (0%)">Tanpa PPh (0%)</option>
+                  <option value="pph23_2">PPh Pasal 23 — Jasa / Sewa (2%)</option>
+                  <option value="pph22_1_5">PPh Pasal 22 — Belanja Barang (1,5%)</option>
+                  <option value="pph21_honor">PPh Pasal 21 — Honorarium Kegiatan (2,5%)</option>
+                  <option value="pph21_ter">PPh Pasal 21 — Tarif Efektif Bulanan / TER</option>
+                  <option value="pph21_final">PPh Pasal 21 — Final PNS Gol. IV / Pejabat (15%)</option>
+                  <option value="pph4_2_konsultasi">PPh Final Ps. 4(2) — Konsultansi (3,5%)</option>
+                  <option value="pph4_2_konstruksi_sbu">PPh Final Ps. 4(2) — Konstruksi SBU (1,75%)</option>
+                  <option value="pph4_2_konstruksi_nonsbu">PPh Final Ps. 4(2) — Konstruksi Non-SBU (4%)</option>
+                  <option value="pph4_2_sewa">PPh Final Ps. 4(2) — Sewa Tanah/Bangunan (10%)</option>
+                  <option value="tanpa_pph">Tanpa PPh (0%)</option>
                 </select>
               </div>
 
@@ -613,7 +677,7 @@
                 <input
                   id="rek-kontak"
                   type="text"
-                  placeholder="0812-xxxx-xxxx / Pontianak"
+                  placeholder="0812-xxxx-xxxx • Pontianak"
                   class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
@@ -627,39 +691,44 @@
               </button>
             </form>
 
-            <!-- Daftar Rekanan -->
             <div class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h2 class="text-base font-bold text-slate-900 dark:text-white">Daftar Rekanan Tersimpan</h2>
-                  <p class="text-xs text-slate-500 dark:text-slate-400">Klik "Pakai di Kalkulator" untuk memuat data rekanan</p>
+                  <h2 class="text-base font-bold text-slate-900 dark:text-white">Daftar Rekanan</h2>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Kelola rekanan dengan NPWP 16 digit</p>
                 </div>
                 <input
                   id="rekanan-search"
                   type="text"
                   oninput="renderRekananList()"
-                  placeholder="Cari nama atau NPWP..."
+                  placeholder="Cari nama atau NPWP 16 digit..."
                   class="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
 
-              <div id="rekanan-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <!-- Diisi oleh renderRekananList() -->
-              </div>
+              <div id="rekanan-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
             </div>
           </div>
         </section>
 
-        <!-- ==================== VIEW 4: LAPORAN ==================== -->
+        <!-- ==================== 4. LAPORAN & EKSPOR CSV / EXCEL ==================== -->
         <section id="view-laporan" class="page-view hidden space-y-6">
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
               <div>
-                <h2 class="text-base font-bold text-slate-900 dark:text-white">Laporan Rekapitulasi Pajak Kegiatan</h2>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Kelola, ekspor CSV, cetak, atau bagikan ringkasan ke WhatsApp</p>
+                <h2 class="text-base font-bold text-slate-900 dark:text-white">Laporan Pajak Kegiatan</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Ekspor data ke format Excel (.xls) atau CSV, cetak, atau bagikan ke WhatsApp</p>
               </div>
 
               <div class="flex flex-wrap items-center gap-2 no-print">
+                <button
+                  type="button"
+                  onclick="exportExcel()"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition"
+                >
+                  <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                  <span>Export Excel (.xls)</span>
+                </button>
                 <button
                   type="button"
                   onclick="exportCSV()"
@@ -679,68 +748,68 @@
               </div>
             </div>
 
-            <!-- Filter Bar -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 no-print">
               <input
                 id="report-search"
                 type="text"
                 oninput="renderReportTable()"
-                placeholder="Cari kegiatan atau rekanan..."
+                placeholder="Cari kegiatan, rekanan, NPWP, atau SP2D..."
                 class="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
 
               <select
-                id="report-filter-pph"
+                id="report-filter-skema"
                 onchange="renderReportTable()"
                 class="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               >
-                <option value="">Semua Jenis PPh</option>
-                <option value="PPh 23 (2%)">PPh 23 (2%)</option>
-                <option value="PPh 22 (1.5%)">PPh 22 (1.5%)</option>
-                <option value="PPh 21 (2.5%)">PPh 21 (2.5%)</option>
-                <option value="PPh 4(2) (10%)">PPh 4(2) (10%)</option>
-                <option value="PPh Final UMKM (0.5%)">PPh Final UMKM (0.5%)</option>
-                <option value="Tanpa PPh (0%)">Tanpa PPh (0%)</option>
+                <option value="">Semua Skema Pajak</option>
+                <option value="pph23_2">PPh Pasal 23 (2%)</option>
+                <option value="pph22_1_5">PPh Pasal 22 (1,5%)</option>
+                <option value="pph21_honor">PPh Pasal 21 Honor (2,5%)</option>
+                <option value="pph21_ter">PPh Pasal 21 TER</option>
+                <option value="pph21_final">PPh Pasal 21 Final (15%)</option>
+                <option value="pph4_2_konsultasi">PPh 4(2) Konsultansi (3,5%)</option>
+                <option value="pph4_2_konstruksi_sbu">PPh 4(2) Konstruksi SBU (1,75%)</option>
+                <option value="pph4_2_konstruksi_nonsbu">PPh 4(2) Konstruksi Non-SBU (4%)</option>
+                <option value="pph4_2_sewa">PPh 4(2) Sewa (10%)</option>
+                <option value="tanpa_pph">Tanpa PPh (0%)</option>
               </select>
 
-              <div class="flex items-center justify-between sm:justify-end gap-3 text-xs text-slate-500 dark:text-slate-400">
+              <div class="flex items-center justify-end text-xs text-slate-500 dark:text-slate-400">
                 <span id="report-count">0 baris data</span>
               </div>
             </div>
 
-            <!-- Tabel Laporan -->
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse">
                 <thead>
                   <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     <th class="py-3 px-3">Tanggal</th>
                     <th class="py-3 px-3">Kegiatan & Rekanan</th>
-                    <th class="py-3 px-3">Jenis PPh</th>
+                    <th class="py-3 px-3">Skema PPh</th>
                     <th class="py-3 px-3 text-right">DPP</th>
                     <th class="py-3 px-3 text-right">PPh</th>
-                    <th class="py-3 px-3 text-right">PPN</th>
+                    <th class="py-3 px-3 text-right">PPN 11%</th>
+                    <th class="py-3 px-3 text-right">PB1 10%</th>
                     <th class="py-3 px-3 text-right">Netto</th>
                     <th class="py-3 px-3 text-center no-print">Aksi</th>
                   </tr>
                 </thead>
-                <tbody id="report-table-body" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
-                  <!-- Diisi oleh renderReportTable() -->
-                </tbody>
+                <tbody id="report-table-body" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody>
               </table>
             </div>
           </div>
         </section>
 
-        <!-- ==================== VIEW 5: REKONSILIASI PAJAK ==================== -->
+        <!-- ==================== 5. REKONSILIASI PAJAK + MODAL EDIT SP2D/NTPN ==================== -->
         <section id="view-rekonsiliasi" class="page-view hidden space-y-6">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <!-- Form Rekonsiliasi -->
             <form id="rekon-form" onsubmit="handleAddRekonsiliasi(event)" class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4 h-fit">
-              <h2 class="text-base font-bold text-slate-900 dark:text-white">Input Rekonsiliasi Pajak</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Bandingkan pajak tercatat dengan bukti setor / e-Bupot.</p>
+              <h2 class="text-base font-bold text-slate-900 dark:text-white">Tambah Rekonsiliasi Pajak</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Catat & cocokkan pajak kegiatan dengan nomor SP2D dan NTPN.</p>
 
               <div>
-                <label for="rekon-masa" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Masa Pajak (Bulan/Tahun)</label>
+                <label for="rekon-masa" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Masa Pajak</label>
                 <input
                   id="rekon-masa"
                   type="text"
@@ -756,45 +825,57 @@
                   id="rekon-jenis"
                   class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 >
-                  <option value="PPh Pasal 23">PPh Pasal 23</option>
-                  <option value="PPh Pasal 22">PPh Pasal 22</option>
                   <option value="PPh Pasal 21">PPh Pasal 21</option>
-                  <option value="PPh Pasal 4(2)">PPh Pasal 4(2)</option>
-                  <option value="PPN">PPN</option>
+                  <option value="PPh Pasal 22 (1,5%)">PPh Pasal 22 (1,5%)</option>
+                  <option value="PPh Pasal 23 (2%)">PPh Pasal 23 (2%)</option>
+                  <option value="PPh Final Pasal 4(2)">PPh Final Pasal 4(2)</option>
+                  <option value="PPN 11%">PPN 11%</option>
+                  <option value="PB1 10%">PB1 10%</option>
                 </select>
               </div>
 
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="rekon-tercatat" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Tercatat (Rp)</label>
+                  <input
+                    id="rekon-tercatat"
+                    type="number"
+                    min="0"
+                    required
+                    placeholder="200000"
+                    class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+                <div>
+                  <label for="rekon-disetor" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Disetor (Rp)</label>
+                  <input
+                    id="rekon-disetor"
+                    type="number"
+                    min="0"
+                    required
+                    placeholder="200000"
+                    class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+              </div>
+
               <div>
-                <label for="rekon-tercatat" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Pajak Tercatat di Buku (Rp)</label>
+                <label for="rekon-sp2d" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nomor SP2D</label>
                 <input
-                  id="rekon-tercatat"
-                  type="number"
-                  min="0"
-                  required
-                  placeholder="200000"
+                  id="rekon-sp2d"
+                  type="text"
+                  placeholder="00125/SP2D/XII/2026"
                   class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
 
               <div>
-                <label for="rekon-disetor" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Pajak Disetor / NTPN (Rp)</label>
-                <input
-                  id="rekon-disetor"
-                  type="number"
-                  min="0"
-                  required
-                  placeholder="200000"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                />
-              </div>
-
-              <div>
-                <label for="rekon-ntpn" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nomor NTPN / Keterangan</label>
+                <label for="rekon-ntpn" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nomor NTPN</label>
                 <input
                   id="rekon-ntpn"
                   type="text"
-                  placeholder="NTPN-XXXX-1234"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  placeholder="1A2B3C4D5E6F7G8H"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
 
@@ -807,12 +888,11 @@
               </button>
             </form>
 
-            <!-- Tabel Rekonsiliasi -->
             <div class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
                 <div>
-                  <h2 class="text-base font-bold text-slate-900 dark:text-white">Daftar Rekonsiliasi Pajak</h2>
-                  <p class="text-xs text-slate-500 dark:text-slate-400">Selisih otomatis dihitung antara Tercatat dan Disetor</p>
+                  <h2 class="text-base font-bold text-slate-900 dark:text-white">Tabel Rekonsiliasi Pajak</h2>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Klik tombol Edit untuk memperbarui SP2D, NTPN, atau nilai setoran</p>
                 </div>
                 <button
                   type="button"
@@ -820,7 +900,7 @@
                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition w-fit"
                 >
                   <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                  <span>Export CSV Rekon</span>
+                  <span>Export CSV</span>
                 </button>
               </div>
 
@@ -828,37 +908,35 @@
                 <table class="w-full text-left border-collapse">
                   <thead>
                     <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                      <th class="py-3 px-3">Masa</th>
-                      <th class="py-3 px-3">Jenis</th>
+                      <th class="py-3 px-3">Masa & Jenis</th>
+                      <th class="py-3 px-3">SP2D & NTPN</th>
                       <th class="py-3 px-3 text-right">Tercatat</th>
                       <th class="py-3 px-3 text-right">Disetor</th>
                       <th class="py-3 px-3 text-right">Selisih</th>
                       <th class="py-3 px-3 text-center">Aksi</th>
                     </tr>
                   </thead>
-                  <tbody id="rekonsiliasi-table-body" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
-                    <!-- Diisi oleh renderRekonsiliasiTable() -->
-                  </tbody>
+                  <tbody id="rekonsiliasi-table-body" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody>
                 </table>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- ==================== VIEW 6: DATABASE SUPABASE ==================== -->
+        <!-- ==================== 6. DATABASE SUPABASE ==================== -->
         <section id="view-supabase" class="page-view hidden space-y-6">
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
             <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
               <div>
-                <h2 class="text-base font-bold text-slate-900 dark:text-white">Konfigurasi Database Supabase</h2>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Simpan kredensial proyek Supabase untuk sinkronisasi cloud</p>
+                <h2 class="text-base font-bold text-slate-900 dark:text-white">Pengaturan Database Supabase</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Simpan Project URL, Anon Key, dan nama tabel Supabase</p>
               </div>
               <span id="sb-status-pill" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                 Belum Terkonfigurasi
               </span>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
                 <label for="sb-url" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Supabase Project URL</label>
                 <input
@@ -870,11 +948,21 @@
               </div>
 
               <div>
-                <label for="sb-key" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Supabase Anon / Public Key</label>
+                <label for="sb-key" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Supabase Anon Key</label>
                 <input
                   id="sb-key"
                   type="password"
                   placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+
+              <div>
+                <label for="sb-table" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nama Tabel Utama</label>
+                <input
+                  id="sb-table"
+                  type="text"
+                  placeholder="pajak_kegiatan"
                   class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
@@ -892,32 +980,72 @@
 
               <button
                 type="button"
+                onclick="testSupabaseConnection()"
+                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition"
+              >
+                <i data-lucide="activity" class="w-4 h-4"></i>
+                <span>Uji Koneksi</span>
+              </button>
+
+              <button
+                type="button"
                 onclick="clearSupabaseConfig()"
                 class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-semibold transition"
               >
                 <i data-lucide="trash-2" class="w-4 h-4"></i>
-                <span>Hapus Kredensial</span>
+                <span>Hapus</span>
               </button>
             </div>
           </div>
         </section>
 
-        <!-- ==================== VIEW 7: GOOGLE SHEETS ==================== -->
+        <!-- ==================== 7. GOOGLE SHEETS (TOMBOL TARIK & KIRIM JELAS) ==================== -->
         <section id="view-sheets" class="page-view hidden space-y-6">
+          <!-- Header & Aksi Utama Tarik / Kirim Semua -->
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
-            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
               <div>
-                <h2 class="text-base font-bold text-slate-900 dark:text-white">Integrasi Google Sheets (Apps Script Webhook)</h2>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Hubungkan Web App URL Google Sheets untuk mengirim rekap kegiatan</p>
+                <div class="flex items-center gap-2.5">
+                  <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Sinkronisasi Google Sheets</h2>
+                  <span id="gs-status-pill" class="px-3 py-0.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                    Belum Terhubung
+                  </span>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                  Tarik data dari Google Sheets ke aplikasi atau kirim data aplikasi ke Google Apps Script Web App.
+                </p>
               </div>
-              <span id="gs-status-pill" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                Belum Terhubung
-              </span>
+
+              <!-- Tombol Utama di Header Bagian Google Sheets -->
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  id="btn-tarik-semua-sheets"
+                  onclick="syncAllWithSheets('pull')"
+                  class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold shadow-sm shadow-indigo-600/25 transition"
+                >
+                  <i data-lucide="download-cloud" class="w-4 h-4"></i>
+                  <span>Tarik Semua dari Sheets</span>
+                </button>
+
+                <button
+                  type="button"
+                  id="btn-kirim-semua-sheets"
+                  onclick="syncAllWithSheets('push')"
+                  class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold shadow-sm shadow-emerald-600/25 transition"
+                >
+                  <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                  <span>Kirim Semua ke Sheets</span>
+                </button>
+              </div>
             </div>
 
-            <div class="space-y-4">
-              <div>
-                <label for="gs-webhook-url" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Google Apps Script Web App URL</label>
+            <!-- Input URL Web App & Tombol Simpan URL -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
+              <div class="lg:col-span-9">
+                <label for="gs-webhook-url" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                  URL Google Apps Script Web App (/exec)
+                </label>
                 <input
                   id="gs-webhook-url"
                   type="url"
@@ -926,38 +1054,303 @@
                 />
               </div>
 
-              <div class="flex flex-wrap items-center gap-3">
+              <div class="lg:col-span-3 flex items-center gap-2">
                 <button
                   type="button"
                   onclick="saveSheetsConfig()"
-                  class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition"
+                  class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 dark:hover:bg-indigo-700 text-white text-sm font-semibold transition"
                 >
-                  <i data-lucide="link" class="w-4 h-4"></i>
-                  <span>Simpan URL Sheets</span>
-                </button>
-
-                <button
-                  type="button"
-                  onclick="pushAllToSheets()"
-                  class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition"
-                >
-                  <i data-lucide="send" class="w-4 h-4"></i>
-                  <span>Kirim Data ke Sheets</span>
+                  <i data-lucide="save" class="w-4 h-4"></i>
+                  <span>Simpan URL</span>
                 </button>
               </div>
             </div>
+
+            <!-- 3 Kartu Modul: 1. Daftar Rekanan, 2. Laporan Pajak, 3. Rekonsiliasi -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+              <!-- Kartu 1: Daftar Rekanan -->
+              <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col justify-between gap-4">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm font-bold text-slate-900 dark:text-white">1. Daftar Rekanan</span>
+                    <span id="sheets-count-rekanan" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300">
+                      0 data
+                    </span>
+                  </div>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                    Sheet <code class="font-mono">Rekanan</code> — nama, NPWP 16 digit, skema PPh, dan kontak.
+                  </p>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onclick="syncModuleWithSheets('rekanan', 'pull')"
+                    class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-indigo-200 dark:border-indigo-700 bg-white dark:bg-slate-900 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-xs font-semibold transition"
+                  >
+                    <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
+                    <span>Tarik</span>
+                  </button>
+                  <button
+                    type="button"
+                    onclick="syncModuleWithSheets('rekanan', 'push')"
+                    class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition"
+                  >
+                    <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
+                    <span>Kirim</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Kartu 2: Laporan Pajak -->
+              <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col justify-between gap-4">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm font-bold text-slate-900 dark:text-white">2. Laporan Pajak</span>
+                    <span id="sheets-count-laporan" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300">
+                      0 data
+                    </span>
+                  </div>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                    Sheet <code class="font-mono">Laporan</code> — transaksi kegiatan, DPP, PPh, PPN 11%, PB1 10%, & netto.
+                  </p>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onclick="syncModuleWithSheets('laporan', 'pull')"
+                    class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-indigo-200 dark:border-indigo-700 bg-white dark:bg-slate-900 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-xs font-semibold transition"
+                  >
+                    <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
+                    <span>Tarik</span>
+                  </button>
+                  <button
+                    type="button"
+                    onclick="syncModuleWithSheets('laporan', 'push')"
+                    class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition"
+                  >
+                    <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
+                    <span>Kirim</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Kartu 3: Rekonsiliasi -->
+              <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col justify-between gap-4">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm font-bold text-slate-900 dark:text-white">3. Rekonsiliasi</span>
+                    <span id="sheets-count-rekonsiliasi" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300">
+                      0 data
+                    </span>
+                  </div>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                    Sheet <code class="font-mono">Rekonsiliasi</code> — masa pajak, SP2D, NTPN, tercatat, disetor, & selisih.
+                  </p>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onclick="syncModuleWithSheets('rekonsiliasi', 'pull')"
+                    class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-indigo-200 dark:border-indigo-700 bg-white dark:bg-slate-900 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-xs font-semibold transition"
+                  >
+                    <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
+                    <span>Tarik</span>
+                  </button>
+                  <button
+                    type="button"
+                    onclick="syncModuleWithSheets('rekonsiliasi', 'push')"
+                    class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition"
+                  >
+                    <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
+                    <span>Kirim</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Contoh Kode Google Apps Script (doGet & doPost) -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white">Contoh Kode Google Apps Script (doGet & doPost)</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">
+                  Salin ke <em>Ekstensi &gt; Apps Script</em> di Google Sheets lalu Deploy sebagai <strong>Web app</strong> (Execute as: Me, Who has access: Anyone).
+                </p>
+              </div>
+              <button
+                type="button"
+                onclick="copyAppsScriptTemplate()"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition shrink-0"
+              >
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>Salin Kode</span>
+              </button>
+            </div>
+
+            <pre id="apps-script-code" class="p-4 rounded-xl bg-slate-950 text-slate-100 text-xs overflow-x-auto leading-relaxed"><code>const SHEET_NAMES = ['Rekanan', 'Laporan', 'Rekonsiliasi'];
+
+function getOrCreateSheet_(name) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(name);
+  if (!sh) sh = ss.insertSheet(name);
+  return sh;
+}
+
+function doGet(e) {
+  const moduleParam = (e && e.parameter && e.parameter.module) ? String(e.parameter.module).toLowerCase() : 'all';
+  const payload = { ok: true, rekanan: [], laporan: [], rekonsiliasi: [] };
+
+  SHEET_NAMES.forEach((name) => {
+    const sh = getOrCreateSheet_(name);
+    const raw = sh.getRange('A1').getValue();
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        payload[name.toLowerCase()] = Array.isArray(parsed) ? parsed : [];
+      } catch (err) {
+        payload[name.toLowerCase()] = [];
+      }
+    }
+  });
+
+  if (moduleParam !== 'all' && Object.prototype.hasOwnProperty.call(payload, moduleParam)) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: true, [moduleParam]: payload[moduleParam] }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
+  return ContentService
+    .createTextOutput(JSON.stringify(payload))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const body = e && e.postData && e.postData.contents ? JSON.parse(e.postData.contents) : {};
+  const targetModule = body.module ? String(body.module).toLowerCase() : 'all';
+
+  if (targetModule === 'all') {
+    if (Array.isArray(body.rekanan)) getOrCreateSheet_('Rekanan').getRange('A1').setValue(JSON.stringify(body.rekanan));
+    if (Array.isArray(body.laporan)) getOrCreateSheet_('Laporan').getRange('A1').setValue(JSON.stringify(body.laporan));
+    if (Array.isArray(body.rekonsiliasi)) getOrCreateSheet_('Rekonsiliasi').getRange('A1').setValue(JSON.stringify(body.rekonsiliasi));
+  } else if (SHEET_NAMES.map((s) => s.toLowerCase()).includes(targetModule)) {
+    const properName = targetModule.charAt(0).toUpperCase() + targetModule.slice(1);
+    const rows = Array.isArray(body.data) ? body.data : [];
+    getOrCreateSheet_(properName).getRange('A1').setValue(JSON.stringify(rows));
+  }
+
+  return ContentService
+    .createTextOutput(JSON.stringify({ ok: true, updatedAt: new Date().toISOString() }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</code></pre>
           </div>
         </section>
       </main>
     </div>
 
-    <!-- Mobile Bottom Navigation -->
+    <!-- ==================== MODAL EDIT REKONSILIASI (SP2D / NTPN) ==================== -->
+    <div id="rekon-edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs no-print">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-6 shadow-xl space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">Edit Rekonsiliasi (SP2D & NTPN)</h3>
+          <button type="button" onclick="closeRekonModal()" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <form id="rekon-edit-form" onsubmit="handleSaveRekonEdit(event)" class="space-y-3.5">
+          <input id="edit-rekon-id" type="hidden" />
+
+          <div>
+            <label for="edit-rekon-masa" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Masa Pajak</label>
+            <input
+              id="edit-rekon-masa"
+              type="text"
+              required
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
+            />
+          </div>
+
+          <div>
+            <label for="edit-rekon-jenis" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Jenis Pajak</label>
+            <input
+              id="edit-rekon-jenis"
+              type="text"
+              required
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
+            />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="edit-rekon-tercatat" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Tercatat (Rp)</label>
+              <input
+                id="edit-rekon-tercatat"
+                type="number"
+                min="0"
+                required
+                class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
+              />
+            </div>
+            <div>
+              <label for="edit-rekon-disetor" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Disetor (Rp)</label>
+              <input
+                id="edit-rekon-disetor"
+                type="number"
+                min="0"
+                required
+                class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="edit-rekon-sp2d" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nomor SP2D</label>
+            <input
+              id="edit-rekon-sp2d"
+              type="text"
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
+            />
+          </div>
+
+          <div>
+            <label for="edit-rekon-ntpn" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nomor NTPN</label>
+            <input
+              id="edit-rekon-ntpn"
+              type="text"
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono"
+            />
+          </div>
+
+          <div class="flex items-center justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onclick="closeRekonModal()"
+              class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold"
+            >
+              Simpan Perubahan
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
     <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 px-2 py-1.5 flex items-center justify-around no-print" aria-label="Navigasi Mobile">
       <button
         type="button"
         data-nav="dashboard"
         onclick="navigateTo('dashboard')"
-        class="mobile-nav-item flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-[11px] font-medium min-w-[56px] transition"
+        class="mobile-nav-item flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-[11px] font-medium min-w-[54px] transition"
       >
         <i data-lucide="layout-dashboard" class="w-4 h-4 mb-0.5"></i>
         <span>Beranda</span>
@@ -967,7 +1360,7 @@
         type="button"
         data-nav="rekanan"
         onclick="navigateTo('rekanan')"
-        class="mobile-nav-item flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-[11px] font-medium min-w-[56px] transition"
+        class="mobile-nav-item flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-[11px] font-medium min-w-[54px] transition"
       >
         <i data-lucide="building-2" class="w-4 h-4 mb-0.5"></i>
         <span>Rekanan</span>
@@ -977,7 +1370,7 @@
         type="button"
         data-nav="calculator"
         onclick="navigateTo('calculator')"
-        class="mobile-nav-item flex flex-col items-center justify-center py-1.5 px-3 rounded-2xl text-[11px] font-semibold min-w-[60px] transition"
+        class="mobile-nav-item flex flex-col items-center justify-center py-1.5 px-3 rounded-2xl text-[11px] font-semibold min-w-[58px] transition"
       >
         <i data-lucide="calculator" class="w-5 h-5 mb-0.5"></i>
         <span>Hitung</span>
@@ -987,7 +1380,7 @@
         type="button"
         data-nav="laporan"
         onclick="navigateTo('laporan')"
-        class="mobile-nav-item flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-[11px] font-medium min-w-[56px] transition"
+        class="mobile-nav-item flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-[11px] font-medium min-w-[54px] transition"
       >
         <i data-lucide="bar-chart-3" class="w-4 h-4 mb-0.5"></i>
         <span>Laporan</span>
@@ -997,7 +1390,7 @@
         type="button"
         id="mobile-more-btn"
         onclick="openMoreSheet()"
-        class="flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 min-w-[56px] transition"
+        class="flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 min-w-[54px] transition"
       >
         <i data-lucide="grid" class="w-4 h-4 mb-0.5"></i>
         <span>Lainnya</span>
@@ -1005,11 +1398,11 @@
     </nav>
 
     <!-- Mobile "Lainnya" Bottom Sheet -->
-    <div id="more-sheet-backdrop" onclick="closeMoreSheet()" class="lg:hidden fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-xs hidden transition-opacity no-print"></div>
+    <div id="more-sheet-backdrop" onclick="closeMoreSheet()" class="lg:hidden fixed inset-0 z-40 bg-slate-950/50 hidden transition-opacity no-print"></div>
     <div id="more-sheet" class="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-white dark:bg-slate-900 rounded-t-3xl border-t border-slate-200 dark:border-slate-800 p-5 pb-8 translate-y-full transition-transform duration-200 no-print">
       <div class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto mb-4"></div>
       <div class="flex items-center justify-between mb-3">
-        <h3 class="text-sm font-bold text-slate-900 dark:text-white">Menu Tambahan</h3>
+        <h3 class="text-sm font-bold text-slate-900 dark:text-white">Menu Lainnya</h3>
         <button type="button" onclick="closeMoreSheet()" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
@@ -1026,7 +1419,7 @@
           </span>
           <div>
             <div class="text-sm font-semibold text-slate-900 dark:text-white">Rekonsiliasi Pajak</div>
-            <div class="text-xs text-slate-500 dark:text-slate-400">Cocokkan pencatatan pajak dengan NTPN</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400">Kelola SP2D, NTPN, & selisih setoran pajak</div>
           </div>
         </button>
 
@@ -1040,7 +1433,7 @@
           </span>
           <div>
             <div class="text-sm font-semibold text-slate-900 dark:text-white">Database Supabase</div>
-            <div class="text-xs text-slate-500 dark:text-slate-400">Pengaturan koneksi database Supabase</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400">Pengaturan koneksi Supabase</div>
           </div>
         </button>
 
@@ -1054,55 +1447,66 @@
           </span>
           <div>
             <div class="text-sm font-semibold text-slate-900 dark:text-white">Google Sheets</div>
-            <div class="text-xs text-slate-500 dark:text-slate-400">Sinkronisasi data ke spreadsheet</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400">Tarik & kirim data rekanan, laporan, dan rekonsiliasi</div>
           </div>
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Application JavaScript -->
+  <!-- ==================== JAVASCRIPT APLIKASI ==================== -->
   <script>
-    // =========================================================================
-    // 1. KONSTANTA STORAGE & STATE APLIKASI
-    // =========================================================================
+    // 1. KONSTANTA STORAGE & SKEMA PAJAK
     const STORAGE_KEYS = {
-      RECORDS: 'pajak_kegiatan_records_v1',
-      REKANAN: 'pajak_kegiatan_rekanan_v1',
-      REKON: 'pajak_kegiatan_rekon_v1',
-      THEME: 'pajak_kegiatan_theme_v1',
-      SUPABASE: 'pajak_kegiatan_supabase_v1',
-      SHEETS: 'pajak_kegiatan_sheets_v1',
+      RECORDS: 'kpk_records_v2',
+      REKANAN: 'kpk_rekanan_v2',
+      REKON: 'kpk_rekonsiliasi_v2',
+      THEME: 'kpk_theme_v2',
+      SUPABASE: 'kpk_supabase_v2',
+      SHEETS: 'kpk_sheets_v2',
+    };
+
+    const SKEMA_META = {
+      pph23_2: { label: 'PPh Ps. 23 (2%)', defaultRate: 2, usesTer: false },
+      pph22_1_5: { label: 'PPh Ps. 22 (1,5%)', defaultRate: 1.5, usesTer: false },
+      pph21_honor: { label: 'PPh Ps. 21 Honor (2,5%)', defaultRate: 2.5, usesTer: false },
+      pph21_ter: { label: 'PPh Ps. 21 TER', defaultRate: 5, usesTer: true },
+      pph21_final: { label: 'PPh Ps. 21 Final (15%)', defaultRate: 15, usesTer: false },
+      pph4_2_konsultasi: { label: 'PPh 4(2) Konsultansi (3,5%)', defaultRate: 3.5, usesTer: false },
+      pph4_2_konstruksi_sbu: { label: 'PPh 4(2) Konstruksi SBU (1,75%)', defaultRate: 1.75, usesTer: false },
+      pph4_2_konstruksi_nonsbu: { label: 'PPh 4(2) Konstruksi Non-SBU (4%)', defaultRate: 4, usesTer: false },
+      pph4_2_sewa: { label: 'PPh 4(2) Sewa Tanah/Bangunan (10%)', defaultRate: 10, usesTer: false },
+      tanpa_pph: { label: 'Tanpa PPh (0%)', defaultRate: 0, usesTer: false },
     };
 
     const PAGE_META = {
       dashboard: {
         title: 'Dashboard',
-        subtitle: 'Ringkasan perhitungan pajak kegiatan, PPh, dan PPN',
+        subtitle: 'Ringkasan belanja kegiatan, PPh, PPN 11%, dan PB1 10%',
       },
       calculator: {
-        title: 'Kalkulator Pajak',
-        subtitle: 'Hitung PPh, PPN, dan nilai bersih pembayaran kegiatan',
+        title: 'Kalkulator Pajak Kegiatan',
+        subtitle: 'Hitung PPh, PPN 11%, PB1 10%, dan nilai bersih pembayaran',
       },
       rekanan: {
         title: 'Data Rekanan',
-        subtitle: 'Kelola daftar penyedia jasa, barang, dan narasumber',
+        subtitle: 'Manajemen data rekanan dengan NPWP 16 digit',
       },
       laporan: {
         title: 'Laporan Pajak',
-        subtitle: 'Rekapitulasi transaksi kegiatan, ekspor CSV, dan bagikan WA',
+        subtitle: 'Rekapitulasi transaksi kegiatan & ekspor Excel / CSV',
       },
       rekonsiliasi: {
         title: 'Rekonsiliasi Pajak',
-        subtitle: 'Pencocokan pajak tercatat dengan setoran / NTPN',
+        subtitle: 'Kelola SP2D, NTPN, dan pencocokan setoran pajak',
       },
       supabase: {
         title: 'Database Supabase',
-        subtitle: 'Konfigurasi kredensial Supabase untuk penyimpanan cloud',
+        subtitle: 'Konfigurasi koneksi database Supabase',
       },
       sheets: {
         title: 'Google Sheets',
-        subtitle: 'Integrasi webhook Google Apps Script untuk rekap spreadsheet',
+        subtitle: 'Tarik dan kirim data rekanan, laporan, serta rekonsiliasi',
       },
     };
 
@@ -1111,24 +1515,18 @@
       records: [],
       rekanan: [],
       rekonsiliasi: [],
-      supabase: { url: '', key: '' },
+      supabase: { url: '', key: '', table: 'pajak_kegiatan' },
       sheets: { webhookUrl: '' },
     };
 
-    // =========================================================================
-    // 2. UTILITAS AMAN (IKON, FORMAT RUPIAH, TOAST, ESCAPE HTML/CSV)
-    // =========================================================================
-
-    /**
-     * Memanggil lucide.createIcons() secara aman meskipun CDN lambat/terblokir.
-     */
+    // 2. UTILITAS AMAN
     function safeCreateIcons() {
       try {
         if (window.lucide && typeof window.lucide.createIcons === 'function') {
           window.lucide.createIcons();
         }
       } catch (err) {
-        console.warn('Lucide icons tidak tersedia:', err);
+        console.warn('Lucide icons error:', err);
       }
     }
 
@@ -1162,7 +1560,7 @@
       const container = document.getElementById('toast-container');
       if (!container) return;
 
-      const colorMap = {
+      const styles = {
         success: 'bg-emerald-600 text-white',
         error: 'bg-rose-600 text-white',
         warning: 'bg-amber-600 text-white',
@@ -1170,14 +1568,14 @@
       };
 
       const toast = document.createElement('div');
-      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-medium flex items-center justify-between gap-3 transition-all ${colorMap[type] || colorMap.info}`;
-      toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-medium transition-all duration-200 ${styles[type] || styles.info}`;
+      toast.textContent = message;
 
       container.appendChild(toast);
       setTimeout(() => {
         toast.classList.add('opacity-0', 'translate-y-1');
         setTimeout(() => toast.remove(), 220);
-      }, 2800);
+      }, 3000);
     }
 
     function loadJSON(key, fallback) {
@@ -1196,13 +1594,11 @@
       try {
         localStorage.setItem(key, JSON.stringify(value));
       } catch (e) {
-        console.error('Gagal menyimpan ke storage:', key, e);
+        console.error('Gagal menyimpan storage:', key, e);
       }
     }
 
-    // =========================================================================
-    // 3. TEMA (DARK / LIGHT MODE) & NAVIGASI
-    // =========================================================================
+    // 3. TEMA & NAVIGASI
     function applyTheme(theme) {
       const root = document.documentElement;
       if (theme === 'dark') {
@@ -1224,7 +1620,6 @@
     }
 
     function updateNavActiveState(pageId) {
-      // Desktop sidebar active styling
       document.querySelectorAll('.nav-item').forEach((btn) => {
         const isActive = btn.getAttribute('data-nav') === pageId;
         btn.classList.toggle('bg-indigo-600', isActive);
@@ -1237,7 +1632,6 @@
         btn.classList.toggle('dark:hover:bg-slate-800', !isActive);
       });
 
-      // Mobile bottom nav active styling
       document.querySelectorAll('.mobile-nav-item').forEach((btn) => {
         const isActive = btn.getAttribute('data-nav') === pageId;
         btn.classList.toggle('text-indigo-600', isActive);
@@ -1253,14 +1647,9 @@
       const validPage = PAGE_META[pageId] ? pageId : 'dashboard';
       appState.activePage = validPage;
 
-      document.querySelectorAll('.page-view').forEach((sec) => {
-        sec.classList.add('hidden');
-      });
-
-      const targetView = document.getElementById(`view-${validPage}`);
-      if (targetView) {
-        targetView.classList.remove('hidden');
-      }
+      document.querySelectorAll('.page-view').forEach((sec) => sec.classList.add('hidden'));
+      const view = document.getElementById(`view-${validPage}`);
+      if (view) view.classList.remove('hidden');
 
       const meta = PAGE_META[validPage];
       const titleEl = document.getElementById('page-title');
@@ -1270,10 +1659,10 @@
 
       updateNavActiveState(validPage);
 
-      // Render data spesifik halaman saat dibuka
       if (validPage === 'dashboard') renderDashboard();
       if (validPage === 'calculator') {
         populateRekananSelect();
+        handleSkemaChange(false);
         recalculatePreview();
       }
       if (validPage === 'rekanan') renderRekananList();
@@ -1291,9 +1680,7 @@
       const sheet = document.getElementById('more-sheet');
       if (!backdrop || !sheet) return;
       backdrop.classList.remove('hidden');
-      requestAnimationFrame(() => {
-        sheet.classList.remove('translate-y-full');
-      });
+      requestAnimationFrame(() => sheet.classList.remove('translate-y-full'));
       safeCreateIcons();
     }
 
@@ -1302,9 +1689,7 @@
       const sheet = document.getElementById('more-sheet');
       if (!backdrop || !sheet) return;
       sheet.classList.add('translate-y-full');
-      setTimeout(() => {
-        backdrop.classList.add('hidden');
-      }, 200);
+      setTimeout(() => backdrop.classList.add('hidden'), 200);
     }
 
     function navigateFromSheet(pageId) {
@@ -1312,97 +1697,123 @@
       navigateTo(pageId);
     }
 
-    // =========================================================================
-    // 4. LOGIKA KALKULATOR PAJAK
-    // =========================================================================
-    function syncDefaultRates() {
-      const pphType = document.getElementById('calc-pph-type')?.value || '';
+    // 4. KALKULATOR PAJAK KEGIATAN
+    function handleSkemaChange(updateRate = true) {
+      const skemaKey = document.getElementById('calc-skema-pph')?.value || 'pph23_2';
+      const meta = SKEMA_META[skemaKey] || SKEMA_META.pph23_2;
+
+      const wrapRate = document.getElementById('wrap-pph-rate');
+      const wrapTer = document.getElementById('wrap-ter-rate');
       const rateInput = document.getElementById('calc-pph-rate');
-      if (!rateInput) return;
 
-      const defaultRates = {
-        'PPh 23 (2%)': 2,
-        'PPh 22 (1.5%)': 1.5,
-        'PPh 21 (2.5%)': 2.5,
-        'PPh 4(2) (10%)': 10,
-        'PPh Final UMKM (0.5%)': 0.5,
-        'Tanpa PPh (0%)': 0,
-      };
-
-      if (Object.prototype.hasOwnProperty.call(defaultRates, pphType)) {
-        rateInput.value = defaultRates[pphType];
+      if (meta.usesTer) {
+        wrapRate?.classList.add('hidden');
+        wrapTer?.classList.remove('hidden');
+      } else {
+        wrapRate?.classList.remove('hidden');
+        wrapTer?.classList.add('hidden');
+        if (updateRate && rateInput) {
+          rateInput.value = meta.defaultRate;
+        }
       }
+
+      recalculatePreview();
     }
 
-    function computeTaxBreakdown(rawInput, dasarNilai, pphType, pphRate, ppnRate, ppnDipungut) {
-      const amount = Math.max(0, Number(rawInput) || 0);
-      const pRate = Math.max(0, Number(pphRate) || 0);
-      const vRate = Math.max(0, Number(ppnRate) || 0);
+    function calculateTaxDetails(params) {
+      const rawNilai = Math.max(0, Number(params.nilai) || 0);
+      const basis = params.basis || 'dpp';
+      const skemaKey = params.skemaKey || 'pph23_2';
+      const meta = SKEMA_META[skemaKey] || SKEMA_META.pph23_2;
 
-      let dpp = amount;
+      const rateUsed = meta.usesTer
+        ? Math.max(0, Number(params.terRate) || 0)
+        : Math.max(0, Number(params.pphRate) || 0);
+
+      const usePpn = Boolean(params.usePpn);
+      const ppnDipungut = params.ppnDipungut !== undefined ? Boolean(params.ppnDipungut) : true;
+      const usePb1 = Boolean(params.usePb1);
+      const pb1Dipungut = params.pb1Dipungut !== undefined ? Boolean(params.pb1Dipungut) : true;
+
+      let dpp = rawNilai;
       let ppn = 0;
+      let pb1 = 0;
 
-      if (dasarNilai === 'include_ppn' && vRate > 0) {
-        dpp = Math.round(amount / (1 + vRate / 100));
-        ppn = Math.round(amount - dpp);
+      if (basis === 'include_ppn') {
+        dpp = Math.round(rawNilai / 1.11);
+        ppn = Math.round(rawNilai - dpp);
+        if (usePb1) pb1 = Math.round(dpp * 0.10);
+      } else if (basis === 'include_pb1') {
+        dpp = Math.round(rawNilai / 1.10);
+        pb1 = Math.round(rawNilai - dpp);
+        if (usePpn) ppn = Math.round(dpp * 0.11);
       } else {
-        dpp = Math.round(amount);
-        ppn = Math.round((dpp * vRate) / 100);
+        dpp = Math.round(rawNilai);
+        if (usePpn) ppn = Math.round(dpp * 0.11);
+        if (usePb1) pb1 = Math.round(dpp * 0.10);
       }
 
-      const pph = Math.round((dpp * pRate) / 100);
-      const totalTagihan = dpp + ppn;
-      // Jika PPN dipungut oleh pemotong/bendahara, maka yang dibayarkan ke rekanan adalah DPP - PPh (atau jika tidak dipungut, DPP + PPN - PPh)
-      const netto = ppnDipungut ? Math.max(0, dpp - pph) : Math.max(0, dpp + ppn - pph);
+      const pph = Math.round((dpp * rateUsed) / 100);
+      const brutoPlusPajakTidakLangsung = dpp + ppn + pb1;
+
+      const potonganPpn = usePpn && ppnDipungut ? ppn : 0;
+      const potonganPb1 = usePb1 && pb1Dipungut ? pb1 : 0;
+      const netto = Math.max(0, brutoPlusPajakTidakLangsung - pph - potonganPpn - potonganPb1);
 
       return {
+        skemaKey,
+        skemaLabel: meta.usesTer ? `PPh Ps. 21 TER (${rateUsed}%)` : `${meta.label}`,
+        rateUsed,
         dpp,
         pph,
         ppn,
-        totalTagihan,
+        pb1,
+        brutoPlusPajakTidakLangsung,
         netto,
-        pphType: pphType || 'PPh',
-        pphRate: pRate,
-        ppnRate: vRate,
-        ppnDipungut: Boolean(ppnDipungut),
+        usePpn,
+        ppnDipungut,
+        usePb1,
+        pb1Dipungut,
       };
     }
 
     function recalculatePreview() {
-      const rawBruto = document.getElementById('calc-bruto')?.value || 0;
-      const dasarNilai = document.getElementById('calc-dasar-nilai')?.value || 'dpp';
-      const pphType = document.getElementById('calc-pph-type')?.value || 'PPh 23 (2%)';
-      const pphRate = document.getElementById('calc-pph-rate')?.value || 0;
-      const ppnRate = document.getElementById('calc-ppn-rate')?.value || 0;
-      const ppnDipungut = document.getElementById('calc-ppn-dipungut')?.checked ?? true;
-
-      const calc = computeTaxBreakdown(rawBruto, dasarNilai, pphType, pphRate, ppnRate, ppnDipungut);
+      const details = calculateTaxDetails({
+        nilai: document.getElementById('calc-nilai')?.value || 0,
+        basis: document.getElementById('calc-basis')?.value || 'dpp',
+        skemaKey: document.getElementById('calc-skema-pph')?.value || 'pph23_2',
+        pphRate: document.getElementById('calc-pph-rate')?.value || 0,
+        terRate: document.getElementById('calc-ter-rate')?.value || 0,
+        usePpn: document.getElementById('calc-use-ppn')?.checked || false,
+        ppnDipungut: document.getElementById('calc-ppn-dipungut')?.checked ?? true,
+        usePb1: document.getElementById('calc-use-pb1')?.checked || false,
+        pb1Dipungut: document.getElementById('calc-pb1-dipungut')?.checked ?? true,
+      });
 
       const elDpp = document.getElementById('prev-dpp');
       const elPphLabel = document.getElementById('prev-pph-label');
       const elPph = document.getElementById('prev-pph');
-      const elPpnLabel = document.getElementById('prev-ppn-label');
       const elPpn = document.getElementById('prev-ppn');
-      const elTagihan = document.getElementById('prev-tagihan');
+      const elPb1 = document.getElementById('prev-pb1');
+      const elBrutoPajak = document.getElementById('prev-bruto-pajak');
       const elNetto = document.getElementById('prev-netto');
 
-      if (elDpp) elDpp.textContent = formatRupiah(calc.dpp);
-      if (elPphLabel) elPphLabel.textContent = `${calc.pphType} (${calc.pphRate}%)`;
-      if (elPph) elPph.textContent = `- ${formatRupiah(calc.pph)}`;
-      if (elPpnLabel) elPpnLabel.textContent = `${calc.ppnRate}%${calc.ppnDipungut ? ' Dipungut' : ''}`;
-      if (elPpn) elPpn.textContent = formatRupiah(calc.ppn);
-      if (elTagihan) elTagihan.textContent = formatRupiah(calc.totalTagihan);
-      if (elNetto) elNetto.textContent = formatRupiah(calc.netto);
+      if (elDpp) elDpp.textContent = formatRupiah(details.dpp);
+      if (elPphLabel) elPphLabel.textContent = details.skemaLabel;
+      if (elPph) elPph.textContent = `- ${formatRupiah(details.pph)}`;
+      if (elPpn) elPpn.textContent = formatRupiah(details.ppn);
+      if (elPb1) elPb1.textContent = formatRupiah(details.pb1);
+      if (elBrutoPajak) elBrutoPajak.textContent = formatRupiah(details.brutoPlusPajakTidakLangsung);
+      if (elNetto) elNetto.textContent = formatRupiah(details.netto);
 
-      return calc;
+      return details;
     }
 
     function resetCalculatorForm() {
-      const form = document.getElementById('calc-form');
-      if (form) form.reset();
+      document.getElementById('calc-form')?.reset();
       const tgl = document.getElementById('calc-tanggal');
       if (tgl) tgl.value = new Date().toISOString().slice(0, 10);
-      syncDefaultRates();
+      handleSkemaChange(true);
       recalculatePreview();
     }
 
@@ -1412,77 +1823,73 @@
         const tanggal = document.getElementById('calc-tanggal')?.value || new Date().toISOString().slice(0, 10);
         const kegiatan = (document.getElementById('calc-kegiatan')?.value || '').trim();
         const rekanan = (document.getElementById('calc-rekanan')?.value || '').trim();
-        const npwp = (document.getElementById('calc-npwp')?.value || '').trim();
-        const catatan = (document.getElementById('calc-catatan')?.value || '').trim();
-        const dasarNilai = document.getElementById('calc-dasar-nilai')?.value || 'dpp';
-        const rawBruto = Number(document.getElementById('calc-bruto')?.value || 0);
+        const npwp16 = (document.getElementById('calc-npwp')?.value || '').trim();
+        const sp2d = (document.getElementById('calc-sp2d')?.value || '').trim();
+        const ntpn = (document.getElementById('calc-ntpn')?.value || '').trim();
+        const nilai = Number(document.getElementById('calc-nilai')?.value || 0);
 
-        if (!kegiatan || !rekanan || rawBruto <= 0) {
-          showToast('Lengkapi nama kegiatan, rekanan, dan nilai bruto (> 0).', 'warning');
+        if (!kegiatan || !rekanan || nilai <= 0) {
+          showToast('Lengkapi uraian kegiatan, rekanan, dan nilai input (> 0).', 'warning');
           return;
         }
 
         const calc = recalculatePreview();
         const record = {
-          id: 'TRX-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+          id: 'KEG-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
           tanggal,
           kegiatan,
           rekanan,
-          npwp,
-          catatan,
-          dasarNilai,
-          brutoInput: rawBruto,
+          npwp16,
+          sp2d,
+          ntpn,
+          nilaiInput: nilai,
+          basis: document.getElementById('calc-basis')?.value || 'dpp',
+          skemaKey: calc.skemaKey,
+          skemaLabel: calc.skemaLabel,
+          rateUsed: calc.rateUsed,
           dpp: calc.dpp,
-          pphType: calc.pphType,
-          pphRate: calc.pphRate,
           pph: calc.pph,
-          ppnRate: calc.ppnRate,
-          ppnDipungut: calc.ppnDipungut,
           ppn: calc.ppn,
-          totalTagihan: calc.totalTagihan,
+          pb1: calc.pb1,
           netto: calc.netto,
         };
 
         appState.records.unshift(record);
         saveJSON(STORAGE_KEYS.RECORDS, appState.records);
-        updateSidebarCounters();
+        updateCounters();
 
-        showToast('Perhitungan pajak berhasil disimpan ke Laporan!', 'success');
+        showToast('Perhitungan pajak kegiatan berhasil disimpan ke Laporan!', 'success');
         navigateTo('laporan');
       } catch (err) {
         console.error('Error simpan perhitungan:', err);
-        showToast('Terjadi kesalahan saat menyimpan data.', 'error');
+        showToast('Gagal menyimpan perhitungan.', 'error');
       }
     }
 
     function deleteRecord(id) {
       appState.records = appState.records.filter((r) => r.id !== id);
       saveJSON(STORAGE_KEYS.RECORDS, appState.records);
-      updateSidebarCounters();
+      updateCounters();
       renderReportTable();
       renderDashboard();
-      showToast('Data transaksi dihapus.', 'info');
+      showToast('Data laporan dihapus.', 'info');
     }
 
-    // =========================================================================
-    // 5. KELOLA REKANAN
-    // =========================================================================
+    // 5. REKANAN (NPWP 16 DIGIT)
     function populateRekananSelect() {
       const select = document.getElementById('calc-rekanan-select');
       if (!select) return;
-      const currentVal = select.value;
+      const current = select.value;
       select.innerHTML = '<option value="">-- Input Manual / Pilih Rekanan --</option>';
 
-      appState.rekanan.forEach((item) => {
+      appState.rekanan.forEach((r) => {
         const opt = document.createElement('option');
-        opt.value = item.id;
-        opt.textContent = `${item.nama} (${item.pph || 'PPh 23 (2%)'})`;
+        opt.value = r.id;
+        opt.textContent = `${r.nama} (${r.npwp16 || 'Tanpa NPWP'})`;
         select.appendChild(opt);
       });
 
-      if (currentVal) {
-        select.value = currentVal;
-      }
+      if (current) select.value = current;
     }
 
     function applySelectedRekanan() {
@@ -1493,15 +1900,16 @@
 
       const namaEl = document.getElementById('calc-rekanan');
       const npwpEl = document.getElementById('calc-npwp');
-      const pphEl = document.getElementById('calc-pph-type');
+      const skemaEl = document.getElementById('calc-skema-pph');
 
       if (namaEl) namaEl.value = found.nama || '';
-      if (npwpEl) npwpEl.value = found.npwp || '';
-      if (pphEl && found.pph) {
-        pphEl.value = found.pph;
-        syncDefaultRates();
+      if (npwpEl) npwpEl.value = found.npwp16 || '';
+      if (skemaEl && found.skemaKey && SKEMA_META[found.skemaKey]) {
+        skemaEl.value = found.skemaKey;
+        handleSkemaChange(true);
+      } else {
+        recalculatePreview();
       }
-      recalculatePreview();
       showToast(`Rekanan "${found.nama}" dimuat ke kalkulator.`, 'info');
     }
 
@@ -1517,8 +1925,8 @@
     function handleAddRekanan(event) {
       event.preventDefault();
       const nama = (document.getElementById('rek-nama')?.value || '').trim();
-      const npwp = (document.getElementById('rek-npwp')?.value || '').trim();
-      const pph = document.getElementById('rek-pph')?.value || 'PPh 23 (2%)';
+      const npwp16 = (document.getElementById('rek-npwp16')?.value || '').replace(/\D/g, '').trim();
+      const skemaKey = document.getElementById('rek-skema')?.value || 'pph23_2';
       const kontak = (document.getElementById('rek-kontak')?.value || '').trim();
 
       if (!nama) {
@@ -1526,11 +1934,16 @@
         return;
       }
 
+      if (npwp16.length !== 16) {
+        showToast('NPWP 16 digit harus tepat 16 angka.', 'warning');
+        return;
+      }
+
       appState.rekanan.unshift({
         id: 'REK-' + Date.now(),
         nama,
-        npwp,
-        pph,
+        npwp16,
+        skemaKey,
         kontak,
       });
 
@@ -1538,7 +1951,8 @@
       document.getElementById('rekanan-form')?.reset();
       populateRekananSelect();
       renderRekananList();
-      showToast('Data rekanan berhasil ditambahkan.', 'success');
+      updateCounters();
+      showToast('Data rekanan (NPWP 16 digit) berhasil disimpan.', 'success');
     }
 
     function deleteRekanan(id) {
@@ -1546,6 +1960,7 @@
       saveJSON(STORAGE_KEYS.REKANAN, appState.rekanan);
       populateRekananSelect();
       renderRekananList();
+      updateCounters();
       showToast('Rekanan dihapus.', 'info');
     }
 
@@ -1553,110 +1968,121 @@
       const container = document.getElementById('rekanan-list');
       if (!container) return;
 
-      const query = (document.getElementById('rekanan-search')?.value || '').toLowerCase().trim();
+      const q = (document.getElementById('rekanan-search')?.value || '').toLowerCase().trim();
       const filtered = appState.rekanan.filter((r) => {
-        if (!query) return true;
+        if (!q) return true;
         return (
-          String(r.nama || '').toLowerCase().includes(query) ||
-          String(r.npwp || '').toLowerCase().includes(query) ||
-          String(r.kontak || '').toLowerCase().includes(query)
+          String(r.nama || '').toLowerCase().includes(q) ||
+          String(r.npwp16 || '').toLowerCase().includes(q) ||
+          String(r.kontak || '').toLowerCase().includes(q)
         );
       });
 
       if (filtered.length === 0) {
         container.innerHTML = `
-          <div class="col-span-full py-10 text-center text-sm text-slate-500 dark:text-slate-400">
-            Belum ada data rekanan yang cocok. Tambahkan rekanan baru pada form di samping.
+          <div class="col-span-full py-10 text-center text-xs text-slate-500 dark:text-slate-400">
+            Belum ada data rekanan yang tersimpan atau sesuai pencarian.
           </div>
         `;
         return;
       }
 
       container.innerHTML = filtered
-        .map(
-          (r) => `
-          <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col justify-between gap-3">
-            <div>
-              <div class="flex items-start justify-between gap-2">
-                <h3 class="font-bold text-slate-900 dark:text-white text-sm">${escapeHTML(r.nama)}</h3>
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 shrink-0">
-                  ${escapeHTML(r.pph || 'PPh 23 (2%)')}
-                </span>
+        .map((r) => {
+          const skemaLabel = SKEMA_META[r.skemaKey]?.label || r.skemaKey || 'PPh Ps. 23 (2%)';
+          return `
+            <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-start justify-between gap-2">
+                  <h3 class="font-bold text-slate-900 dark:text-white text-sm">${escapeHTML(r.nama)}</h3>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 shrink-0">
+                    ${escapeHTML(skemaLabel)}
+                  </span>
+                </div>
+                <p class="text-xs font-mono text-slate-600 dark:text-slate-300 mt-1">NPWP 16: ${escapeHTML(r.npwp16 || '-')}</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Kontak: ${escapeHTML(r.kontak || '-')}</p>
               </div>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">NPWP/NIK: ${escapeHTML(r.npwp || '-')}</p>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Kontak: ${escapeHTML(r.kontak || '-')}</p>
+              <div class="flex items-center justify-between pt-2 border-t border-slate-200/70 dark:border-slate-700/70">
+                <button
+                  type="button"
+                  onclick="useRekananInCalculator('${escapeHTML(r.id)}')"
+                  class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline inline-flex items-center gap-1"
+                >
+                  <i data-lucide="calculator" class="w-3.5 h-3.5"></i>
+                  <span>Pakai di Kalkulator</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="deleteRekanan('${escapeHTML(r.id)}')"
+                  aria-label="Hapus rekanan"
+                  class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition"
+                >
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
             </div>
-            <div class="flex items-center justify-between pt-2 border-t border-slate-200/70 dark:border-slate-700/70">
-              <button
-                type="button"
-                onclick="useRekananInCalculator('${escapeHTML(r.id)}')"
-                class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline inline-flex items-center gap-1"
-              >
-                <i data-lucide="calculator" class="w-3.5 h-3.5"></i>
-                <span>Pakai di Kalkulator</span>
-              </button>
-              <button
-                type="button"
-                onclick="deleteRekanan('${escapeHTML(r.id)}')"
-                class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition"
-                aria-label="Hapus rekanan"
-              >
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
-            </div>
-          </div>
-        `
-        )
+          `;
+        })
         .join('');
 
       safeCreateIcons();
     }
 
-    // =========================================================================
-    // 6. DASHBOARD & LAPORAN (TERMASUK EXPORT CSV & SHARE WA YANG DI-ESCAPE)
-    // =========================================================================
-    function updateSidebarCounters() {
-      const badge = document.getElementById('sidebar-total-count');
-      if (badge) {
-        badge.textContent = `${appState.records.length} Data`;
+    // 6. DASHBOARD & LAPORAN (CSV + EXCEL)
+    function updateCounters() {
+      const totalEl = document.getElementById('sidebar-total-count');
+      const subEl = document.getElementById('sidebar-rekanan-count');
+      if (totalEl) totalEl.textContent = `${appState.records.length} Transaksi`;
+      if (subEl) {
+        subEl.textContent = `${appState.rekanan.length} Rekanan • ${appState.rekonsiliasi.length} Rekonsiliasi`;
       }
+
+      const sRek = document.getElementById('sheets-count-rekanan');
+      const sLap = document.getElementById('sheets-count-laporan');
+      const sRkn = document.getElementById('sheets-count-rekonsiliasi');
+      if (sRek) sRek.textContent = `${appState.rekanan.length} data`;
+      if (sLap) sLap.textContent = `${appState.records.length} data`;
+      if (sRkn) sRkn.textContent = `${appState.rekonsiliasi.length} data`;
     }
 
     function renderDashboard() {
-      const totalBruto = appState.records.reduce((acc, r) => acc + (Number(r.dpp) || 0), 0);
-      const totalPph = appState.records.reduce((acc, r) => acc + (Number(r.pph) || 0), 0);
-      const totalPpn = appState.records.reduce((acc, r) => acc + (Number(r.ppn) || 0), 0);
-      const totalNetto = appState.records.reduce((acc, r) => acc + (Number(r.netto) || 0), 0);
+      const totalDpp = appState.records.reduce((s, r) => s + (Number(r.dpp) || 0), 0);
+      const totalPph = appState.records.reduce((s, r) => s + (Number(r.pph) || 0), 0);
+      const totalPpn = appState.records.reduce((s, r) => s + (Number(r.ppn) || 0), 0);
+      const totalPb1 = appState.records.reduce((s, r) => s + (Number(r.pb1) || 0), 0);
+      const totalNetto = appState.records.reduce((s, r) => s + (Number(r.netto) || 0), 0);
 
-      const elBruto = document.getElementById('kpi-bruto');
+      const elDpp = document.getElementById('kpi-dpp');
       const elPph = document.getElementById('kpi-pph');
-      const elPpn = document.getElementById('kpi-ppn');
+      const elPpnPb1 = document.getElementById('kpi-ppn-pb1');
+      const elPpnPb1Sub = document.getElementById('kpi-ppn-pb1-sub');
       const elNetto = document.getElementById('kpi-netto');
 
-      if (elBruto) elBruto.textContent = formatRupiah(totalBruto);
+      if (elDpp) elDpp.textContent = formatRupiah(totalDpp);
       if (elPph) elPph.textContent = formatRupiah(totalPph);
-      if (elPpn) elPpn.textContent = formatRupiah(totalPpn);
+      if (elPpnPb1) elPpnPb1.textContent = formatRupiah(totalPpn + totalPb1);
+      if (elPpnPb1Sub) {
+        elPpnPb1Sub.textContent = `PPN 11%: ${formatRupiah(totalPpn)} • PB1 10%: ${formatRupiah(totalPb1)}`;
+      }
       if (elNetto) elNetto.textContent = formatRupiah(totalNetto);
 
-      // Breakdown per jenis PPh
       const breakdownEl = document.getElementById('dashboard-tax-breakdown');
       if (breakdownEl) {
-        const grouped = {};
+        const map = {};
         appState.records.forEach((r) => {
-          const key = r.pphType || 'Lainnya';
-          grouped[key] = (grouped[key] || 0) + (Number(r.pph) || 0);
+          const k = r.skemaLabel || SKEMA_META[r.skemaKey]?.label || 'PPh';
+          map[k] = (map[k] || 0) + (Number(r.pph) || 0);
         });
-
-        const entries = Object.entries(grouped);
+        const entries = Object.entries(map);
         if (entries.length === 0) {
-          breakdownEl.innerHTML = `<p class="text-slate-500 dark:text-slate-400 text-xs">Belum ada data potongan pajak untuk ditampilkan.</p>`;
+          breakdownEl.innerHTML = `<p class="text-xs text-slate-500 dark:text-slate-400">Belum ada data perhitungan pajak.</p>`;
         } else {
           breakdownEl.innerHTML = entries
             .map(
-              ([jenis, nilai]) => `
+              ([label, val]) => `
               <div class="flex items-center justify-between py-1.5 border-b border-slate-100 dark:border-slate-800 last:border-none">
-                <span class="font-medium text-slate-700 dark:text-slate-300">${escapeHTML(jenis)}</span>
-                <span class="font-bold text-indigo-600 dark:text-indigo-400">${formatRupiah(nilai)}</span>
+                <span class="font-medium text-slate-700 dark:text-slate-300">${escapeHTML(label)}</span>
+                <span class="font-bold text-indigo-600 dark:text-indigo-400">${formatRupiah(val)}</span>
               </div>
             `
             )
@@ -1664,16 +2090,11 @@
         }
       }
 
-      // Recent 5 transactions
       const recentEl = document.getElementById('dashboard-recent-list');
       if (recentEl) {
         const recent = appState.records.slice(0, 5);
         if (recent.length === 0) {
-          recentEl.innerHTML = `
-            <div class="py-8 text-center text-xs text-slate-500 dark:text-slate-400">
-              Belum ada perhitungan kegiatan. Klik <strong>Hitung Baru</strong> untuk memulai.
-            </div>
-          `;
+          recentEl.innerHTML = `<div class="py-8 text-center text-xs text-slate-500 dark:text-slate-400">Belum ada transaksi kegiatan tersimpan.</div>`;
         } else {
           recentEl.innerHTML = recent
             .map(
@@ -1681,11 +2102,11 @@
               <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                   <div class="font-semibold text-sm text-slate-900 dark:text-white">${escapeHTML(r.kegiatan)}</div>
-                  <div class="text-xs text-slate-500 dark:text-slate-400">${escapeHTML(r.tanggal)} • ${escapeHTML(r.rekanan)} • ${escapeHTML(r.pphType)}</div>
+                  <div class="text-xs text-slate-500 dark:text-slate-400">${escapeHTML(r.tanggal)} • ${escapeHTML(r.rekanan)} • ${escapeHTML(r.skemaLabel || '')}</div>
                 </div>
                 <div class="sm:text-right">
                   <div class="text-sm font-bold text-indigo-600 dark:text-indigo-400">Netto: ${formatRupiah(r.netto)}</div>
-                  <div class="text-[11px] text-slate-500 dark:text-slate-400">PPh: ${formatRupiah(r.pph)} | PPN: ${formatRupiah(r.ppn)}</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">PPh: ${formatRupiah(r.pph)} • PPN: ${formatRupiah(r.ppn)} • PB1: ${formatRupiah(r.pb1)}</div>
                 </div>
               </div>
             `
@@ -1697,16 +2118,17 @@
 
     function getFilteredReportRecords() {
       const search = (document.getElementById('report-search')?.value || '').toLowerCase().trim();
-      const filterPph = document.getElementById('report-filter-pph')?.value || '';
+      const skemaFilter = document.getElementById('report-filter-skema')?.value || '';
 
       return appState.records.filter((r) => {
         const matchSearch =
           !search ||
           String(r.kegiatan || '').toLowerCase().includes(search) ||
           String(r.rekanan || '').toLowerCase().includes(search) ||
-          String(r.catatan || '').toLowerCase().includes(search);
-        const matchPph = !filterPph || r.pphType === filterPph;
-        return matchSearch && matchPph;
+          String(r.npwp16 || '').toLowerCase().includes(search) ||
+          String(r.sp2d || '').toLowerCase().includes(search);
+        const matchSkema = !skemaFilter || r.skemaKey === skemaFilter;
+        return matchSearch && matchSkema;
       });
     }
 
@@ -1721,8 +2143,8 @@
       if (list.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="8" class="py-10 text-center text-xs text-slate-500 dark:text-slate-400">
-              Tidak ada data laporan yang sesuai dengan filter.
+            <td colspan="9" class="py-10 text-center text-xs text-slate-500 dark:text-slate-400">
+              Tidak ada data laporan untuk ditampilkan.
             </td>
           </tr>
         `;
@@ -1736,16 +2158,19 @@
             <td class="py-3 px-3 whitespace-nowrap text-xs text-slate-600 dark:text-slate-300">${escapeHTML(r.tanggal)}</td>
             <td class="py-3 px-3">
               <div class="font-semibold text-slate-900 dark:text-white text-xs sm:text-sm">${escapeHTML(r.kegiatan)}</div>
-              <div class="text-xs text-slate-500 dark:text-slate-400">${escapeHTML(r.rekanan)}${r.npwp ? ' • ' + escapeHTML(r.npwp) : ''}</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">
+                ${escapeHTML(r.rekanan)}${r.npwp16 ? ' • NPWP: ' + escapeHTML(r.npwp16) : ''}${r.sp2d ? ' • SP2D: ' + escapeHTML(r.sp2d) : ''}
+              </div>
             </td>
             <td class="py-3 px-3 whitespace-nowrap text-xs">
               <span class="px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-medium">
-                ${escapeHTML(r.pphType)}
+                ${escapeHTML(r.skemaLabel || SKEMA_META[r.skemaKey]?.label || '-')}
               </span>
             </td>
             <td class="py-3 px-3 whitespace-nowrap text-right text-xs font-medium">${formatRupiah(r.dpp)}</td>
             <td class="py-3 px-3 whitespace-nowrap text-right text-xs font-semibold text-amber-600 dark:text-amber-400">${formatRupiah(r.pph)}</td>
             <td class="py-3 px-3 whitespace-nowrap text-right text-xs font-semibold text-emerald-600 dark:text-emerald-400">${formatRupiah(r.ppn)}</td>
+            <td class="py-3 px-3 whitespace-nowrap text-right text-xs font-semibold text-emerald-600 dark:text-emerald-400">${formatRupiah(r.pb1)}</td>
             <td class="py-3 px-3 whitespace-nowrap text-right text-xs font-bold text-indigo-600 dark:text-indigo-400">${formatRupiah(r.netto)}</td>
             <td class="py-3 px-3 whitespace-nowrap text-center no-print">
               <div class="inline-flex items-center gap-1">
@@ -1775,8 +2200,8 @@
       safeCreateIcons();
     }
 
-    function downloadCSVFile(filename, csvContent) {
-      const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+    function triggerDownload(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -1790,32 +2215,86 @@
     function exportCSV() {
       const list = getFilteredReportRecords();
       if (list.length === 0) {
-        showToast('Tidak ada data laporan untuk di-export.', 'warning');
+        showToast('Tidak ada data laporan untuk di-export CSV.', 'warning');
         return;
       }
 
-      const headers = ['Tanggal', 'Kegiatan', 'Rekanan', 'NPWP', 'Jenis PPh', 'DPP', 'PPh', 'PPN', 'Netto', 'Catatan'];
+      const headers = ['Tanggal', 'Kegiatan', 'Rekanan', 'NPWP 16 Digit', 'SP2D', 'NTPN', 'Skema PPh', 'DPP', 'PPh', 'PPN 11%', 'PB1 10%', 'Netto'];
       const rows = list.map((r) =>
         [
           r.tanggal,
           r.kegiatan,
           r.rekanan,
-          r.npwp || '',
-          r.pphType,
+          r.npwp16 || '',
+          r.sp2d || '',
+          r.ntpn || '',
+          r.skemaLabel || '',
           r.dpp,
           r.pph,
           r.ppn,
+          r.pb1,
           r.netto,
-          r.catatan || '',
         ]
           .map(escapeCSVField)
           .join(',')
       );
 
-      // Menggunakan \n yang valid di dalam string literal JS
-      const csvContent = [headers.map(escapeCSVField).join(','), ...rows].join('\n');
-      downloadCSVFile(`laporan-pajak-kegiatan-${new Date().toISOString().slice(0, 10)}.csv`, csvContent);
-      showToast('File CSV laporan berhasil diunduh.', 'success');
+      const csv = '\uFEFF' + [headers.map(escapeCSVField).join(','), ...rows].join('\n');
+      triggerDownload(`laporan-pajak-kegiatan-${new Date().toISOString().slice(0, 10)}.csv`, csv, 'text/csv;charset=utf-8;');
+      showToast('File CSV berhasil diunduh.', 'success');
+    }
+
+    function exportExcel() {
+      const list = getFilteredReportRecords();
+      if (list.length === 0) {
+        showToast('Tidak ada data laporan untuk di-export Excel.', 'warning');
+        return;
+      }
+
+      const tableRows = list
+        .map(
+          (r) => `
+          <tr>
+            <td>${escapeHTML(r.tanggal)}</td>
+            <td>${escapeHTML(r.kegiatan)}</td>
+            <td>${escapeHTML(r.rekanan)}</td>
+            <td>${escapeHTML(r.npwp16 || '')}</td>
+            <td>${escapeHTML(r.sp2d || '')}</td>
+            <td>${escapeHTML(r.ntpn || '')}</td>
+            <td>${escapeHTML(r.skemaLabel || '')}</td>
+            <td>${Number(r.dpp) || 0}</td>
+            <td>${Number(r.pph) || 0}</td>
+            <td>${Number(r.ppn) || 0}</td>
+            <td>${Number(r.pb1) || 0}</td>
+            <td>${Number(r.netto) || 0}</td>
+          </tr>
+        `
+        )
+        .join('');
+
+      const htmlExcel = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="UTF-8" /></head>
+        <body>
+          <table border="1">
+            <thead>
+              <tr>
+                <th>Tanggal</th><th>Kegiatan</th><th>Rekanan</th><th>NPWP 16 Digit</th><th>SP2D</th><th>NTPN</th>
+                <th>Skema PPh</th><th>DPP</th><th>PPh</th><th>PPN 11%</th><th>PB1 10%</th><th>Netto</th>
+              </tr>
+            </thead>
+            <tbody>${tableRows}</tbody>
+          </table>
+        </body>
+        </html>
+      `;
+
+      triggerDownload(
+        `laporan-pajak-kegiatan-${new Date().toISOString().slice(0, 10)}.xls`,
+        htmlExcel,
+        'application/vnd.ms-excel;charset=utf-8;'
+      );
+      showToast('File Excel (.xls) berhasil diunduh.', 'success');
     }
 
     function shareRecordWA(id) {
@@ -1825,32 +2304,30 @@
         return;
       }
 
-      // Menggunakan \n yang valid di dalam string literal JS
       const text = [
         '*RINGKASAN PAJAK KEGIATAN*',
         `Tanggal: ${rec.tanggal}`,
         `Kegiatan: ${rec.kegiatan}`,
-        `Rekanan: ${rec.rekanan}`,
-        `Jenis PPh: ${rec.pphType}`,
+        `Rekanan: ${rec.rekanan}${rec.npwp16 ? ` (NPWP: ${rec.npwp16})` : ''}`,
+        `Skema PPh: ${rec.skemaLabel || '-'}`,
         `DPP: ${formatRupiah(rec.dpp)}`,
-        `Potongan PPh: ${formatRupiah(rec.pph)}`,
-        `PPN: ${formatRupiah(rec.ppn)}`,
-        `*Netto Diterima: ${formatRupiah(rec.netto)}*`,
+        `PPh: ${formatRupiah(rec.pph)}`,
+        `PPN 11%: ${formatRupiah(rec.ppn)}`,
+        `PB1 10%: ${formatRupiah(rec.pb1)}`,
+        `*Netto: ${formatRupiah(rec.netto)}*`,
       ].join('\n');
 
-      const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
-      window.open(url, '_blank', 'noopener,noreferrer');
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
     }
 
-    // =========================================================================
-    // 7. REKONSILIASI PAJAK
-    // =========================================================================
+    // 7. REKONSILIASI PAJAK + MODAL EDIT SP2D / NTPN
     function handleAddRekonsiliasi(event) {
       event.preventDefault();
       const masa = (document.getElementById('rekon-masa')?.value || '').trim();
-      const jenis = document.getElementById('rekon-jenis')?.value || 'PPh Pasal 23';
+      const jenis = document.getElementById('rekon-jenis')?.value || 'PPh Pasal 23 (2%)';
       const tercatat = Number(document.getElementById('rekon-tercatat')?.value || 0);
       const disetor = Number(document.getElementById('rekon-disetor')?.value || 0);
+      const sp2d = (document.getElementById('rekon-sp2d')?.value || '').trim();
       const ntpn = (document.getElementById('rekon-ntpn')?.value || '').trim();
 
       if (!masa) {
@@ -1858,28 +2335,88 @@
         return;
       }
 
-      const selisih = tercatat - disetor;
       appState.rekonsiliasi.unshift({
         id: 'RKN-' + Date.now(),
         masa,
         jenis,
         tercatat,
         disetor,
-        selisih,
+        selisih: tercatat - disetor,
+        sp2d,
         ntpn,
       });
 
       saveJSON(STORAGE_KEYS.REKON, appState.rekonsiliasi);
       document.getElementById('rekon-form')?.reset();
       renderRekonsiliasiTable();
-      showToast('Data rekonsiliasi tersimpan.', 'success');
+      updateCounters();
+      showToast('Data rekonsiliasi pajak tersimpan.', 'success');
+    }
+
+    function openEditRekonModal(id) {
+      const item = appState.rekonsiliasi.find((r) => r.id === id);
+      if (!item) return;
+
+      document.getElementById('edit-rekon-id').value = item.id;
+      document.getElementById('edit-rekon-masa').value = item.masa || '';
+      document.getElementById('edit-rekon-jenis').value = item.jenis || '';
+      document.getElementById('edit-rekon-tercatat').value = item.tercatat ?? 0;
+      document.getElementById('edit-rekon-disetor').value = item.disetor ?? 0;
+      document.getElementById('edit-rekon-sp2d').value = item.sp2d || '';
+      document.getElementById('edit-rekon-ntpn').value = item.ntpn || '';
+
+      const modal = document.getElementById('rekon-edit-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+      safeCreateIcons();
+    }
+
+    function closeRekonModal() {
+      const modal = document.getElementById('rekon-edit-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function handleSaveRekonEdit(event) {
+      event.preventDefault();
+      const id = document.getElementById('edit-rekon-id')?.value;
+      const idx = appState.rekonsiliasi.findIndex((r) => r.id === id);
+      if (idx === -1) return;
+
+      const masa = (document.getElementById('edit-rekon-masa')?.value || '').trim();
+      const jenis = (document.getElementById('edit-rekon-jenis')?.value || '').trim();
+      const tercatat = Number(document.getElementById('edit-rekon-tercatat')?.value || 0);
+      const disetor = Number(document.getElementById('edit-rekon-disetor')?.value || 0);
+      const sp2d = (document.getElementById('edit-rekon-sp2d')?.value || '').trim();
+      const ntpn = (document.getElementById('edit-rekon-ntpn')?.value || '').trim();
+
+      appState.rekonsiliasi[idx] = {
+        ...appState.rekonsiliasi[idx],
+        masa,
+        jenis,
+        tercatat,
+        disetor,
+        selisih: tercatat - disetor,
+        sp2d,
+        ntpn,
+      };
+
+      saveJSON(STORAGE_KEYS.REKON, appState.rekonsiliasi);
+      closeRekonModal();
+      renderRekonsiliasiTable();
+      showToast('SP2D, NTPN, dan data rekonsiliasi diperbarui.', 'success');
     }
 
     function deleteRekonsiliasi(id) {
-      appState.rekonsiliasi = appState.rekonsiliasi.filter((item) => item.id !== id);
+      appState.rekonsiliasi = appState.rekonsiliasi.filter((r) => r.id !== id);
       saveJSON(STORAGE_KEYS.REKON, appState.rekonsiliasi);
       renderRekonsiliasiTable();
-      showToast('Item rekonsiliasi dihapus.', 'info');
+      updateCounters();
+      showToast('Data rekonsiliasi dihapus.', 'info');
     }
 
     function renderRekonsiliasiTable() {
@@ -1890,7 +2427,7 @@
         tbody.innerHTML = `
           <tr>
             <td colspan="6" class="py-10 text-center text-xs text-slate-500 dark:text-slate-400">
-              Belum ada data rekonsiliasi pajak. Tambahkan pada form di sebelah kiri.
+              Belum ada data rekonsiliasi pajak.
             </td>
           </tr>
         `;
@@ -1900,35 +2437,35 @@
       tbody.innerHTML = appState.rekonsiliasi
         .map((item) => {
           const sel = Number(item.selisih) || 0;
-          const selClass =
-            sel === 0
-              ? 'text-emerald-600 dark:text-emerald-400'
-              : 'text-rose-600 dark:text-rose-400';
+          const selColor = sel === 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400';
 
           return `
             <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
-              <td class="py-3 px-3 text-xs font-semibold text-slate-900 dark:text-white">${escapeHTML(item.masa)}</td>
               <td class="py-3 px-3 text-xs">
-                <div class="font-medium">${escapeHTML(item.jenis)}</div>
-                <div class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHTML(item.ntpn || '-')}</div>
+                <div class="font-bold text-slate-900 dark:text-white">${escapeHTML(item.masa)}</div>
+                <div class="text-slate-500 dark:text-slate-400">${escapeHTML(item.jenis)}</div>
+              </td>
+              <td class="py-3 px-3 text-xs">
+                <div class="font-medium text-slate-700 dark:text-slate-200">SP2D: ${escapeHTML(item.sp2d || '-')}</div>
+                <div class="font-mono text-[11px] text-slate-500 dark:text-slate-400">NTPN: ${escapeHTML(item.ntpn || '-')}</div>
               </td>
               <td class="py-3 px-3 text-right text-xs font-medium">${formatRupiah(item.tercatat)}</td>
               <td class="py-3 px-3 text-right text-xs font-medium">${formatRupiah(item.disetor)}</td>
-              <td class="py-3 px-3 text-right text-xs font-bold ${selClass}">${formatRupiah(sel)}</td>
+              <td class="py-3 px-3 text-right text-xs font-bold ${selColor}">${formatRupiah(sel)}</td>
               <td class="py-3 px-3 text-center">
                 <div class="inline-flex items-center gap-1">
                   <button
                     type="button"
-                    onclick="shareRekonWA('${escapeHTML(item.id)}')"
-                    title="Bagikan Rekonsiliasi ke WA"
-                    class="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition"
+                    onclick="openEditRekonModal('${escapeHTML(item.id)}')"
+                    title="Edit SP2D & NTPN"
+                    class="p-1.5 rounded-lg text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition"
                   >
-                    <i data-lucide="share-2" class="w-4 h-4"></i>
+                    <i data-lucide="pencil" class="w-4 h-4"></i>
                   </button>
                   <button
                     type="button"
                     onclick="deleteRekonsiliasi('${escapeHTML(item.id)}')"
-                    title="Hapus Rekonsiliasi"
+                    title="Hapus"
                     class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition"
                   >
                     <i data-lucide="trash-2" class="w-4 h-4"></i>
@@ -1949,99 +2486,112 @@
         return;
       }
 
-      const headers = ['Masa Pajak', 'Jenis Pajak', 'Tercatat', 'Disetor', 'Selisih', 'NTPN/Keterangan'];
-      const rows = appState.rekonsiliasi.map((item) =>
-        [item.masa, item.jenis, item.tercatat, item.disetor, item.selisih, item.ntpn || '']
+      const headers = ['Masa Pajak', 'Jenis Pajak', 'SP2D', 'NTPN', 'Tercatat', 'Disetor', 'Selisih'];
+      const rows = appState.rekonsiliasi.map((r) =>
+        [r.masa, r.jenis, r.sp2d || '', r.ntpn || '', r.tercatat, r.disetor, r.selisih]
           .map(escapeCSVField)
           .join(',')
       );
 
-      // Menggunakan \n yang valid di dalam string literal JS
-      const csvContent = [headers.map(escapeCSVField).join(','), ...rows].join('\n');
-      downloadCSVFile(`rekonsiliasi-pajak-${new Date().toISOString().slice(0, 10)}.csv`, csvContent);
+      const csv = '\uFEFF' + [headers.map(escapeCSVField).join(','), ...rows].join('\n');
+      triggerDownload(`rekonsiliasi-pajak-${new Date().toISOString().slice(0, 10)}.csv`, csv, 'text/csv;charset=utf-8;');
       showToast('File CSV rekonsiliasi berhasil diunduh.', 'success');
     }
 
-    function shareRekonWA(id) {
-      const item = appState.rekonsiliasi.find((r) => r.id === id);
-      if (!item) {
-        showToast('Data rekonsiliasi tidak ditemukan.', 'error');
-        return;
-      }
-
-      // Menggunakan \n yang valid di dalam string literal JS
-      const text = [
-        '*REKONSILIASI PAJAK KEGIATAN*',
-        `Masa Pajak: ${item.masa}`,
-        `Jenis Pajak: ${item.jenis}`,
-        `NTPN/Ket: ${item.ntpn || '-'}`,
-        `Tercatat: ${formatRupiah(item.tercatat)}`,
-        `Disetor: ${formatRupiah(item.disetor)}`,
-        `*Selisih: ${formatRupiah(item.selisih)}*`,
-      ].join('\n');
-
-      const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
-      window.open(url, '_blank', 'noopener,noreferrer');
-    }
-
-    // =========================================================================
-    // 8. KONFIGURASI SUPABASE & GOOGLE SHEETS
-    // =========================================================================
+    // 8. PENGATURAN SUPABASE
     function renderSupabaseConfigUI() {
       const urlInput = document.getElementById('sb-url');
       const keyInput = document.getElementById('sb-key');
+      const tableInput = document.getElementById('sb-table');
       const pill = document.getElementById('sb-status-pill');
       const dot = document.getElementById('sidebar-sb-badge');
 
-      const hasConfig = Boolean(appState.supabase && appState.supabase.url && appState.supabase.key);
+      const configured = Boolean(appState.supabase && appState.supabase.url && appState.supabase.key);
 
       if (urlInput) urlInput.value = appState.supabase.url || '';
       if (keyInput) keyInput.value = appState.supabase.key || '';
+      if (tableInput) tableInput.value = appState.supabase.table || 'pajak_kegiatan';
 
       if (pill) {
-        pill.textContent = hasConfig ? 'Terkonfigurasi' : 'Belum Terkonfigurasi';
-        pill.className = hasConfig
+        pill.textContent = configured ? 'Terkonfigurasi' : 'Belum Terkonfigurasi';
+        pill.className = configured
           ? 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
           : 'px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
       }
 
       if (dot) {
-        dot.className = hasConfig
-          ? 'w-2 h-2 rounded-full bg-emerald-500'
-          : 'w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-600';
+        dot.className = configured ? 'w-2 h-2 rounded-full bg-emerald-500' : 'w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-600';
       }
     }
 
     function saveSupabaseConfig() {
       const url = (document.getElementById('sb-url')?.value || '').trim();
       const key = (document.getElementById('sb-key')?.value || '').trim();
+      const table = (document.getElementById('sb-table')?.value || 'pajak_kegiatan').trim() || 'pajak_kegiatan';
 
       if (!url || !key) {
-        showToast('Isi URL dan Anon Key Supabase terlebih dahulu.', 'warning');
+        showToast('Lengkapi Project URL dan Anon Key Supabase.', 'warning');
         return;
       }
 
-      appState.supabase = { url, key };
+      appState.supabase = { url, key, table };
       saveJSON(STORAGE_KEYS.SUPABASE, appState.supabase);
       renderSupabaseConfigUI();
       showToast('Konfigurasi Supabase berhasil disimpan.', 'success');
     }
 
+    async function testSupabaseConnection() {
+      const url = (document.getElementById('sb-url')?.value || appState.supabase.url || '').trim().replace(/\/+$/, '');
+      const key = (document.getElementById('sb-key')?.value || appState.supabase.key || '').trim();
+      const table = (document.getElementById('sb-table')?.value || appState.supabase.table || 'pajak_kegiatan').trim();
+
+      if (!url || !key) {
+        showToast('Masukkan Project URL dan Anon Key terlebih dahulu.', 'warning');
+        return;
+      }
+
+      try {
+        const res = await fetch(`${url}/rest/v1/${encodeURIComponent(table)}?select=*&limit=1`, {
+          method: 'GET',
+          headers: {
+            apikey: key,
+            Authorization: `Bearer ${key}`,
+          },
+        });
+
+        if (res.ok) {
+          showToast(`Koneksi Supabase ke tabel "${table}" berhasil!`, 'success');
+        } else {
+          showToast(`Respons Supabase: HTTP ${res.status}. Periksa URL, Key, atau nama tabel.`, 'warning');
+        }
+      } catch (err) {
+        console.error('Test Supabase error:', err);
+        showToast('Gagal menghubungi endpoint Supabase.', 'error');
+      }
+    }
+
     function clearSupabaseConfig() {
-      appState.supabase = { url: '', key: '' };
+      appState.supabase = { url: '', key: '', table: 'pajak_kegiatan' };
       saveJSON(STORAGE_KEYS.SUPABASE, appState.supabase);
       renderSupabaseConfigUI();
-      showToast('Kredensial Supabase dihapus.', 'info');
+      showToast('Konfigurasi Supabase dihapus.', 'info');
+    }
+
+    // 9. SINKRONISASI GOOGLE SHEETS (pull & push)
+    function getSheetsWebhookUrl() {
+      const inputVal = (document.getElementById('gs-webhook-url')?.value || '').trim();
+      return inputVal || (appState.sheets?.webhookUrl || '').trim();
     }
 
     function renderSheetsConfigUI() {
-      const urlInput = document.getElementById('gs-webhook-url');
+      const input = document.getElementById('gs-webhook-url');
       const pill = document.getElementById('gs-status-pill');
       const dot = document.getElementById('sidebar-gs-badge');
 
       const hasUrl = Boolean(appState.sheets && appState.sheets.webhookUrl);
-
-      if (urlInput) urlInput.value = appState.sheets.webhookUrl || '';
+      if (input && !input.value) {
+        input.value = appState.sheets.webhookUrl || '';
+      }
 
       if (pill) {
         pill.textContent = hasUrl ? 'Terhubung' : 'Belum Terhubung';
@@ -2051,53 +2601,183 @@
       }
 
       if (dot) {
-        dot.className = hasUrl
-          ? 'w-2 h-2 rounded-full bg-emerald-500'
-          : 'w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-600';
+        dot.className = hasUrl ? 'w-2 h-2 rounded-full bg-emerald-500' : 'w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-600';
       }
+
+      updateCounters();
     }
 
     function saveSheetsConfig() {
-      const webhookUrl = (document.getElementById('gs-webhook-url')?.value || '').trim();
-      if (!webhookUrl) {
-        showToast('Masukkan URL Web App Google Sheets.', 'warning');
+      const url = (document.getElementById('gs-webhook-url')?.value || '').trim();
+      if (!url) {
+        showToast('Masukkan URL Google Apps Script Web App terlebih dahulu.', 'warning');
         return;
       }
 
-      appState.sheets = { webhookUrl };
+      appState.sheets = { webhookUrl: url };
       saveJSON(STORAGE_KEYS.SHEETS, appState.sheets);
       renderSheetsConfigUI();
       showToast('URL Google Sheets berhasil disimpan.', 'success');
     }
 
-    async function pushAllToSheets() {
-      const webhookUrl = (appState.sheets?.webhookUrl || '').trim();
-      if (!webhookUrl) {
-        showToast('Simpan URL Web App Google Sheets terlebih dahulu.', 'warning');
+    function applyPulledData(moduleName, payload) {
+      if (!payload || typeof payload !== 'object') return;
+
+      if ((moduleName === 'rekanan' || moduleName === 'all') && Array.isArray(payload.rekanan)) {
+        appState.rekanan = payload.rekanan;
+        saveJSON(STORAGE_KEYS.REKANAN, appState.rekanan);
+        populateRekananSelect();
+        renderRekananList();
+      }
+
+      if ((moduleName === 'laporan' || moduleName === 'all') && Array.isArray(payload.laporan)) {
+        appState.records = payload.laporan;
+        saveJSON(STORAGE_KEYS.RECORDS, appState.records);
+        renderReportTable();
+      }
+
+      if ((moduleName === 'rekonsiliasi' || moduleName === 'all') && Array.isArray(payload.rekonsiliasi)) {
+        appState.rekonsiliasi = payload.rekonsiliasi;
+        saveJSON(STORAGE_KEYS.REKON, appState.rekonsiliasi);
+        renderRekonsiliasiTable();
+      }
+
+      updateCounters();
+      renderDashboard();
+    }
+
+    async function syncModuleWithSheets(moduleName, direction) {
+      const validModules = ['rekanan', 'laporan', 'rekonsiliasi'];
+      if (!validModules.includes(moduleName)) {
+        showToast('Modul sinkronisasi tidak dikenali.', 'error');
         return;
       }
 
-      try {
-        await fetch(webhookUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            exportedAt: new Date().toISOString(),
-            records: appState.records,
+      const url = getSheetsWebhookUrl();
+      if (!url) {
+        showToast('Simpan URL Google Apps Script Web App terlebih dahulu.', 'warning');
+        return;
+      }
+
+      if (direction === 'pull') {
+        try {
+          showToast(`Menarik data "${moduleName}" dari Google Sheets...`, 'info');
+          const sep = url.includes('?') ? '&' : '?';
+          const res = await fetch(`${url}${sep}module=${encodeURIComponent(moduleName)}&_t=${Date.now()}`, {
+            method: 'GET',
+          });
+
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+          }
+
+          const data = await res.json();
+          applyPulledData(moduleName, data);
+          showToast(`Berhasil menarik data "${moduleName}" dari Google Sheets!`, 'success');
+        } catch (err) {
+          console.error('Pull error:', err);
+          showToast(`Gagal menarik data "${moduleName}". Pastikan Web App di-deploy "Anyone" & mengembalikan JSON.`, 'error');
+        }
+        return;
+      }
+
+      if (direction === 'push') {
+        try {
+          showToast(`Mengirim data "${moduleName}" ke Google Sheets...`, 'info');
+          const moduleDataMap = {
+            rekanan: appState.rekanan,
+            laporan: appState.records,
             rekonsiliasi: appState.rekonsiliasi,
-          }),
-        });
-        showToast('Permintaan pengiriman data ke Google Sheets telah dikirim.', 'success');
-      } catch (err) {
-        console.error('Gagal kirim ke Google Sheets:', err);
-        showToast('Gagal mengirim data ke Google Sheets. Periksa URL webhook.', 'error');
+          };
+
+          await fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              module: moduleName,
+              syncedAt: new Date().toISOString(),
+              data: moduleDataMap[moduleName] || [],
+            }),
+          });
+
+          showToast(`Data "${moduleName}" telah dikirim ke Google Sheets.`, 'success');
+        } catch (err) {
+          console.error('Push error:', err);
+          showToast(`Gagal mengirim data "${moduleName}" ke Google Sheets.`, 'error');
+        }
       }
     }
 
-    // =========================================================================
-    // 9. INISIALISASI SAAT DOMContentLoaded
-    // =========================================================================
+    async function syncAllWithSheets(direction) {
+      const url = getSheetsWebhookUrl();
+      if (!url) {
+        showToast('Simpan URL Google Apps Script Web App terlebih dahulu.', 'warning');
+        return;
+      }
+
+      if (direction === 'pull') {
+        try {
+          showToast('Menarik semua data (Rekanan, Laporan, Rekonsiliasi) dari Sheets...', 'info');
+          const sep = url.includes('?') ? '&' : '?';
+          const res = await fetch(`${url}${sep}module=all&_t=${Date.now()}`, {
+            method: 'GET',
+          });
+
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+          }
+
+          const data = await res.json();
+          applyPulledData('all', data);
+          showToast('Berhasil menarik semua data dari Google Sheets!', 'success');
+        } catch (err) {
+          console.error('Pull all error:', err);
+          showToast('Gagal menarik semua data dari Google Sheets. Periksa izin akses Web App.', 'error');
+        }
+        return;
+      }
+
+      if (direction === 'push') {
+        try {
+          showToast('Mengirim semua data ke Google Sheets...', 'info');
+          await fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              module: 'all',
+              syncedAt: new Date().toISOString(),
+              rekanan: appState.rekanan,
+              laporan: appState.records,
+              rekonsiliasi: appState.rekonsiliasi,
+            }),
+          });
+          showToast('Semua data telah dikirim ke Google Sheets.', 'success');
+        } catch (err) {
+          console.error('Push all error:', err);
+          showToast('Gagal mengirim semua data ke Google Sheets.', 'error');
+        }
+      }
+    }
+
+    function copyAppsScriptTemplate() {
+      const code = document.getElementById('apps-script-code')?.innerText || '';
+      if (!code) return;
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = code;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Kode Google Apps Script berhasil disalin.', 'success');
+      } catch (e) {
+        showToast('Gagal menyalin kode ke clipboard.', 'warning');
+      }
+    }
+
+    // 10. INISIALISASI
     document.addEventListener('DOMContentLoaded', () => {
       try {
         const savedTheme = loadJSON(STORAGE_KEYS.THEME, 'light');
@@ -2106,17 +2786,19 @@
         appState.records = loadJSON(STORAGE_KEYS.RECORDS, []);
         appState.rekanan = loadJSON(STORAGE_KEYS.REKANAN, []);
         appState.rekonsiliasi = loadJSON(STORAGE_KEYS.REKON, []);
-        appState.supabase = loadJSON(STORAGE_KEYS.SUPABASE, { url: '', key: '' });
+        appState.supabase = loadJSON(STORAGE_KEYS.SUPABASE, {
+          url: '',
+          key: '',
+          table: 'pajak_kegiatan',
+        });
         appState.sheets = loadJSON(STORAGE_KEYS.SHEETS, { webhookUrl: '' });
 
-        // Set tanggal default kalkulator ke hari ini
-        const tglInput = document.getElementById('calc-tanggal');
-        if (tglInput && !tglInput.value) {
-          tglInput.value = new Date().toISOString().slice(0, 10);
+        const tgl = document.getElementById('calc-tanggal');
+        if (tgl && !tgl.value) {
+          tgl.value = new Date().toISOString().slice(0, 10);
         }
 
-        // Render awal seluruh modul agar siap digunakan
-        updateSidebarCounters();
+        updateCounters();
         populateRekananSelect();
         renderDashboard();
         renderRekananList();
@@ -2124,13 +2806,13 @@
         renderRekonsiliasiTable();
         renderSupabaseConfigUI();
         renderSheetsConfigUI();
+        handleSkemaChange(true);
         recalculatePreview();
 
-        // Aktifkan halaman awal (dashboard)
         navigateTo('dashboard');
         safeCreateIcons();
       } catch (err) {
-        console.error('Kesalahan inisialisasi aplikasi:', err);
+        console.error('Inisialisasi gagal:', err);
         showToast('Terjadi kesalahan saat memuat aplikasi.', 'error');
       }
     });
