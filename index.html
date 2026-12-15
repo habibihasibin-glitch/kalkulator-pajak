@@ -931,6 +931,58 @@
                 </div>
             </section>
 
+            <!-- Modal Pop-up Edit Data Rekanan -->
+            <div id="rekanan-edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#0F172A]/40 backdrop-blur-[1px]">
+                <div class="bg-white border border-[#E2E8F0] rounded-[14px] shadow-lg w-full max-w-lg p-6 space-y-4">
+                    <div class="flex items-start justify-between gap-4 border-b border-[#E2E8F0] pb-4">
+                        <div>
+                            <span class="ui-badge ui-badge-indigo mb-1.5">Perbarui Data Rekanan</span>
+                            <h3 class="text-[16px] font-semibold text-[#0F172A]">Edit Data Rekanan</h3>
+                            <p class="text-[13px] text-[#64748B] mt-0.5">Ubah nama badan usaha, nomor NPWP 16 digit, atau alamat rekanan.</p>
+                        </div>
+                        <button type="button" onclick="closeRekananEditModal()" class="p-2 rounded-lg text-[#64748B] hover:text-[#0F172A] hover:bg-[#F8FAFC]">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <form id="rekanan-edit-form" onsubmit="handleSaveRekananEdit(event)" class="space-y-4">
+                        <input type="hidden" id="edit-rek-id">
+
+                        <div>
+                            <label for="edit-rek-nama" class="block text-[13px] font-medium text-[#334155] mb-1.5">
+                                Nama Rekanan / Badan Usaha <span class="text-[#DC2626]">*</span>
+                            </label>
+                            <input type="text" id="edit-rek-nama" required placeholder="Contoh: CV. Karya Mandiri"
+                                class="w-full ui-input">
+                        </div>
+
+                        <div>
+                            <label for="edit-rek-npwp" class="block text-[13px] font-medium text-[#334155] mb-1.5">
+                                Nomor NPWP (16 Digit) <span class="text-[#DC2626]">*</span>
+                            </label>
+                            <input type="text" id="edit-rek-npwp" required inputmode="numeric" oninput="formatNpwpInput(this)" maxlength="16" placeholder="0921964862702000"
+                                class="w-full ui-input font-mono tabular-nums">
+                        </div>
+
+                        <div>
+                            <label for="edit-rek-alamat" class="block text-[13px] font-medium text-[#334155] mb-1.5">Alamat / Keterangan</label>
+                            <textarea id="edit-rek-alamat" rows="2" placeholder="Alamat kantor atau jenis layanan rekanan"
+                                class="w-full ui-textarea"></textarea>
+                        </div>
+
+                        <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-[#E2E8F0]">
+                            <button type="button" onclick="closeRekananEditModal()" class="btn-secondary btn-sm">
+                                Batal
+                            </button>
+                            <button type="submit" class="btn-primary btn-sm inline-flex items-center gap-2">
+                                <i data-lucide="check" class="w-4 h-4"></i>
+                                <span>Simpan Perubahan</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
             <!-- Modal Pop-up Tambah Rekanan dengan Template -->
             <div id="rekanan-template-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#0F172A]/40 backdrop-blur-[1px]">
                 <div class="bg-white border border-[#E2E8F0] rounded-[14px] shadow-lg w-full max-w-2xl max-h-[88vh] overflow-y-auto p-6 space-y-4">
@@ -2552,6 +2604,63 @@ function writeSheetJson_(ss, name, arr) {
             showToast('Data rekanan berhasil ditambahkan!', 'success');
         };
 
+        window.openRekananEditModal = function(id) {
+            const rek = rekananList.find(r => Number(r.id) === Number(id));
+            if (!rek) return;
+
+            document.getElementById('edit-rek-id').value = rek.id;
+            document.getElementById('edit-rek-nama').value = rek.nama || '';
+            document.getElementById('edit-rek-npwp').value = (rek.npwp && rek.npwp !== '-') ? rek.npwp : '';
+            document.getElementById('edit-rek-alamat').value = rek.alamat || '';
+
+            const modal = document.getElementById('rekanan-edit-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            if (window.lucide) window.lucide.createIcons();
+        };
+
+        window.closeRekananEditModal = function() {
+            const modal = document.getElementById('rekanan-edit-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.handleSaveRekananEdit = function(event) {
+            event.preventDefault();
+            const id = Number(document.getElementById('edit-rek-id').value);
+            const nama = document.getElementById('edit-rek-nama').value.trim();
+            const npwp = document.getElementById('edit-rek-npwp').value.trim();
+            const alamat = document.getElementById('edit-rek-alamat').value.trim();
+            const npwpDigits = npwp.replace(/\D/g, '');
+
+            if (!nama || !npwp) {
+                showToast('Nama Rekanan dan NPWP wajib diisi.', 'error');
+                return;
+            }
+            if (npwpDigits.length !== 16 && npwpDigits.length !== 15) {
+                showToast('Nomor NPWP harus terdiri dari 16 digit angka.', 'error');
+                return;
+            }
+
+            const targetIndex = rekananList.findIndex(r => Number(r.id) === id);
+            if (targetIndex === -1) return;
+
+            rekananList[targetIndex] = {
+                ...rekananList[targetIndex],
+                nama,
+                npwp,
+                alamat
+            };
+
+            saveRekananToStorage();
+            populateRekananDropdown();
+            renderRekananList();
+            closeRekananEditModal();
+            showToast('Data rekanan berhasil diperbarui!', 'success');
+        };
+
         window.deleteRekanan = function(id) {
             rekananList = rekananList.filter(r => r.id !== id);
             saveRekananToStorage();
@@ -2587,10 +2696,16 @@ function writeSheetJson_(ss, name, arr) {
                         <p class="text-[12px] font-mono text-[#4F46E5] mt-0.5">NPWP: ${escapeHTML(r.npwp)}</p>
                         ${r.alamat ? `<p class="text-[12px] text-[#64748B] mt-1">${escapeHTML(r.alamat)}</p>` : ''}
                     </div>
-                    <button type="button" onclick="deleteRekanan(${r.id})" title="Hapus Rekanan"
-                        class="p-2 rounded-lg text-[#64748B] hover:text-[#DC2626] hover:bg-[#FEE2E2]/60 transition-colors shrink-0">
-                        <i data-lucide="trash-2" class="w-4 h-4"></i>
-                    </button>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="openRekananEditModal(${r.id})" title="Edit Rekanan"
+                            class="p-2 rounded-lg text-[#64748B] hover:text-[#4F46E5] hover:bg-[#EEF2FF] transition-colors">
+                            <i data-lucide="edit-3" class="w-4 h-4"></i>
+                        </button>
+                        <button type="button" onclick="deleteRekanan(${r.id})" title="Hapus Rekanan"
+                            class="p-2 rounded-lg text-[#64748B] hover:text-[#DC2626] hover:bg-[#FEE2E2]/60 transition-colors">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
                 </div>
             `).join('');
 
