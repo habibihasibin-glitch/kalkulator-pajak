@@ -968,12 +968,41 @@
                         <!-- Nilai Pagu -->
                         <div id="standard-pagu-wrapper">
                             <label for="nilai-pagu" class="block text-[13px] font-medium text-[#334155] mb-1.5">
-                                Nilai Pagu Anggaran (Rp) <span class="c-del">*</span>
+                                <span id="pagu-label-text">Nilai Pagu Anggaran (Rp)</span> <span class="c-del">*</span>
                             </label>
                             <div class="relative">
                                 <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[13px] font-semibold text-[#64748B]">Rp</span>
                                 <input type="text" id="nilai-pagu" required inputmode="numeric" oninput="formatCurrencyInput(this); calculateTax();" placeholder="0"
                                     class="w-full ui-input pl-10 font-semibold tabular-nums">
+                            </div>
+                        </div>
+
+                        <!-- Skema pembayaran konstruksi: sekaligus / termin / uang muka -->
+                        <div id="pembayaran-wrapper" class="hidden ui-subcard p-4 space-y-3.5">
+                            <div>
+                                <span class="block text-[13px] font-medium text-[#334155] mb-1.5">Skema Pembayaran</span>
+                                <div class="seg" role="radiogroup" aria-label="Skema pembayaran">
+                                    <label><input type="radio" name="bayar-mode" value="penuh" checked onchange="handlePembayaranChange()"><span class="seg-item">Sekaligus</span></label>
+                                    <label><input type="radio" name="bayar-mode" value="termin" onchange="handlePembayaranChange()"><span class="seg-item">Termin</span></label>
+                                    <label><input type="radio" name="bayar-mode" value="uangmuka" onchange="handlePembayaranChange()"><span class="seg-item">Uang Muka</span></label>
+                                </div>
+                            </div>
+                            <div id="pembayaran-detail" class="hidden space-y-3">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label for="bayar-persen" class="block text-[13px] font-medium text-[#334155] mb-1.5">Persentase dibayar (%)</label>
+                                        <input type="text" id="bayar-persen" inputmode="decimal" placeholder="Contoh: 95" oninput="calculateTax()" class="w-full ui-input tabular-nums">
+                                    </div>
+                                    <div>
+                                        <label for="bayar-dasar" class="block text-[13px] font-medium text-[#334155] mb-1.5">Dasar pemotongan pajak</label>
+                                        <select id="bayar-dasar" onchange="calculateTax()" class="w-full ui-input">
+                                            <option value="kontrak">Nilai kontrak 100%</option>
+                                            <option value="proporsional">Nilai pembayaran ini</option>
+                                            <option value="tanpa">Tanpa pajak</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <p id="bayar-info" class="text-[12px] text-[#64748B]"></p>
                             </div>
                         </div>
 
@@ -2202,6 +2231,13 @@ function writeSheetJson_(ss, name, arr) {
             if (jasaWrapper) {
                 jasaWrapper.classList.toggle('hidden', category !== 'jasa');
             }
+            const isKons = category === 'konstruksi' || category === 'konsultasi_konstruksi';
+            document.getElementById('pembayaran-wrapper')?.classList.toggle('hidden', !isKons);
+            if (!isKons) {
+                const full = document.querySelector('input[name="bayar-mode"][value="penuh"]');
+                if (full) full.checked = true;
+                applyPembayaranUI(false);
+            }
 
             if (category === 'barang') {
                 applyLockedTaxSelection(['ppn', 'pph22']);
@@ -2227,6 +2263,32 @@ function writeSheetJson_(ss, name, arr) {
                 if (hint) hint.textContent = 'Belanja Honorarium: otomatis memilih PPh Pasal 21 (Final ASN Gol I-IV atau TER/Narasumber). Pilihan lain dikunci.';
             }
 
+            calculateTax();
+        };
+
+        function getPaymentScheme(category) {
+            if (category !== 'konstruksi' && category !== 'konsultasi_konstruksi') return null;
+            const mode = document.querySelector('input[name="bayar-mode"]:checked')?.value || 'penuh';
+            const raw = parseFloat(String(document.getElementById('bayar-persen')?.value || '').replace(',', '.'));
+            const persen = Number.isFinite(raw) ? Math.min(100, Math.max(0, raw)) : 0;
+            return { mode, persen, dasar: document.getElementById('bayar-dasar')?.value || 'kontrak' };
+        }
+
+        function applyPembayaranUI(resetDasar) {
+            const mode = document.querySelector('input[name="bayar-mode"]:checked')?.value || 'penuh';
+            document.getElementById('pembayaran-detail')?.classList.toggle('hidden', mode === 'penuh');
+            const lbl = document.getElementById('pagu-label-text');
+            if (lbl) lbl.textContent = mode === 'penuh' ? 'Nilai Pagu Anggaran (Rp)' : 'Nilai Kontrak 100% (Rp)';
+            const dasar = document.getElementById('bayar-dasar');
+            if (dasar && resetDasar) dasar.value = mode === 'termin' ? 'kontrak' : 'proporsional';
+            if (mode === 'penuh') {
+                const persen = document.getElementById('bayar-persen');
+                if (persen) persen.value = '';
+            }
+        }
+
+        window.handlePembayaranChange = function() {
+            applyPembayaranUI(true);
             calculateTax();
         };
 
@@ -2706,6 +2768,16 @@ function writeSheetJson_(ss, name, arr) {
             const pagu = multiActive ? honorSummary.totalBruto : getRawPagu();
             const activeCategory = document.querySelector('input[name="kategori-belanja"]:checked')?.value || 'barang';
 
+            // Skema pembayaran konstruksi: nilai dibayar & dasar pemotongan pajak
+            const payScheme = multiActive ? null : getPaymentScheme(activeCategory);
+            const kontrak = pagu;
+            let paid = pagu;
+            let taxBase = pagu;
+            if (payScheme && payScheme.mode !== 'penuh') {
+                paid = Math.round(kontrak * payScheme.persen / 100);
+                taxBase = payScheme.dasar === 'kontrak' ? kontrak : (payScheme.dasar === 'proporsional' ? paid : 0);
+            }
+
             const pph21LabelEl = document.getElementById('pph21-card-label');
             const pph21BadgeEl = document.getElementById('pph21-card-badge');
 
@@ -2713,7 +2785,7 @@ function writeSheetJson_(ss, name, arr) {
                 .filter((cb, i, arr) => arr.findIndex(x => x.value === cb.value) === i);
             const hasPpn = checkedBoxes.some(cb => cb.value === 'ppn');
 
-            const dpp = hasPpn ? (pagu * 100) / 111 : pagu;
+            const dpp = hasPpn ? (taxBase * 100) / 111 : taxBase;
 
             let nominalPajak = 0;
             const selectedTaxes = checkedBoxes.map(cb => {
@@ -2761,9 +2833,24 @@ function writeSheetJson_(ss, name, arr) {
                 if (pph21BadgeEl) pph21BadgeEl.textContent = 'Honorarium';
             }
 
-            const nilaiBersih = Math.max(0, pagu - nominalPajak);
+            const nilaiBersih = Math.max(0, paid - nominalPajak);
 
-            document.getElementById('res-pagu').textContent = formatRupiah(pagu);
+            const resPaguEl = document.getElementById('res-pagu');
+            resPaguEl.textContent = formatRupiah(paid);
+            if (resPaguEl.previousElementSibling) {
+                resPaguEl.previousElementSibling.textContent = (payScheme && payScheme.mode !== 'penuh')
+                    ? `Nilai Dibayar (${payScheme.mode === 'termin' ? 'Termin' : 'Uang Muka'} ${payScheme.persen}%)`
+                    : 'Nilai Pagu (Bruto)';
+            }
+            const bayarInfo = document.getElementById('bayar-info');
+            if (bayarInfo) {
+                bayarInfo.textContent = (payScheme && payScheme.mode !== 'penuh')
+                    ? `Dibayar ${formatRupiah(paid)} dari kontrak ${formatRupiah(kontrak)}. ` + (
+                        payScheme.dasar === 'kontrak' ? 'Pajak dihitung dari nilai kontrak 100%.' :
+                        payScheme.dasar === 'tanpa' ? 'Tidak ada pajak dipotong (sudah dipotong pada pembayaran lain).' :
+                        'Pajak dihitung dari nilai pembayaran ini.')
+                    : '';
+            }
             document.getElementById('res-dpp').textContent = formatRupiah(dpp);
             document.getElementById('res-total-pajak').textContent = formatRupiah(nominalPajak);
             document.getElementById('res-bersih').textContent = formatRupiah(nilaiBersih);
@@ -2782,7 +2869,7 @@ function writeSheetJson_(ss, name, arr) {
                 `).join('');
             }
 
-            return { pagu, dpp, selectedTaxes, nominalPajak, nilaiBersih, honorSummary };
+            return { pagu: paid, dpp, selectedTaxes, nominalPajak, nilaiBersih, honorSummary, kontrak, payScheme };
         };
 
         window.resetForm = function() {
@@ -2815,7 +2902,7 @@ function writeSheetJson_(ss, name, arr) {
             const rekananNpwp = document.getElementById('input-rekanan-npwp').value.trim();
 
             const multiActive = isMultiHonorariumActive();
-            const { pagu, dpp, selectedTaxes, nominalPajak, nilaiBersih, honorSummary } = calculateTax();
+            const { pagu, dpp, selectedTaxes, nominalPajak, nilaiBersih, honorSummary, kontrak, payScheme } = calculateTax();
 
             if (!namaKegiatan || pagu <= 0) {
                 showToast('Mohon isi Nama Kegiatan dan Nilai Pagu / Honorarium dengan benar.', 'error');
@@ -2823,6 +2910,11 @@ function writeSheetJson_(ss, name, arr) {
             }
             if (selectedTaxes.length === 0) {
                 showToast('Silakan centang minimal satu jenis pajak.', 'error');
+                return;
+            }
+            const isPartial = Boolean(payScheme && payScheme.mode !== 'penuh');
+            if (isPartial && (payScheme.persen <= 0 || payScheme.persen > 100)) {
+                showToast('Isi persentase pembayaran antara 1 sampai 100.', 'error');
                 return;
             }
 
@@ -2892,6 +2984,7 @@ function writeSheetJson_(ss, name, arr) {
                 dpp,
                 nominalPajak,
                 nilaiBersih,
+                pembayaran: isPartial ? { mode: payScheme.mode, persen: payScheme.persen, dasar: payScheme.dasar, nilaiKontrak: kontrak } : null,
                 rekonStatus: 'belum',
                 ntpn: ''
             };
@@ -3545,7 +3638,7 @@ function writeSheetJson_(ss, name, arr) {
                 tr.innerHTML = `
                     <td class="py-3.5 px-3.5 text-center text-[#64748B] tabular-nums">${index + 1}</td>
                     <td class="py-3.5 px-3.5 text-[#64748B] whitespace-nowrap">${escapeHTML(item.tanggal)}</td>
-                    <td class="py-3.5 px-3.5 font-medium text-[#0F172A]"><div>${escapeHTML(item.namaKegiatan)}${catBadge}</div>${honorBtn}</td>
+                    <td class="py-3.5 px-3.5 font-medium text-[#0F172A]"><div>${escapeHTML(item.namaKegiatan)}${catBadge}${item.pembayaran ? `<span class="ml-1.5 ui-badge ui-badge-neutral">${item.pembayaran.mode === 'termin' ? 'Termin' : 'Uang Muka'} ${item.pembayaran.persen}%</span>` : ''}</div>${honorBtn}</td>
                     <td class="py-3.5 px-3.5">
                         <div class="font-medium text-[#0F172A]">${escapeHTML(item.rekananNama || '-')}</div>
                         <div class="text-[12px] font-mono text-[#64748B]">${escapeHTML(item.rekananNpwp || '-')}</div>
