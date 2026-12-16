@@ -1276,6 +1276,17 @@
                                     <i data-lucide="layout-template" class="w-4 h-4"></i>
                                     <span>Tambah Template</span>
                                 </button>
+                                <button type="button" onclick="downloadRekananTemplate()"
+                                    class="btn-secondary btn-sm inline-flex items-center gap-1.5">
+                                    <i data-lucide="file-down" class="w-4 h-4"></i>
+                                    <span>Template Excel</span>
+                                </button>
+                                <button type="button" onclick="document.getElementById('import-rekanan-file').click()"
+                                    class="btn-secondary btn-sm inline-flex items-center gap-1.5 text-[#4F46E5]">
+                                    <i data-lucide="upload" class="w-4 h-4"></i>
+                                    <span>Impor Excel/CSV</span>
+                                </button>
+                                <input type="file" id="import-rekanan-file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleImportRekanan(event)">
                                 <input type="text" id="search-rekanan" oninput="renderRekananList()" placeholder="Cari nama / NPWP..."
                                     class="ui-input ui-input-sm w-full sm:w-48">
                             </div>
@@ -3408,6 +3419,133 @@ function writeSheetJson_(ss, name, arr) {
 
         window.togglePegawaiFields = function(radioName, wrapperId) {
             document.getElementById(wrapperId)?.classList.toggle('hidden', readTipe(radioName) !== 'pegawai');
+        };
+
+        // ==================== IMPOR REKANAN (EXCEL / CSV) ====================
+        window.downloadRekananTemplate = function() {
+            try {
+                const rows = [
+                    ['Nama', 'NPWP', 'Jenis', 'Alamat', 'Status PTKP', 'Golongan'],
+                    ['CV. Contoh Jaya', '1234567890123456', 'Penyedia', 'Jl. Contoh No. 1', '', ''],
+                    ['Budi Santoso, S.Sos', '6543210987654321', 'Pegawai', '', 'K/1', 'III']
+                ];
+                const guide = [
+                    ['Petunjuk pengisian'],
+                    ['Nama', 'Wajib diisi.'],
+                    ['NPWP', 'Wajib, 15 atau 16 digit angka. Format kolom sebagai TEKS agar angka tidak berubah menjadi 1,23E+15.'],
+                    ['Jenis', 'Penyedia atau Pegawai (PNS/ASN dianggap Pegawai). Kosong = Penyedia.'],
+                    ['Alamat', 'Opsional.'],
+                    ['Status PTKP', 'Khusus Pegawai: TK/0, TK/1, TK/2, TK/3, K/0, K/1, K/2, K/3. Dipakai untuk memilih kategori TER otomatis.'],
+                    ['Golongan', 'Khusus Pegawai PNS: I/II, III, atau IV. Dipakai untuk memilih tarif final otomatis. Boleh dikosongkan.']
+                ];
+                const wb = XLSX.utils.book_new();
+                const ws = XLSX.utils.aoa_to_sheet(rows);
+                ws['!cols'] = [{ wch: 30 }, { wch: 20 }, { wch: 12 }, { wch: 34 }, { wch: 14 }, { wch: 12 }];
+                const wg = XLSX.utils.aoa_to_sheet(guide);
+                wg['!cols'] = [{ wch: 14 }, { wch: 100 }];
+                XLSX.utils.book_append_sheet(wb, ws, 'Rekanan');
+                XLSX.utils.book_append_sheet(wb, wg, 'Petunjuk');
+                XLSX.writeFile(wb, 'Template_Impor_Rekanan.xlsx');
+            } catch (err) {
+                console.error(err);
+                showToast('Gagal membuat template Excel.', 'error');
+            }
+        };
+
+        window.handleImportRekanan = async function(event) {
+            const input = event.target;
+            const file = input.files && input.files[0];
+            if (!file) return;
+            try {
+                const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+                const ws = wb.Sheets[wb.SheetNames[0]];
+                const table = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' });
+                if (table.length < 2) { showToast('File kosong atau tidak ada baris data.', 'error'); return; }
+
+                const norm = v => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+                const head = table[0].map(norm);
+                const col = names => head.findIndex(h => names.includes(h));
+                const iNama = col(['nama', 'namarekanan', 'namapegawai']);
+                const iNpwp = col(['npwp', 'nik', 'npwpnik', 'nonpwp']);
+                const iJenis = col(['jenis', 'tipe', 'jenisrekanan']);
+                const iAlamat = col(['alamat', 'keterangan']);
+                const iPtkp = col(['ptkp', 'statusptkp']);
+                const iGol = col(['golongan', 'gol']);
+                if (iNama < 0 || iNpwp < 0) { showToast('Kolom "Nama" dan "NPWP" tidak ditemukan. Gunakan template yang disediakan.', 'error'); return; }
+
+                const ptkpOk = ['TK/0', 'TK/1', 'TK/2', 'TK/3', 'K/0', 'K/1', 'K/2', 'K/3'];
+                const parseGol = v => {
+                    const g = String(v || '').toLowerCase().replace(/gol(ongan)?|[^a-z0-9]/g, '');
+                    if (!g) return '';
+                    if (g.includes('iv') || g === '4') return 'gol4';
+                    if (g.includes('iii') || g === '3') return 'gol3';
+                    if (g.includes('ii') || g === 'i' || g === '1' || g === '2') return 'gol12';
+                    return '';
+                };
+
+                let added = 0, updated = 0, skipped = 0;
+                const errors = [];
+                const base = Date.now();
+                const tipeAdded = new Set();
+
+                table.slice(1).forEach((r, idx) => {
+                    const line = idx + 2;
+                    const nama = String(r[iNama] || '').trim();
+                    const npwpRaw = String(r[iNpwp] || '').trim();
+                    if (!nama && !npwpRaw) return;
+                    if (!nama) { errors.push(`Baris ${line}: nama kosong`); return; }
+                    if (/e\+/i.test(npwpRaw)) { errors.push(`Baris ${line}: NPWP berubah format ilmiah (format kolom sebagai teks)`); return; }
+                    const digits = npwpRaw.replace(/\D/g, '');
+                    if (digits.length !== 15 && digits.length !== 16) { errors.push(`Baris ${line}: NPWP harus 15/16 digit`); return; }
+
+                    const jenisRaw = iJenis >= 0 ? String(r[iJenis] || '') : '';
+                    const tipe = /peg|pns|asn/i.test(jenisRaw) ? 'pegawai' : 'penyedia';
+                    const alamat = iAlamat >= 0 ? String(r[iAlamat] || '').trim() : '';
+                    const ptkpVal = iPtkp >= 0 ? String(r[iPtkp] || '').trim().toUpperCase() : '';
+                    const ptkp = ptkpOk.includes(ptkpVal) ? ptkpVal : '';
+                    const gol = iGol >= 0 ? parseGol(r[iGol]) : '';
+
+                    const existing = rekananList.find(x =>
+                        String(x.npwp || '').replace(/\D/g, '') === digits &&
+                        String(x.nama || '').trim().toLowerCase() === nama.toLowerCase());
+                    if (existing) {
+                        let changed = false;
+                        if (rekTipe(existing) === 'pegawai') {
+                            if (ptkp && !existing.ptkp) { existing.ptkp = ptkp; changed = true; }
+                            if (gol && !existing.golongan) { existing.golongan = gol; changed = true; }
+                        }
+                        if (changed) updated++; else skipped++;
+                        return;
+                    }
+
+                    const entry = { id: base + idx, nama, npwp: npwpRaw, alamat, tipe };
+                    if (tipe === 'pegawai') {
+                        if (ptkp) entry.ptkp = ptkp;
+                        if (gol) entry.golongan = gol;
+                    }
+                    rekananList.unshift(entry);
+                    tipeAdded.add(tipe);
+                    added++;
+                });
+
+                if (added || updated) {
+                    if (tipeAdded.size === 1) rekananTab = [...tipeAdded][0];
+                    saveRekananToStorage();
+                    updateBadges();
+                    populateRekananDropdown();
+                    renderRekananList();
+                }
+                showToast(`Impor selesai: ${added} ditambahkan, ${updated} diperbarui, ${skipped} dilewati (sudah ada)` + (errors.length ? `, ${errors.length} baris gagal.` : '.'), added || updated ? 'success' : 'error');
+                if (errors.length) {
+                    console.warn('Baris gagal diimpor:', errors);
+                    setTimeout(() => showToast(errors.slice(0, 3).join(' • ') + (errors.length > 3 ? ` • dan ${errors.length - 3} lainnya` : ''), 'error'), 600);
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Gagal membaca file. Gunakan format .xlsx atau .csv sesuai template.', 'error');
+            } finally {
+                input.value = '';
+            }
         };
 
         window.setRekananTab = function(tab) {
