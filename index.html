@@ -304,6 +304,28 @@
             }
         }
 
+        /* Segmented control (jenis rekanan & tab daftar) */
+        .seg { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--color-bg-secondary); }
+        .seg > label, .seg > button { flex: 1; min-width: 0; }
+        .seg input { position: absolute; opacity: 0; pointer-events: none; }
+        .seg .seg-item {
+            display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%;
+            padding: 9px 10px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
+            color: var(--color-text-secondary); transition: background-color .15s, color .15s, box-shadow .15s;
+        }
+        .seg > label { position: relative; }
+        .seg input:checked + .seg-item, .seg > button.on {
+            background: var(--color-surface); color: var(--color-primary);
+            box-shadow: 0 1px 2px rgba(16, 24, 40, .08), 0 2px 8px -2px rgba(16, 24, 40, .08);
+        }
+        .seg input:focus-visible + .seg-item, .seg > button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+        .seg .seg-count {
+            font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px;
+            background: rgba(100, 116, 139, .14); color: inherit; font-variant-numeric: tabular-nums;
+        }
+        .seg > button.on .seg-count { background: var(--color-primary-light); color: var(--color-primary); }
+        html.dark .seg > button.on .seg-count { background: rgba(129, 140, 248, .2); color: #C7D2FE; }
+
         /* Scrollbar */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #F5F6FB; }
@@ -1147,7 +1169,15 @@
                     <form onsubmit="handleAddRekanan(event)" class="lg:col-span-5 ui-card p-5 sm:p-6 space-y-4">
                         <div class="border-b border-[#E2E8F0] pb-4">
                             <h2 class="text-[16px] font-semibold text-[#0F172A]">Tambah Data Rekanan</h2>
-                            <p class="text-[13px] text-[#64748B] mt-0.5">Simpan master penyedia beserta nomor NPWP 16 digit untuk mempermudah pengisian.</p>
+                            <p class="text-[13px] text-[#64748B] mt-0.5">Simpan master penyedia dan pegawai beserta nomor NPWP 16 digit untuk mempermudah pengisian.</p>
+                        </div>
+
+                        <div>
+                            <span class="block text-[13px] font-medium text-[#334155] mb-1.5">Jenis Rekanan</span>
+                            <div class="seg" role="radiogroup" aria-label="Jenis rekanan">
+                                <label><input type="radio" name="rek-tipe" value="penyedia" checked><span class="seg-item"><i data-lucide="building-2" class="w-4 h-4"></i>Penyedia</span></label>
+                                <label><input type="radio" name="rek-tipe" value="pegawai"><span class="seg-item"><i data-lucide="user-round" class="w-4 h-4"></i>Pegawai / PNS</span></label>
+                            </div>
                         </div>
 
                         <div>
@@ -1196,6 +1226,7 @@
                                     class="ui-input ui-input-sm w-full sm:w-48">
                             </div>
                         </div>
+                        <div id="rekanan-tabs" class="seg" role="tablist" aria-label="Daftar rekanan"></div>
                         <div id="rekanan-list-container" class="space-y-3"></div>
                     </div>
                 </div>
@@ -1217,6 +1248,15 @@
 
                     <form id="rekanan-edit-form" onsubmit="handleSaveRekananEdit(event)" class="space-y-4">
                         <input type="hidden" id="edit-rek-id">
+
+                        <div>
+                            <span class="block text-[13px] font-medium text-[#334155] mb-1.5">Jenis Rekanan</span>
+                            <div class="seg" role="radiogroup" aria-label="Jenis rekanan">
+                                <label><input type="radio" name="edit-rek-tipe" value="penyedia" checked><span class="seg-item"><i data-lucide="building-2" class="w-4 h-4"></i>Penyedia</span></label>
+                                <label><input type="radio" name="edit-rek-tipe" value="pegawai"><span class="seg-item"><i data-lucide="user-round" class="w-4 h-4"></i>Pegawai / PNS</span></label>
+                            </div>
+                        </div>
+
 
                         <div>
                             <label for="edit-rek-nama" class="block text-[13px] font-medium text-[#334155] mb-1.5">
@@ -2449,7 +2489,7 @@ function writeSheetJson_(ss, name, arr) {
                 <select data-field="pick" onchange="handleRecipientPick('${rowId}')" aria-label="Pilih dari rekanan tersimpan"
                     class="${rekananList.length ? '' : 'hidden'} w-full ui-input ui-input-sm">
                     <option value="">-- Pilih dari Rekanan Tersimpan (opsional) --</option>
-                    ${rekananList.map(r => `<option value="${escapeHTML(String(r.id))}">${escapeHTML(r.nama)} (${escapeHTML(r.npwp)})</option>`).join('')}
+                    ${[...rekananList].sort((a, b) => (rekTipe(a) === 'pegawai' ? 0 : 1) - (rekTipe(b) === 'pegawai' ? 0 : 1)).map(r => `<option value="${escapeHTML(String(r.id))}">${escapeHTML(r.nama)} (${escapeHTML(r.npwp)})</option>`).join('')}
                 </select>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <input type="text" data-field="nama" value="${namaVal}" oninput="calculateTax()" placeholder="Nama Penerima"
@@ -2796,7 +2836,8 @@ function writeSheetJson_(ss, name, arr) {
                         id: Date.now() + 1,
                         nama: rekananNama,
                         npwp: rekananNpwp || '-',
-                        alamat: ''
+                        alamat: '',
+                        tipe: kategori === 'honorarium' ? 'pegawai' : 'penyedia'
                     });
                     saveRekananToStorage();
                     populateRekananDropdown();
@@ -2821,7 +2862,7 @@ function writeSheetJson_(ss, name, arr) {
                         }
                         return;
                     }
-                    const entry = { id: Date.now() + 100 + honorAdded, nama: nm, npwp: np, alamat: '' };
+                    const entry = { id: Date.now() + 100 + honorAdded, nama: nm, npwp: np, alamat: '', tipe: 'pegawai' };
                     if (p.scheme && p.scheme !== 'manual') entry.skemaHonor = p.scheme;
                     rekananList.unshift(entry);
                     honorAdded += 1;
@@ -2981,8 +3022,10 @@ function writeSheetJson_(ss, name, arr) {
                 id: baseTime + idx,
                 nama: tpl.nama,
                 npwp: tpl.npwp,
-                alamat: tpl.alamat
+                alamat: tpl.alamat,
+                tipe: 'penyedia'
             }));
+            rekananTab = 'penyedia';
 
             rekananList = [...newEntries, ...rekananList];
 
@@ -3000,11 +3043,18 @@ function writeSheetJson_(ss, name, arr) {
 
             const currentVal = select.value;
             select.innerHTML = '<option value="">-- Input Manual / Pilih Rekanan Tersimpan --</option>';
-            rekananList.forEach(rek => {
-                const opt = document.createElement('option');
-                opt.value = rek.id;
-                opt.textContent = `${rek.nama} (${rek.npwp})`;
-                select.appendChild(opt);
+            [['penyedia', 'Penyedia'], ['pegawai', 'Pegawai / PNS']].forEach(([tipe, label]) => {
+                const items = rekananList.filter(r => rekTipe(r) === tipe);
+                if (!items.length) return;
+                const grp = document.createElement('optgroup');
+                grp.label = label;
+                items.forEach(rek => {
+                    const opt = document.createElement('option');
+                    opt.value = rek.id;
+                    opt.textContent = `${rek.nama} (${rek.npwp})`;
+                    grp.appendChild(opt);
+                });
+                select.appendChild(grp);
             });
             select.value = currentVal;
         }
@@ -3040,12 +3090,15 @@ function writeSheetJson_(ss, name, arr) {
                 return;
             }
 
+            const tipe = readTipe('rek-tipe');
             rekananList.unshift({
                 id: Date.now(),
                 nama,
                 npwp,
-                alamat
+                alamat,
+                tipe
             });
+            rekananTab = tipe;
 
             saveRekananToStorage();
             updateBadges();
@@ -3064,6 +3117,8 @@ function writeSheetJson_(ss, name, arr) {
             document.getElementById('edit-rek-nama').value = rek.nama || '';
             document.getElementById('edit-rek-npwp').value = (rek.npwp && rek.npwp !== '-') ? rek.npwp : '';
             document.getElementById('edit-rek-alamat').value = rek.alamat || '';
+            const tipeRadio = document.querySelector(`input[name="edit-rek-tipe"][value="${rekTipe(rek)}"]`);
+            if (tipeRadio) tipeRadio.checked = true;
 
             const modal = document.getElementById('rekanan-edit-modal');
             if (!modal) return;
@@ -3099,12 +3154,15 @@ function writeSheetJson_(ss, name, arr) {
             const targetIndex = rekananList.findIndex(r => Number(r.id) === id);
             if (targetIndex === -1) return;
 
+            const tipeBaru = readTipe('edit-rek-tipe');
             rekananList[targetIndex] = {
                 ...rekananList[targetIndex],
                 nama,
                 npwp,
-                alamat
+                alamat,
+                tipe: tipeBaru
             };
+            rekananTab = tipeBaru;
 
             saveRekananToStorage();
             populateRekananDropdown();
@@ -3122,22 +3180,48 @@ function writeSheetJson_(ss, name, arr) {
             showToast('Data rekanan dihapus.');
         };
 
+        let rekananTab = 'penyedia';
+        const rekTipe = r => r.tipe || (r.skemaHonor ? 'pegawai' : 'penyedia');
+        const readTipe = name => document.querySelector(`input[name="${name}"]:checked`)?.value === 'pegawai' ? 'pegawai' : 'penyedia';
+
+        window.setRekananTab = function(tab) {
+            rekananTab = tab === 'pegawai' ? 'pegawai' : 'penyedia';
+            renderRekananList();
+        };
+
         function renderRekananList() {
             const container = document.getElementById('rekanan-list-container');
             if (!container) return;
 
             const keyword = (document.getElementById('search-rekanan')?.value || '').toLowerCase().trim();
-            const filtered = rekananList.filter(r =>
-                r.nama.toLowerCase().includes(keyword) || r.npwp.toLowerCase().includes(keyword)
+            const matched = rekananList.filter(r =>
+                (r.nama || '').toLowerCase().includes(keyword) || (r.npwp || '').toLowerCase().includes(keyword)
             );
+            const nPenyedia = matched.filter(r => rekTipe(r) === 'penyedia').length;
+            const nPegawai = matched.length - nPenyedia;
+
+            const tabsEl = document.getElementById('rekanan-tabs');
+            if (tabsEl) {
+                tabsEl.innerHTML = `
+                    <button type="button" role="tab" aria-selected="${rekananTab === 'penyedia'}" class="seg-item ${rekananTab === 'penyedia' ? 'on' : ''}" onclick="setRekananTab('penyedia')">
+                        <i data-lucide="building-2" class="w-4 h-4"></i>Penyedia <span class="seg-count">${nPenyedia}</span>
+                    </button>
+                    <button type="button" role="tab" aria-selected="${rekananTab === 'pegawai'}" class="seg-item ${rekananTab === 'pegawai' ? 'on' : ''}" onclick="setRekananTab('pegawai')">
+                        <i data-lucide="user-round" class="w-4 h-4"></i>Pegawai / PNS <span class="seg-count">${nPegawai}</span>
+                    </button>`;
+            }
+
+            const filtered = matched.filter(r => rekTipe(r) === rekananTab);
 
             if (filtered.length === 0) {
+                const isPeg = rekananTab === 'pegawai';
                 container.innerHTML = `
                     <div class="rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] p-8 text-center">
-                        <p class="text-[14px] font-medium text-[#334155]">Belum ada data rekanan</p>
-                        <p class="text-[12px] text-[#64748B] mt-1">Tambahkan rekanan melalui formulir di samping atau gunakan tombol Tambah Template.</p>
+                        <p class="text-[14px] font-medium text-[#334155]">${keyword ? 'Tidak ada hasil pencarian' : (isPeg ? 'Belum ada data pegawai / PNS' : 'Belum ada data penyedia')}</p>
+                        <p class="text-[12px] text-[#64748B] mt-1">${keyword ? 'Coba kata kunci lain, atau cek tab satunya.' : 'Tambahkan lewat formulir dan pilih jenis rekanan yang sesuai' + (isPeg ? '.' : ', atau gunakan tombol Tambah Template.')}</p>
                     </div>
                 `;
+                if (window.lucide) window.lucide.createIcons();
                 return;
             }
 
@@ -4667,7 +4751,7 @@ function writeSheetJson_(ss, name, arr) {
 
         const sbToRekananRow = r => ({
             id: Number(r.id), nama: r.nama || '-', npwp: r.npwp || '-',
-            alamat: r.alamat || '', skema_honor: r.skemaHonor || ''
+            alamat: r.alamat || '', skema_honor: r.skemaHonor || '', tipe: rekTipe(r)
         });
         const sbToLaporanRow = r => ({
             id: Number(r.id), tanggal: r.tanggal || null, nama_kegiatan: r.namaKegiatan || '-',
@@ -4709,6 +4793,7 @@ function writeSheetJson_(ss, name, arr) {
             rekananList = rk.map(r => {
                 const o = { id: Number(r.id), nama: r.nama, npwp: r.npwp, alamat: r.alamat || '' };
                 if (r.skema_honor) o.skemaHonor = r.skema_honor;
+                o.tipe = r.tipe || (r.skema_honor ? 'pegawai' : 'penyedia');
                 return o;
             });
             taxRecords = lp.map(r => r.payload);
