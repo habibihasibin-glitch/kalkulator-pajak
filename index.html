@@ -1206,9 +1206,32 @@
                         <div>
                             <span class="block text-[13px] font-medium text-[#334155] mb-1.5">Jenis Rekanan</span>
                             <div class="seg" role="radiogroup" aria-label="Jenis rekanan">
-                                <label><input type="radio" name="rek-tipe" value="penyedia" checked><span class="seg-item"><i data-lucide="building-2" class="w-4 h-4"></i>Penyedia</span></label>
-                                <label><input type="radio" name="rek-tipe" value="pegawai"><span class="seg-item"><i data-lucide="user-round" class="w-4 h-4"></i>Pegawai / PNS</span></label>
+                                <label><input type="radio" name="rek-tipe" value="penyedia" checked onchange="togglePegawaiFields('rek-tipe', 'rek-pegawai-fields')"><span class="seg-item"><i data-lucide="building-2" class="w-4 h-4"></i>Penyedia</span></label>
+                                <label><input type="radio" name="rek-tipe" value="pegawai" onchange="togglePegawaiFields('rek-tipe', 'rek-pegawai-fields')"><span class="seg-item"><i data-lucide="user-round" class="w-4 h-4"></i>Pegawai / PNS</span></label>
                             </div>
+                        </div>
+
+                        <div id="rek-pegawai-fields" class="hidden">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label for="rek-ptkp" class="block text-[13px] font-medium text-[#334155] mb-1.5">Status PTKP</label>
+                                    <select id="rek-ptkp" class="w-full ui-input">
+                                        <option value="">— Belum diisi —</option>
+                                        <option>TK/0</option><option>TK/1</option><option>TK/2</option><option>TK/3</option>
+                                        <option>K/0</option><option>K/1</option><option>K/2</option><option>K/3</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="rek-golongan" class="block text-[13px] font-medium text-[#334155] mb-1.5">Golongan (PNS)</label>
+                                    <select id="rek-golongan" class="w-full ui-input">
+                                        <option value="">— Tanpa golongan —</option>
+                                        <option value="gol12">Gol. I / II (final 0%)</option>
+                                        <option value="gol3">Gol. III (final 5%)</option>
+                                        <option value="gol4">Gol. IV (final 15%)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-[#64748B] mt-2">Bila golongan diisi, tarif final PNS dipilih otomatis. Bila kosong, status PTKP dipakai untuk memilih kategori TER (A/B/C).</p>
                         </div>
 
                         <div>
@@ -1283,11 +1306,34 @@
                         <div>
                             <span class="block text-[13px] font-medium text-[#334155] mb-1.5">Jenis Rekanan</span>
                             <div class="seg" role="radiogroup" aria-label="Jenis rekanan">
-                                <label><input type="radio" name="edit-rek-tipe" value="penyedia" checked><span class="seg-item"><i data-lucide="building-2" class="w-4 h-4"></i>Penyedia</span></label>
-                                <label><input type="radio" name="edit-rek-tipe" value="pegawai"><span class="seg-item"><i data-lucide="user-round" class="w-4 h-4"></i>Pegawai / PNS</span></label>
+                                <label><input type="radio" name="edit-rek-tipe" value="penyedia" checked onchange="togglePegawaiFields('edit-rek-tipe', 'edit-rek-pegawai-fields')"><span class="seg-item"><i data-lucide="building-2" class="w-4 h-4"></i>Penyedia</span></label>
+                                <label><input type="radio" name="edit-rek-tipe" value="pegawai" onchange="togglePegawaiFields('edit-rek-tipe', 'edit-rek-pegawai-fields')"><span class="seg-item"><i data-lucide="user-round" class="w-4 h-4"></i>Pegawai / PNS</span></label>
                             </div>
                         </div>
 
+
+                        <div id="edit-rek-pegawai-fields" class="hidden">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label for="edit-rek-ptkp" class="block text-[13px] font-medium text-[#334155] mb-1.5">Status PTKP</label>
+                                    <select id="edit-rek-ptkp" class="w-full ui-input">
+                                        <option value="">— Belum diisi —</option>
+                                        <option>TK/0</option><option>TK/1</option><option>TK/2</option><option>TK/3</option>
+                                        <option>K/0</option><option>K/1</option><option>K/2</option><option>K/3</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="edit-rek-golongan" class="block text-[13px] font-medium text-[#334155] mb-1.5">Golongan (PNS)</label>
+                                    <select id="edit-rek-golongan" class="w-full ui-input">
+                                        <option value="">— Tanpa golongan —</option>
+                                        <option value="gol12">Gol. I / II (final 0%)</option>
+                                        <option value="gol3">Gol. III (final 5%)</option>
+                                        <option value="gol4">Gol. IV (final 15%)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-[#64748B] mt-2">Bila golongan diisi, tarif final PNS dipilih otomatis. Bila kosong, status PTKP dipakai untuk memilih kategori TER (A/B/C).</p>
+                        </div>
 
                         <div>
                             <label for="edit-rek-nama" class="block text-[13px] font-medium text-[#334155] mb-1.5">
@@ -2637,9 +2683,10 @@ function writeSheetJson_(ss, name, arr) {
             if (!r) return;
             row.querySelector('[data-field="nama"]').value = r.nama;
             row.querySelector('[data-field="nik"]').value = (r.npwp && r.npwp !== '-') ? r.npwp : '';
-            if (r.skemaHonor) {
+            const autoScheme = schemeForRekanan(r) || r.skemaHonor;
+            if (autoScheme) {
                 const sc = row.querySelector('[data-field="scheme"]');
-                if (sc) sc.value = r.skemaHonor;
+                if (sc) sc.value = autoScheme;
                 handleRecipientSchemeChange(rowId, false);
             }
             calculateTax();
@@ -2986,10 +3033,12 @@ function writeSheetJson_(ss, name, arr) {
                             existing.skemaHonor = p.scheme;
                             honorAdded += 0;
                         }
+                        if (!existing.golongan && !existing.ptkp && SCHEME_GOL[p.scheme]) existing.golongan = SCHEME_GOL[p.scheme];
                         return;
                     }
                     const entry = { id: Date.now() + 100 + honorAdded, nama: nm, npwp: np, alamat: '', tipe: 'pegawai' };
                     if (p.scheme && p.scheme !== 'manual') entry.skemaHonor = p.scheme;
+                    if (SCHEME_GOL[p.scheme]) entry.golongan = SCHEME_GOL[p.scheme];
                     rekananList.unshift(entry);
                     honorAdded += 1;
                 });
@@ -3195,6 +3244,13 @@ function writeSheetJson_(ss, name, arr) {
             if (selected) {
                 namaInput.value = selected.nama;
                 npwpInput.value = selected.npwp;
+                const cat = document.querySelector('input[name="kategori-belanja"]:checked')?.value;
+                const autoScheme = schemeForRekanan(selected);
+                const schemeSel = document.getElementById('select-honorarium-scheme');
+                if (cat === 'honorarium' && autoScheme && schemeSel) {
+                    schemeSel.value = autoScheme;
+                    calculateTax();
+                }
             } else {
                 namaInput.value = '';
                 npwpInput.value = '';
@@ -3218,13 +3274,14 @@ function writeSheetJson_(ss, name, arr) {
             }
 
             const tipe = readTipe('rek-tipe');
-            rekananList.unshift({
-                id: Date.now(),
-                nama,
-                npwp,
-                alamat,
-                tipe
-            });
+            const newRek = { id: Date.now(), nama, npwp, alamat, tipe };
+            if (tipe === 'pegawai') {
+                const ptkpVal = document.getElementById('rek-ptkp').value;
+                const golVal = document.getElementById('rek-golongan').value;
+                if (ptkpVal) newRek.ptkp = ptkpVal;
+                if (golVal) newRek.golongan = golVal;
+            }
+            rekananList.unshift(newRek);
             rekananTab = tipe;
 
             saveRekananToStorage();
@@ -3233,6 +3290,7 @@ function writeSheetJson_(ss, name, arr) {
             renderRekananList();
 
             event.target.reset();
+            togglePegawaiFields('rek-tipe', 'rek-pegawai-fields');
             showToast('Data rekanan berhasil ditambahkan!', 'success');
         };
 
@@ -3246,6 +3304,9 @@ function writeSheetJson_(ss, name, arr) {
             document.getElementById('edit-rek-alamat').value = rek.alamat || '';
             const tipeRadio = document.querySelector(`input[name="edit-rek-tipe"][value="${rekTipe(rek)}"]`);
             if (tipeRadio) tipeRadio.checked = true;
+            document.getElementById('edit-rek-ptkp').value = rek.ptkp || '';
+            document.getElementById('edit-rek-golongan').value = rek.golongan || '';
+            togglePegawaiFields('edit-rek-tipe', 'edit-rek-pegawai-fields');
 
             const modal = document.getElementById('rekanan-edit-modal');
             if (!modal) return;
@@ -3282,13 +3343,16 @@ function writeSheetJson_(ss, name, arr) {
             if (targetIndex === -1) return;
 
             const tipeBaru = readTipe('edit-rek-tipe');
-            rekananList[targetIndex] = {
-                ...rekananList[targetIndex],
-                nama,
-                npwp,
-                alamat,
-                tipe: tipeBaru
-            };
+            const updRek = { ...rekananList[targetIndex], nama, npwp, alamat, tipe: tipeBaru };
+            delete updRek.ptkp;
+            delete updRek.golongan;
+            if (tipeBaru === 'pegawai') {
+                const ptkpBaru = document.getElementById('edit-rek-ptkp').value;
+                const golBaru = document.getElementById('edit-rek-golongan').value;
+                if (ptkpBaru) updRek.ptkp = ptkpBaru;
+                if (golBaru) updRek.golongan = golBaru;
+            }
+            rekananList[targetIndex] = updRek;
             rekananTab = tipeBaru;
 
             saveRekananToStorage();
@@ -3310,6 +3374,41 @@ function writeSheetJson_(ss, name, arr) {
         let rekananTab = 'penyedia';
         const rekTipe = r => r.tipe || (r.skemaHonor ? 'pegawai' : 'penyedia');
         const readTipe = name => document.querySelector(`input[name="${name}"]:checked`)?.value === 'pegawai' ? 'pegawai' : 'penyedia';
+
+        const GOL_LABEL = { gol12: 'Gol. I/II', gol3: 'Gol. III', gol4: 'Gol. IV' };
+        const GOL_SCHEME = { gol12: 'final_gol12', gol3: 'final_gol3', gol4: 'final_gol4' };
+        const SCHEME_GOL = { final_gol12: 'gol12', final_gol3: 'gol3', final_gol4: 'gol4' };
+        const SCHEME_SHORT = { final_gol12: 'Final 0%', final_gol3: 'Final 5%', final_gol4: 'Final 15%', ter_a: 'TER A', ter_b: 'TER B', ter_c: 'TER C' };
+
+        function terCategoryFromPtkp(ptkp) {
+            const p = String(ptkp || '').toUpperCase();
+            if (['TK/0', 'TK/1', 'K/0'].includes(p)) return 'A';
+            if (['TK/2', 'TK/3', 'K/1', 'K/2'].includes(p)) return 'B';
+            if (p === 'K/3') return 'C';
+            return '';
+        }
+
+        // Skema PPh 21 otomatis: golongan (final PNS) didahulukan, lalu kategori TER dari PTKP
+        function schemeForRekanan(r) {
+            if (!r) return '';
+            if (r.golongan && GOL_SCHEME[r.golongan]) return GOL_SCHEME[r.golongan];
+            const c = terCategoryFromPtkp(r.ptkp);
+            return c ? 'ter_' + c.toLowerCase() : '';
+        }
+
+        function rekananChips(r) {
+            if (rekTipe(r) !== 'pegawai') return '';
+            const out = [];
+            if (r.golongan) out.push(`<span class="ui-badge ui-badge-neutral">${escapeHTML(GOL_LABEL[r.golongan] || r.golongan)}</span>`);
+            if (r.ptkp) out.push(`<span class="ui-badge ui-badge-neutral">PTKP ${escapeHTML(r.ptkp)}</span>`);
+            const sch = schemeForRekanan(r);
+            if (sch) out.push(`<span class="ui-badge ui-badge-indigo">Otomatis: ${SCHEME_SHORT[sch]}</span>`);
+            return out.length ? `<div class="flex flex-wrap gap-1.5 mt-1.5">${out.join('')}</div>` : '';
+        }
+
+        window.togglePegawaiFields = function(radioName, wrapperId) {
+            document.getElementById(wrapperId)?.classList.toggle('hidden', readTipe(radioName) !== 'pegawai');
+        };
 
         window.setRekananTab = function(tab) {
             rekananTab = tab === 'pegawai' ? 'pegawai' : 'penyedia';
@@ -3358,6 +3457,7 @@ function writeSheetJson_(ss, name, arr) {
                         <p class="text-[14px] font-semibold text-[#0F172A] truncate">${escapeHTML(r.nama)}</p>
                         <p class="text-[12px] font-mono text-[#4F46E5] mt-0.5">NPWP: ${escapeHTML(r.npwp)}</p>
                         ${r.skemaHonor ? '<span class="ui-badge ui-badge-indigo mt-1">Penerima honorarium</span>' : ''}
+                        ${rekananChips(r)}
                         ${r.alamat ? `<p class="text-[12px] text-[#64748B] mt-1">${escapeHTML(r.alamat)}</p>` : ''}
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
@@ -4878,7 +4978,8 @@ function writeSheetJson_(ss, name, arr) {
 
         const sbToRekananRow = r => ({
             id: Number(r.id), nama: r.nama || '-', npwp: r.npwp || '-',
-            alamat: r.alamat || '', skema_honor: r.skemaHonor || '', tipe: rekTipe(r)
+            alamat: r.alamat || '', skema_honor: r.skemaHonor || '', tipe: rekTipe(r),
+            ptkp: r.ptkp || '', golongan: r.golongan || ''
         });
         const sbToLaporanRow = r => ({
             id: Number(r.id), tanggal: r.tanggal || null, nama_kegiatan: r.namaKegiatan || '-',
@@ -4921,6 +5022,8 @@ function writeSheetJson_(ss, name, arr) {
                 const o = { id: Number(r.id), nama: r.nama, npwp: r.npwp, alamat: r.alamat || '' };
                 if (r.skema_honor) o.skemaHonor = r.skema_honor;
                 o.tipe = r.tipe || (r.skema_honor ? 'pegawai' : 'penyedia');
+                if (r.ptkp) o.ptkp = r.ptkp;
+                if (r.golongan) o.golongan = r.golongan;
                 return o;
             });
             taxRecords = lp.map(r => r.payload);
