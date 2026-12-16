@@ -1376,6 +1376,11 @@
                     <div class="flex flex-wrap items-center gap-2.5">
                         <select id="lap-filter-bulan" onchange="setPeriod(this.value)" aria-label="Filter periode laporan" title="Filter periode"
                             class="ui-input ui-input-sm"></select>
+                        <button type="button" onclick="openRekapOrangModal()"
+                            class="btn-secondary btn-sm inline-flex items-center gap-2 text-[#4F46E5]">
+                            <i data-lucide="users" class="w-4 h-4"></i>
+                            <span>Rekap Per Orang</span>
+                        </button>
                         <button type="button" onclick="exportCSV()"
                             class="btn-primary btn-sm inline-flex items-center gap-2">
                             <i data-lucide="download" class="w-4 h-4"></i>
@@ -1465,6 +1470,33 @@
             </section>
 
             <!-- Modal Pop-up Rincian Penerima Honorarium -->
+            <div id="rekap-orang-modal" class="modal-shell fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#0F172A]/40 backdrop-blur-[1px]">
+                <div class="bg-white border border-[#E2E8F0] rounded-[14px] shadow-lg w-full max-w-3xl max-h-[88vh] overflow-y-auto p-5 sm:p-6 space-y-4">
+                    <div class="flex items-start justify-between gap-4 border-b border-[#E2E8F0] pb-4">
+                        <div>
+                            <span class="ui-badge ui-badge-indigo mb-1.5">Rekap PPh Pasal 21</span>
+                            <h3 class="text-[16px] font-semibold text-[#0F172A]">Rekap Honorarium Per Orang</h3>
+                            <p id="rekap-orang-subtitle" class="text-[13px] text-[#64748B] mt-0.5"></p>
+                        </div>
+                        <button type="button" onclick="closeRekapOrangModal()" aria-label="Tutup" class="p-2 rounded-lg text-[#64748B] hover:text-[#0F172A] hover:bg-[#F8FAFC]">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2.5 text-[12px]">
+                        <div class="ui-subcard p-3"><span class="text-[#64748B]">Jumlah Orang</span><p id="rekap-orang-n" class="text-[15px] font-bold text-[#0F172A] mt-0.5 tabular-nums">0</p></div>
+                        <div class="ui-subcard p-3"><span class="text-[#64748B]">Total Bruto</span><p id="rekap-orang-bruto" class="text-[15px] font-bold text-[#0F172A] mt-0.5 tabular-nums">Rp 0</p></div>
+                        <div class="ui-subcard p-3"><span class="text-[#64748B]">Total PPh 21</span><p id="rekap-orang-pph" class="text-[15px] font-bold c-tax mt-0.5 tabular-nums">Rp 0</p></div>
+                    </div>
+                    <div id="rekap-orang-list" class="space-y-2.5"></div>
+                    <div class="pt-2 flex flex-wrap justify-end gap-2.5">
+                        <button type="button" onclick="exportRekapOrang()" class="btn-secondary btn-sm inline-flex items-center gap-2 text-[#4F46E5]">
+                            <i data-lucide="download" class="w-4 h-4"></i><span>Unduh Excel</span>
+                        </button>
+                        <button type="button" onclick="closeRekapOrangModal()" class="btn-primary btn-sm">Tutup</button>
+                    </div>
+                </div>
+            </div>
+
             <div id="honor-detail-modal" class="modal-shell fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#0F172A]/40 backdrop-blur-[1px]">
                 <div class="bg-white border border-[#E2E8F0] rounded-[14px] shadow-lg w-full max-w-3xl max-h-[88vh] overflow-y-auto p-6 space-y-4">
                     <div class="flex items-start justify-between gap-4 border-b border-[#E2E8F0] pb-4">
@@ -2551,9 +2583,9 @@ function writeSheetJson_(ss, name, arr) {
                     </button>
                 </div>
                 <select data-field="pick" onchange="handleRecipientPick('${rowId}')" aria-label="Pilih dari rekanan tersimpan"
-                    class="${rekananList.length ? '' : 'hidden'} w-full ui-input ui-input-sm">
-                    <option value="">-- Pilih dari Rekanan Tersimpan (opsional) --</option>
-                    ${[...rekananList].sort((a, b) => (rekTipe(a) === 'pegawai' ? 0 : 1) - (rekTipe(b) === 'pegawai' ? 0 : 1)).map(r => `<option value="${escapeHTML(String(r.id))}">${escapeHTML(r.nama)} (${escapeHTML(r.npwp)})</option>`).join('')}
+                    class="${rekananList.some(r => rekTipe(r) === 'pegawai') ? '' : 'hidden'} w-full ui-input ui-input-sm">
+                    <option value="">-- Pilih dari Pegawai / PNS Tersimpan (opsional) --</option>
+                    ${rekananList.filter(r => rekTipe(r) === 'pegawai').map(r => `<option value="${escapeHTML(String(r.id))}">${escapeHTML(r.nama)} (${escapeHTML(r.npwp)})</option>`).join('')}
                 </select>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <input type="text" data-field="nama" value="${namaVal}" oninput="calculateTax()" placeholder="Nama Penerima"
@@ -5019,6 +5051,118 @@ function writeSheetJson_(ss, name, arr) {
             if (data.session) await sbOnSession(data.session); else sbShowAuth();
             c.auth.onAuthStateChange(evt => { if (evt === 'SIGNED_OUT') { sbReady = false; sbShowAuth(); } });
         }
+
+        // ==================== REKAP PPh 21 PER ORANG ====================
+        let lastRekapOrang = [];
+
+        function buildRekapPerOrang(records) {
+            const map = new Map();
+            const add = (nama, nik, bruto, pph21, rec) => {
+                const digits = String(nik || '').replace(/\D/g, '');
+                const key = digits.length >= 10 ? 'n:' + digits : 'm:' + String(nama || '').trim().toLowerCase();
+                if (!map.has(key)) map.set(key, { nama: nama || '-', nik: '-', bruto: 0, pph21: 0, netto: 0, items: [] });
+                const e = map.get(key);
+                if (e.nik === '-' && nik && nik !== '-') e.nik = nik;
+                e.bruto += bruto;
+                e.pph21 += pph21;
+                e.netto += Math.max(0, bruto - pph21);
+                e.items.push({ kegiatan: rec.namaKegiatan || '-', tanggal: rec.tanggal || '-', bruto, pph21 });
+            };
+            records.forEach(r => {
+                if (Array.isArray(r.honorariumRecipients) && r.honorariumRecipients.length > 0) {
+                    r.honorariumRecipients.forEach(p => add(p.nama, p.nikNpwp, Number(p.bruto) || 0, Number(p.pph21) || 0, r));
+                } else if (r.kategori === 'honorarium') {
+                    const t = (r.taxDetails || []).find(x => x.value === 'pph21');
+                    add(r.rekananNama, r.rekananNpwp, Number(r.pagu) || 0, t ? Number(t.amount) || 0 : Number(r.nominalPajak) || 0, r);
+                }
+            });
+            return [...map.values()].sort((a, b) => String(a.nama).localeCompare(String(b.nama), 'id'));
+        }
+
+        window.openRekapOrangModal = function() {
+            lastRekapOrang = buildRekapPerOrang(getFilteredRecords());
+            const list = document.getElementById('rekap-orang-list');
+            const totalBruto = lastRekapOrang.reduce((a, x) => a + x.bruto, 0);
+            const totalPph = lastRekapOrang.reduce((a, x) => a + x.pph21, 0);
+            document.getElementById('rekap-orang-subtitle').textContent = 'Periode: ' + periodLabel(activePeriod) + ' • mengikuti filter periode di Laporan';
+            document.getElementById('rekap-orang-n').textContent = lastRekapOrang.length;
+            document.getElementById('rekap-orang-bruto').textContent = formatRupiah(totalBruto);
+            document.getElementById('rekap-orang-pph').textContent = formatRupiah(totalPph);
+
+            list.innerHTML = lastRekapOrang.length === 0
+                ? `<div class="rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] p-8 text-center">
+                        <p class="text-[14px] font-medium text-[#334155]">Belum ada data honorarium pada periode ini</p>
+                        <p class="text-[12px] text-[#64748B] mt-1">Rekap diambil dari transaksi kategori Honorarium (satu penerima maupun multi-penerima).</p>
+                   </div>`
+                : lastRekapOrang.map(e => `
+                    <details class="ui-subcard">
+                        <summary class="cursor-pointer list-none p-3.5 flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="text-[14px] font-semibold text-[#0F172A] truncate">${escapeHTML(e.nama)}</p>
+                                <p class="text-[12px] text-[#64748B] truncate">${escapeHTML(e.nik)} • ${e.items.length} kegiatan</p>
+                            </div>
+                            <div class="text-right shrink-0 tabular-nums">
+                                <p class="text-[11px] text-[#64748B]">PPh 21</p>
+                                <p class="text-[14px] font-semibold c-tax">${formatRupiah(e.pph21)}</p>
+                            </div>
+                        </summary>
+                        <div class="px-3.5 pb-3.5 space-y-2.5 tabular-nums">
+                            <div class="grid grid-cols-3 gap-2 text-[12px]">
+                                <div><span class="text-[#64748B]">Bruto</span><p class="font-semibold text-[#0F172A]">${formatRupiah(e.bruto)}</p></div>
+                                <div><span class="text-[#64748B]">PPh 21</span><p class="font-semibold c-tax">${formatRupiah(e.pph21)}</p></div>
+                                <div><span class="text-[#64748B]">Netto</span><p class="font-semibold c-net">${formatRupiah(e.netto)}</p></div>
+                            </div>
+                            <div class="divide-y divide-[#E2E8F0] text-[12px] border-t border-[#E2E8F0]">
+                                ${e.items.map(it => `
+                                    <div class="py-2 flex items-start justify-between gap-3">
+                                        <div class="min-w-0"><p class="text-[#0F172A] font-medium">${escapeHTML(it.kegiatan)}</p><p class="text-[#64748B]">${escapeHTML(it.tanggal)}</p></div>
+                                        <div class="text-right shrink-0"><p class="text-[#0F172A]">${formatRupiah(it.bruto)}</p><p class="c-tax">${formatRupiah(it.pph21)}</p></div>
+                                    </div>`).join('')}
+                            </div>
+                        </div>
+                    </details>`).join('');
+
+            const modal = document.getElementById('rekap-orang-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            if (window.lucide) window.lucide.createIcons();
+        };
+
+        window.closeRekapOrangModal = function() {
+            const modal = document.getElementById('rekap-orang-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.exportRekapOrang = function() {
+            if (lastRekapOrang.length === 0) { showToast('Tidak ada data untuk diunduh pada periode ini.', 'error'); return; }
+            try {
+                const rekap = [
+                    [`Rekap PPh Pasal 21 Per Orang — ${periodLabel(activePeriod)}`], [],
+                    ['No', 'Nama', 'NIK / NPWP', 'Jumlah Kegiatan', 'Bruto', 'PPh 21', 'Netto']
+                ];
+                lastRekapOrang.forEach((e, i) => rekap.push([i + 1, e.nama, e.nik, e.items.length, e.bruto, e.pph21, e.netto]));
+                rekap.push(['', 'TOTAL', '', lastRekapOrang.reduce((a, x) => a + x.items.length, 0),
+                    lastRekapOrang.reduce((a, x) => a + x.bruto, 0), lastRekapOrang.reduce((a, x) => a + x.pph21, 0), lastRekapOrang.reduce((a, x) => a + x.netto, 0)]);
+
+                const rincian = [['Nama', 'NIK / NPWP', 'Tanggal', 'Kegiatan', 'Bruto', 'PPh 21', 'Netto']];
+                lastRekapOrang.forEach(e => e.items.forEach(it => rincian.push([e.nama, e.nik, it.tanggal, it.kegiatan, it.bruto, it.pph21, Math.max(0, it.bruto - it.pph21)])));
+
+                const wb = XLSX.utils.book_new();
+                const ws1 = XLSX.utils.aoa_to_sheet(rekap);
+                ws1['!cols'] = [{ wch: 5 }, { wch: 30 }, { wch: 22 }, { wch: 16 }, { wch: 16 }, { wch: 14 }, { wch: 16 }];
+                const ws2 = XLSX.utils.aoa_to_sheet(rincian);
+                ws2['!cols'] = [{ wch: 30 }, { wch: 22 }, { wch: 14 }, { wch: 40 }, { wch: 16 }, { wch: 14 }, { wch: 16 }];
+                XLSX.utils.book_append_sheet(wb, ws1, 'Rekap Per Orang');
+                XLSX.utils.book_append_sheet(wb, ws2, 'Rincian');
+                XLSX.writeFile(wb, `Rekap_PPh21_Per_Orang_${activePeriod === 'all' ? new Date().toISOString().slice(0, 10) : activePeriod}.xlsx`);
+                showToast('Rekap per orang berhasil diunduh.', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Gagal membuat file Excel.', 'error');
+            }
+        };
 
         function renderDashboard() { renderDashboardBase(); renderDashRecentCards(); }
         function renderReportTable() { populatePeriodSelects(); renderReportTableBase(); renderReportCards(); if (window.lucide) window.lucide.createIcons(); }
