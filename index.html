@@ -1009,8 +1009,10 @@
                             </div>
                         </div>
 
-                        <!-- Jenis Pajak (Otomatis & Terkunci sesuai Kategori) -->
-                        <div>
+                        <!-- Jenis Pajak (Otomatis & Terkunci sesuai Kategori).
+                             Disembunyikan karena sudah tampil di "Rincian Potongan Pajak"; tetap ada di DOM
+                             karena perhitungan membaca centang di sini. Hapus class "hidden" untuk menampilkan kembali. -->
+                        <div id="tax-type-block" class="hidden">
                             <div class="flex items-center justify-between mb-2">
                                 <label class="text-[13px] font-medium text-[#334155]">Jenis Pajak Terpilih</label>
                                 <span id="tax-lock-badge" class="ui-badge ui-badge-indigo">Otomatis sesuai kategori</span>
