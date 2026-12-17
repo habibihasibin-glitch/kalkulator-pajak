@@ -326,6 +326,31 @@
         .seg > button.on .seg-count { background: var(--color-primary-light); color: var(--color-primary); }
         html.dark .seg > button.on .seg-count { background: rgba(129, 140, 248, .2); color: #C7D2FE; }
 
+        /* Paginasi & tabel yang bisa di-scroll */
+        .ui-card { scroll-margin-top: 84px; }
+        .pager-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-top: 1px solid #E2E8F0; }
+        .pager-btn { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 10px; border: 1px solid #E2E8F0; background: var(--color-surface); color: #334155; }
+        .pager-btn:hover:not(:disabled) { background: #EEF2FF; color: var(--color-primary); border-color: #C7D2FE; }
+        .pager-btn:disabled { opacity: .4; cursor: not-allowed; }
+        html.dark .pager-bar { border-top-color: #232C47; }
+        html.dark .pager-btn { border-color: #2F3960; color: #CBD5E1; }
+        html.dark .pager-btn:hover:not(:disabled) { background: #1A2240; color: #C7D2FE; border-color: #4A5686; }
+        @media (min-width: 1024px) {
+            .table-scroll { max-height: calc(100vh - 330px); min-height: 280px; overflow-y: auto; }
+            .table-scroll thead th { position: sticky; top: 0; z-index: 3; background: #F7F8FD; box-shadow: 0 1px 0 #E7E9F2; }
+            .table-scroll thead th.sticky { z-index: 4; }
+            .table-scroll tfoot td { position: sticky; bottom: 0; z-index: 3; background: #F7F8FD; box-shadow: 0 -1px 0 #CBD5E1; }
+            html.dark .table-scroll thead th, html.dark .table-scroll tfoot td { background: #171E36; }
+            html.dark .table-scroll thead th { box-shadow: 0 1px 0 #232C47; }
+            html.dark .table-scroll tfoot td { box-shadow: 0 -1px 0 #2F3960; }
+
+            /* Rekanan: form menempel, daftar 2 kolom */
+            #rekanan-form-card { position: sticky; top: 100px; max-height: calc(100vh - 124px); overflow-y: auto; }
+            #rekanan-list-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+            #rekanan-list-container > * { margin-top: 0 !important; }
+            #rekanan-list-container > .border-dashed { grid-column: 1 / -1; }
+        }
+
         /* Scrollbar */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #F5F6FB; }
@@ -843,7 +868,7 @@
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
                     <!-- Form Input Kalkulator -->
-                    <form id="tax-form" onsubmit="handleSaveCalculation(event)" class="lg:col-span-7 ui-card p-5 sm:p-6 space-y-5">
+                    <form id="tax-form" onsubmit="handleSaveCalculation(event)" class="lg:col-span-8 ui-card p-5 sm:p-6 space-y-5">
                         <div class="border-b border-[#E2E8F0] pb-4">
                             <h2 class="text-[18px] font-semibold text-[#0F172A]">Input Perhitungan Pajak</h2>
                             <p class="text-[13px] text-[#64748B] mt-0.5">Lengkapi detail kegiatan, kategori belanja, rekanan, dan jenis pajak.</p>
@@ -1197,7 +1222,7 @@
             <section id="tab-rekanan" class="tab-content hidden space-y-6">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                     <!-- Form Tambah Rekanan -->
-                    <form onsubmit="handleAddRekanan(event)" class="lg:col-span-5 ui-card p-5 sm:p-6 space-y-4">
+                    <form id="rekanan-form-card" onsubmit="handleAddRekanan(event)" class="lg:col-span-4 ui-card p-5 sm:p-6 space-y-4">
                         <div class="border-b border-[#E2E8F0] pb-4">
                             <h2 class="text-[16px] font-semibold text-[#0F172A]">Tambah Data Rekanan</h2>
                             <p class="text-[13px] text-[#64748B] mt-0.5">Simpan master penyedia dan pegawai beserta nomor NPWP 16 digit untuk mempermudah pengisian.</p>
@@ -1293,6 +1318,7 @@
                         </div>
                         <div id="rekanan-tabs" class="seg" role="tablist" aria-label="Daftar rekanan"></div>
                         <div id="rekanan-list-container" class="space-y-3"></div>
+                        <div id="rekanan-pager" class="pager-bar hidden !border-t-0 !px-0 !pb-0"></div>
                     </div>
                 </div>
             </section>
@@ -1474,7 +1500,7 @@
                 <!-- Tabel Laporan Riwayat Perhitungan (Kolom Pajak Terpisah per Transaksi) -->
                 <div class="ui-card overflow-hidden">
                     <div id="laporan-cards" class="lg:hidden p-3 space-y-3"></div>
-                    <div class="overflow-x-auto hidden lg:block">
+                    <div class="table-scroll overflow-x-auto hidden lg:block">
                         <table class="w-full text-left border-collapse min-w-[1460px]">
                             <thead>
                                 <tr class="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[12px] font-semibold uppercase tracking-wider text-[#64748B]">
@@ -1498,7 +1524,7 @@
                             <tbody id="laporan-table-body" class="divide-y divide-[#E2E8F0] text-[13px] text-[#0F172A]"></tbody>
                             <tfoot id="laporan-table-foot" class="hidden border-t border-[#CBD5E1] bg-[#F8FAFC] text-[13px] font-semibold text-[#0F172A] tabular-nums">
                                 <tr>
-                                    <td colspan="4" class="py-3.5 px-3.5 text-right uppercase tracking-wider text-[#64748B]">JUMLAH / TOTAL</td>
+                                    <td colspan="4" class="py-3.5 px-3.5 text-right uppercase tracking-wider text-[#64748B]">TOTAL SEMUA HALAMAN</td>
                                     <td id="lap-foot-pagu" class="py-3.5 px-3.5 text-right whitespace-nowrap">Rp 0</td>
                                     <td id="lap-foot-dpp" class="py-3.5 px-3.5 text-right text-[#4F46E5] whitespace-nowrap">Rp 0</td>
                                     <td id="lap-foot-ppn" class="py-3.5 px-3.5 text-right tx-text whitespace-nowrap" style="--tx:var(--tx-ppn)">Rp 0</td>
@@ -1523,6 +1549,7 @@
                         <p id="laporan-empty-title" class="text-[15px] font-semibold text-[#0F172A]">Belum Ada Data Laporan</p>
                         <p id="laporan-empty-desc" class="text-[13px] text-[#64748B] mt-1">Silakan lakukan perhitungan pada menu Kalkulator lalu simpan ke laporan.</p>
                     </div>
+                    <div id="laporan-pager" class="pager-bar hidden"></div>
                 </div>
             </section>
 
@@ -1657,7 +1684,7 @@
                     </div>
 
                     <div id="rekon-cards" class="lg:hidden p-3 space-y-3"></div>
-                    <div class="overflow-x-auto hidden lg:block">
+                    <div class="table-scroll overflow-x-auto hidden lg:block">
                         <table class="w-full text-left border-collapse min-w-[2050px]">
                             <thead>
                                 <tr class="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[12px] font-semibold uppercase tracking-wider text-[#64748B]">
@@ -1684,7 +1711,7 @@
                             <tbody id="rekon-table-body" class="divide-y divide-[#E2E8F0] text-[13px] text-[#0F172A]"></tbody>
                             <tfoot id="rekon-table-foot" class="hidden border-t border-[#CBD5E1] bg-[#F8FAFC] text-[13px] font-semibold text-[#0F172A] tabular-nums">
                                 <tr>
-                                    <td colspan="4" class="py-3.5 px-3.5 text-right uppercase tracking-wider text-[#64748B]">JUMLAH / TOTAL</td>
+                                    <td colspan="4" class="py-3.5 px-3.5 text-right uppercase tracking-wider text-[#64748B]">TOTAL SEMUA HALAMAN</td>
                                     <td id="rekon-foot-sp2d" class="py-3.5 px-3.5 text-right whitespace-nowrap">Rp 0</td>
                                     <td id="rekon-foot-belanja" class="py-3.5 px-3.5 text-right whitespace-nowrap">Rp 0</td>
                                     <td colspan="5" class="py-3.5 px-3.5"></td>
@@ -1703,6 +1730,7 @@
                         <p id="rekon-empty-title" class="text-[15px] font-semibold text-[#0F172A]">Tabel Rekonsiliasi Masih Kosong</p>
                         <p id="rekon-empty-desc" class="text-[13px] text-[#64748B] mt-1">Simpan perhitungan di menu Kalkulator (selain Pajak Restoran/PB1) untuk memunculkan baris rekonsiliasi.</p>
                     </div>
+                    <div id="rekon-pager" class="pager-bar hidden"></div>
                 </div>
             </section>
 
@@ -3382,6 +3410,64 @@ function writeSheetJson_(ss, name, arr) {
             showToast('Data rekanan dihapus.');
         };
 
+        // ==================== PAGINASI ====================
+        const PAGER = {
+            laporan: { page: 1, size: 10, ctx: null, render: () => renderReportTable() },
+            rekon: { page: 1, size: 10, ctx: null, render: () => renderRekonsiliasiTable() },
+            rekanan: { page: 1, size: 10, ctx: null, render: () => renderRekananList() }
+        };
+
+        function pageSlice(key, arr, ctx) {
+            const st = PAGER[key];
+            if (ctx !== undefined && st.ctx !== ctx) { st.ctx = ctx; st.page = 1; }
+            const pages = Math.max(1, Math.ceil(arr.length / st.size));
+            st.page = Math.min(Math.max(1, st.page), pages);
+            const start = (st.page - 1) * st.size;
+            return { items: arr.slice(start, start + st.size), start, size: st.size, total: arr.length, pages, page: st.page };
+        }
+
+        function renderPager(elId, key, pg) {
+            const el = document.getElementById(elId);
+            if (!el) return;
+            if (!pg || pg.total === 0 || (pg.pages === 1 && pg.total <= 10)) {
+                el.classList.add('hidden');
+                el.innerHTML = '';
+                return;
+            }
+            const st = PAGER[key];
+            const from = pg.start + 1;
+            const to = Math.min(pg.start + pg.size, pg.total);
+            const chev = d => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+            el.classList.remove('hidden');
+            el.innerHTML = `
+                <p class="text-[12px] text-[#64748B] tabular-nums">Menampilkan <span class="font-semibold text-[#0F172A]">${from}–${to}</span> dari <span class="font-semibold text-[#0F172A]">${pg.total}</span></p>
+                <div class="flex items-center gap-3">
+                    <label class="hidden sm:flex items-center gap-1.5 text-[12px] text-[#64748B]">Baris
+                        <select onchange="setPageSize('${key}', this.value)" class="ui-input ui-input-sm" style="width:auto;padding-right:28px">
+                            ${[10, 25, 50, 100].map(n => `<option value="${n}" ${n === st.size ? 'selected' : ''}>${n}</option>`).join('')}
+                        </select>
+                    </label>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" class="pager-btn" aria-label="Halaman sebelumnya" ${pg.page <= 1 ? 'disabled' : ''} onclick="setPage('${key}', ${pg.page - 1})">${chev('M15 18l-6-6 6-6')}</button>
+                        <span class="text-[12px] font-medium text-[#334155] tabular-nums px-1">${pg.page} / ${pg.pages}</span>
+                        <button type="button" class="pager-btn" aria-label="Halaman berikutnya" ${pg.page >= pg.pages ? 'disabled' : ''} onclick="setPage('${key}', ${pg.page + 1})">${chev('M9 18l6-6-6-6')}</button>
+                    </div>
+                </div>`;
+        }
+
+        window.setPage = function(key, page) {
+            PAGER[key].page = page;
+            PAGER[key].render();
+            const host = document.getElementById(key === 'rekanan' ? 'rekanan-tabs' : key + '-pager');
+            (host?.closest('.ui-card') || host)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+
+        window.setPageSize = function(key, size) {
+            PAGER[key].size = Number(size) || 10;
+            PAGER[key].page = 1;
+            PAGER[key].render();
+        };
+
         let rekananTab = 'penyedia';
         const rekTipe = r => r.tipe || (r.skemaHonor ? 'pegawai' : 'penyedia');
         const readTipe = name => document.querySelector(`input[name="${name}"]:checked`)?.value === 'pegawai' ? 'pegawai' : 'penyedia';
@@ -3577,6 +3663,9 @@ function writeSheetJson_(ss, name, arr) {
 
             const filtered = matched.filter(r => rekTipe(r) === rekananTab);
 
+            const pgRek = pageSlice('rekanan', filtered, keyword + '|' + rekananTab);
+            renderPager('rekanan-pager', 'rekanan', pgRek);
+
             if (filtered.length === 0) {
                 const isPeg = rekananTab === 'pegawai';
                 container.innerHTML = `
@@ -3589,7 +3678,7 @@ function writeSheetJson_(ss, name, arr) {
                 return;
             }
 
-            container.innerHTML = filtered.map(r => `
+            container.innerHTML = pgRek.items.map(r => `
                 <div class="p-4 rounded-xl border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] flex items-center justify-between gap-3 transition-colors">
                     <div class="min-w-0">
                         <p class="text-[14px] font-semibold text-[#0F172A] truncate">${escapeHTML(r.nama)}</p>
@@ -3864,6 +3953,9 @@ function writeSheetJson_(ss, name, arr) {
                 ? `<span class="font-medium tx-text" style="--tx:var(--tx-${key})">${formatRupiah(amount)}</span>`
                 : '<span class="text-[#94A3B8]">-</span>';
 
+            const pgLap = pageSlice('laporan', viewRecords, activePeriod);
+            renderPager('laporan-pager', 'laporan', pgLap);
+
             viewRecords.forEach((item, index) => {
                 const pagu = item.pagu || 0;
                 const dpp = item.dpp || item.pagu || 0;
@@ -3936,7 +4028,7 @@ function writeSheetJson_(ss, name, arr) {
                         </div>
                     </td>
                 `;
-                tbody.appendChild(tr);
+                if (index >= pgLap.start && index < pgLap.start + pgLap.size) tbody.appendChild(tr);
             });
 
             document.getElementById('total-laporan-pagu').textContent = formatRupiah(totalPagu);
@@ -4342,6 +4434,10 @@ function writeSheetJson_(ss, name, arr) {
 
             const cellText = val => (val && String(val).trim() !== '' ? escapeHTML(val) : '<span class="text-[#94A3B8]">-</span>');
 
+            const rekonCtx = activePeriod + '|' + (document.getElementById('rekon-filter-status')?.value || 'all');
+            const pgRk = pageSlice('rekon', filteredEntries, rekonCtx);
+            renderPager('rekon-pager', 'rekon', pgRk);
+
             filteredEntries.forEach((entry, idx) => {
                 const m = entry.meta;
                 totalSp2d += Number(m.nilaiSp2d) || 0;
@@ -4384,7 +4480,7 @@ function writeSheetJson_(ss, name, arr) {
                         </div>
                     </td>
                 `;
-                tbody.appendChild(tr);
+                if (idx >= pgRk.start && idx < pgRk.start + pgRk.size) tbody.appendChild(tr);
             });
 
             if (tfoot && hasData) {
@@ -4753,7 +4849,9 @@ function writeSheetJson_(ss, name, arr) {
         function renderReportCards() {
             const el = document.getElementById('laporan-cards');
             if (!el) return;
-            el.innerHTML = getFilteredRecords().map((item, i) => {
+            const pgc = pageSlice('laporan', getFilteredRecords(), activePeriod);
+            el.innerHTML = pgc.items.map((item, k) => {
+                const i = pgc.start + k;
                 const sp = extractRecordTaxBreakdown(item);
                 const chips = [['ppn', 'PPN'], ['pph21', 'PPh 21'], ['pph22', 'PPh 22'], ['pph23', 'PPh 23'], ['pph42', 'PPh 4(2)'], ['pb1', 'PB1']]
                     .filter(c => sp[c[0]] > 0)
@@ -4795,7 +4893,9 @@ function writeSheetJson_(ss, name, arr) {
             if (!el) return;
             const filterVal = document.getElementById('rekon-filter-status')?.value || 'all';
             const list = getPeriodEntries().filter(e => filterVal === 'all' ? true : (filterVal === 'sudah' ? e.isSudahSetor : !e.isSudahSetor));
-            el.innerHTML = list.map((e, i) => {
+            const pgRc = pageSlice('rekon', list, activePeriod + '|' + filterVal);
+            el.innerHTML = pgRc.items.map((e, k) => {
+                const i = pgRc.start + k;
                 const m = e.meta;
                 const row = (label, val, mono) => (val && String(val).trim() !== '')
                     ? `<div class="flex justify-between gap-3 text-[12px]"><span class="text-[#64748B] shrink-0">${label}</span><span class="${mono ? 'font-mono' : ''} text-[#0F172A] text-right break-all">${escapeHTML(val)}</span></div>` : '';
