@@ -868,7 +868,7 @@
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
                     <!-- Form Input Kalkulator -->
-                    <form id="tax-form" onsubmit="handleSaveCalculation(event)" class="lg:col-span-8 ui-card p-5 sm:p-6 space-y-5">
+                    <form id="tax-form" onsubmit="handleSaveCalculation(event)" class="lg:col-span-7 ui-card p-5 sm:p-6 space-y-5">
                         <div class="border-b border-[#E2E8F0] pb-4">
                             <h2 class="text-[18px] font-semibold text-[#0F172A]">Input Perhitungan Pajak</h2>
                             <p class="text-[13px] text-[#64748B] mt-0.5">Lengkapi detail kegiatan, kategori belanja, rekanan, dan jenis pajak.</p>
@@ -1180,7 +1180,7 @@
                     </form>
 
                     <!-- Panel Ringkasan Perhitungan Real-time -->
-                    <div class="lg:col-span-5 ui-card p-5 sm:p-6 space-y-5 lg:sticky lg:top-[92px]">
+                    <div id="calc-result-panel" class="lg:col-span-5 ui-card p-5 sm:p-6 space-y-5 lg:sticky lg:top-[100px] lg:max-h-[calc(100vh-124px)] lg:overflow-y-auto">
                         <div class="border-b border-[#E2E8F0] pb-4">
                             <h3 class="text-[16px] font-semibold text-[#0F172A]">Rincian Perhitungan</h3>
                             <p class="text-[13px] text-[#64748B] mt-0.5">Estimasi otomatis berdasarkan komponen pajak yang dipilih</p>
@@ -1637,7 +1637,7 @@
                             <option value="sudah">Sudah Disetor</option>
                             <option value="belum">Belum Disetor</option>
                         </select>
-                        <select id="rekon-filter-bulan" onchange="setPeriod(this.value)" aria-label="Filter periode rekonsiliasi" title="Filter periode (juga dipakai saat unduh)"
+                        <select id="rekon-filter-bulan" onchange="setRekonPeriod(this.value)" aria-label="Filter bulan setor" title="Filter berdasarkan bulan setor (juga dipakai saat unduh)"
                             class="ui-input ui-input-sm"></select>
                         <button type="button" onclick="exportRekonsiliasiCSV()"
                             class="btn-primary btn-sm inline-flex items-center gap-2">
@@ -4373,9 +4373,10 @@ function writeSheetJson_(ss, name, arr) {
             if (!tbody) return;
 
             if (periodeLabel) {
-                periodeLabel.textContent = 'Periode: ' + periodLabel(activePeriod);
+                periodeLabel.textContent = 'Bulan setor: ' + (rekonPeriod === 'all' ? 'Semua' : periodLabel(rekonPeriod));
             }
 
+            populateRekonPeriodSelect();
             const allEntries = getPeriodEntries();
 
             let totalAllPajak = 0;
@@ -4418,7 +4419,7 @@ function writeSheetJson_(ss, name, arr) {
             if (rkTitle && rkDesc) {
                 if (taxRecords.length > 0 && !hasData) {
                     rkTitle.textContent = 'Tidak Ada Baris yang Cocok';
-                    rkDesc.textContent = 'Tidak ada baris rekonsiliasi untuk ' + periodLabel(activePeriod) + ' dengan filter status ini. Ubah periode atau status setor.';
+                    rkDesc.textContent = 'Tidak ada baris rekonsiliasi untuk bulan setor ' + periodLabel(rekonPeriod) + ' dengan filter status ini. Ubah periode atau status setor.';
                 } else {
                     rkTitle.textContent = 'Tabel Rekonsiliasi Masih Kosong';
                     rkDesc.textContent = 'Simpan perhitungan di menu Kalkulator (selain Pajak Restoran/PB1) untuk memunculkan baris rekonsiliasi.';
@@ -4434,7 +4435,7 @@ function writeSheetJson_(ss, name, arr) {
 
             const cellText = val => (val && String(val).trim() !== '' ? escapeHTML(val) : '<span class="text-[#94A3B8]">-</span>');
 
-            const rekonCtx = activePeriod + '|' + (document.getElementById('rekon-filter-status')?.value || 'all');
+            const rekonCtx = rekonPeriod + '|' + (document.getElementById('rekon-filter-status')?.value || 'all');
             const pgRk = pageSlice('rekon', filteredEntries, rekonCtx);
             renderPager('rekon-pager', 'rekon', pgRk);
 
@@ -4502,8 +4503,12 @@ function writeSheetJson_(ss, name, arr) {
             let periodTitle = 'SEMUA PERIODE';
             let periodFile = 'Semua_Periode';
             let periodShort = 'semua periode';
-            if (/^\d{4}-\d{2}$/.test(activePeriod)) {
-                const [py, pm] = activePeriod.split('-');
+            if (rekonPeriod === 'belum') {
+                periodTitle = 'BELUM ADA TANGGAL SETOR';
+                periodFile = 'Belum_Disetor';
+                periodShort = 'belum disetor';
+            } else if (/^\d{4}-\d{2}$/.test(rekonPeriod)) {
+                const [py, pm] = rekonPeriod.split('-');
                 const mn = ID_MONTHS[Number(pm) - 1].toUpperCase();
                 periodTitle = `BULAN ${mn} TAHUN ${py}`;
                 periodFile = `${mn}_${py}`;
@@ -4893,7 +4898,7 @@ function writeSheetJson_(ss, name, arr) {
             if (!el) return;
             const filterVal = document.getElementById('rekon-filter-status')?.value || 'all';
             const list = getPeriodEntries().filter(e => filterVal === 'all' ? true : (filterVal === 'sudah' ? e.isSudahSetor : !e.isSudahSetor));
-            const pgRc = pageSlice('rekon', list, activePeriod + '|' + filterVal);
+            const pgRc = pageSlice('rekon', list, rekonPeriod + '|' + filterVal);
             el.innerHTML = pgRc.items.map((e, k) => {
                 const i = pgRc.start + k;
                 const m = e.meta;
@@ -4967,6 +4972,7 @@ function writeSheetJson_(ss, name, arr) {
         function periodLabel(key) {
             if (key === 'all') return 'Semua periode';
             if (key === 'unknown') return 'Tanggal tidak dikenali';
+            if (key === 'belum') return 'Belum ada tanggal setor';
             const [y, mo] = key.split('-');
             return `${ID_MONTHS[Number(mo) - 1]} ${y}`;
         }
@@ -4975,9 +4981,43 @@ function writeSheetJson_(ss, name, arr) {
             return activePeriod === 'all' ? taxRecords : taxRecords.filter(r => getRecordMonthKey(r) === activePeriod);
         }
 
-        function getPeriodEntries() {
-            return buildRekonsiliasiEntries().filter(e => activePeriod === 'all' || e.periodKey === activePeriod);
+        // Rekonsiliasi memakai bulan SETOR (tanggal setor), bukan bulan input pajak
+        let rekonPeriod = 'all';
+
+        function getSetorMonthKey(entry) {
+            const t = String((entry && entry.meta && entry.meta.tanggalSetor) || '').trim();
+            let m = t.match(/^(\d{4})-(\d{2})-\d{2}/);
+            if (m) return `${m[1]}-${m[2]}`;
+            m = t.match(/^\d{1,2}[\/\-](\d{1,2})[\/\-](\d{4})/);
+            if (m) return `${m[2]}-${m[1].padStart(2, '0')}`;
+            return 'belum';
         }
+
+        function getPeriodEntries() {
+            return buildRekonsiliasiEntries().filter(e => rekonPeriod === 'all' || getSetorMonthKey(e) === rekonPeriod);
+        }
+
+        function populateRekonPeriodSelect() {
+            const el = document.getElementById('rekon-filter-bulan');
+            if (!el) return;
+            const all = buildRekonsiliasiEntries();
+            const counts = {};
+            all.forEach(e => { const k = getSetorMonthKey(e); counts[k] = (counts[k] || 0) + 1; });
+            const keys = Object.keys(counts).sort((a, b) => {
+                if (a === 'belum') return 1;
+                if (b === 'belum') return -1;
+                return b.localeCompare(a);
+            });
+            if (rekonPeriod !== 'all' && !keys.includes(rekonPeriod)) rekonPeriod = 'all';
+            el.innerHTML = `<option value="all">Semua bulan setor (${all.length})</option>` +
+                keys.map(k => `<option value="${k}">${k === 'belum' ? 'Belum ada tanggal setor' : 'Setor ' + escapeHTML(periodLabel(k))} (${counts[k]})</option>`).join('');
+            el.value = rekonPeriod;
+        }
+
+        window.setRekonPeriod = function(value) {
+            rekonPeriod = value || 'all';
+            renderRekonsiliasiTable();
+        };
 
         function populatePeriodSelects() {
             const counts = {};
@@ -4993,7 +5033,7 @@ function writeSheetJson_(ss, name, arr) {
             if (activePeriod !== 'all' && !keys.includes(activePeriod)) activePeriod = 'all';
             const html = `<option value="all">Semua periode (${taxRecords.length})</option>` +
                 keys.map(k => `<option value="${k}">${escapeHTML(periodLabel(k))} (${counts[k]})</option>`).join('');
-            ['lap-filter-bulan', 'rekon-filter-bulan'].forEach(id => {
+            ['lap-filter-bulan'].forEach(id => {
                 const el = document.getElementById(id);
                 if (!el) return;
                 el.innerHTML = html;
@@ -5004,7 +5044,6 @@ function writeSheetJson_(ss, name, arr) {
         window.setPeriod = function(value) {
             activePeriod = value || 'all';
             renderReportTable();
-            renderRekonsiliasiTable();
         };
 
         // ==================== BAGIKAN KE WHATSAPP ====================
