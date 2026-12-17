@@ -326,6 +326,22 @@
         .seg > button.on .seg-count { background: var(--color-primary-light); color: var(--color-primary); }
         html.dark .seg > button.on .seg-count { background: rgba(129, 140, 248, .2); color: #C7D2FE; }
 
+        /* Pengingat setor pajak */
+        .bn { position: relative; }
+        .bn-dot { position: absolute; top: 4px; left: calc(50% + 6px); min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: #DC2626; color: #fff; font-size: 10px; font-weight: 700; line-height: 17px; text-align: center; }
+        .unpaid-card { border-radius: 16px; border: 1px solid; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+        .unpaid-card.is-late { background: #FEF2F2; border-color: #FECACA; }
+        .unpaid-card.is-soon { background: #FFFBEB; border-color: #FDE68A; }
+        .unpaid-card.is-info { background: #EEF2FF; border-color: #E0E7FF; }
+        .unpaid-card .u-ico { width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .unpaid-card.is-late .u-ico { background: #FEE2E2; color: #B91C1C; }
+        .unpaid-card.is-soon .u-ico { background: #FEF3C7; color: #B45309; }
+        .unpaid-card.is-info .u-ico { background: #E0E7FF; color: #4F46E5; }
+        html.dark .unpaid-card.is-late { background: #2A1517; border-color: #5B2226; }
+        html.dark .unpaid-card.is-soon { background: #2A2210; border-color: #5A4A14; }
+        html.dark .unpaid-card.is-info { background: #1A2240; border-color: #2F3960; }
+        html.dark .unpaid-card .u-title { color: #F1F5F9; }
+
         /* Paginasi & tabel yang bisa di-scroll */
         .ui-card { scroll-margin-top: 84px; }
         .pager-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-top: 1px solid #E2E8F0; }
@@ -710,6 +726,7 @@
                     <i data-lucide="scale" class="w-[18px] h-[18px] shrink-0"></i>
                     <span class="sidebar-label truncate">Rekonsiliasi Pajak</span>
                 </span>
+                <span id="badge-rekon" class="sidebar-badge hidden px-2 py-0.5 text-[11px] font-semibold rounded-md bg-[#FEE2E2] text-[#B91C1C] tabular-nums">0</span>
             </button>
 
             <button type="button" onclick="switchTab('sheets')" id="nav-sheets" class="nav-btn nav-item" title="Sinkronisasi Google Sheets">
@@ -763,6 +780,9 @@
 
             <!-- ==================== TAB 1: DASHBOARD ==================== -->
             <section id="tab-dashboard" class="tab-content space-y-6 lg:space-y-8">
+
+                <!-- Pengingat setor pajak -->
+                <div id="unpaid-banner" class="hidden"></div>
 
                 <!-- 4 KPI Cards -->
                 <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 lg:gap-6">
@@ -1647,6 +1667,35 @@
                     </div>
                 </div>
 
+                                <!-- Pengaturan Pengingat Setor -->
+                <details id="reminder-settings" class="ui-card">
+                    <summary class="cursor-pointer list-none p-4 sm:p-5 flex items-center justify-between gap-3">
+                        <span class="flex items-center gap-2.5 text-[14px] font-semibold text-[#0F172A]">
+                            <i data-lucide="bell-ring" class="w-4 h-4 text-[#4F46E5]"></i>Pengingat Setor Pajak
+                        </span>
+                        <span id="reminder-summary" class="text-[12px] text-[#64748B] text-right"></span>
+                    </summary>
+                    <div class="px-4 sm:px-5 pb-5 space-y-4 border-t border-[#E2E8F0] pt-4">
+                        <div class="grid grid-cols-2 gap-3 max-w-md">
+                            <div>
+                                <label for="due-day-pph" class="block text-[13px] font-medium text-[#334155] mb-1.5">Jatuh tempo PPh (tanggal)</label>
+                                <input type="number" id="due-day-pph" min="1" max="31" inputmode="numeric" onchange="onReminderSettingChange()" class="w-full ui-input tabular-nums">
+                            </div>
+                            <div>
+                                <label for="due-day-ppn" class="block text-[13px] font-medium text-[#334155] mb-1.5">Jatuh tempo PPN (tanggal)</label>
+                                <input type="number" id="due-day-ppn" min="1" max="31" inputmode="numeric" onchange="onReminderSettingChange()" class="w-full ui-input tabular-nums">
+                            </div>
+                        </div>
+                        <p class="text-[12px] text-[#64748B]">Jatuh tempo dihitung dari tanggal SP2D: tanggal di atas pada bulan berikutnya. Nilai awal hanya perkiraan, sesuaikan dengan ketentuan yang berlaku di instansi Anda.</p>
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <span id="notif-status" class="text-[12px] text-[#64748B]"></span>
+                            <button type="button" onclick="enableReminderNotifications()" class="btn-secondary btn-sm text-[#4F46E5]">Aktifkan Notifikasi</button>
+                            <button type="button" onclick="testReminderNotification()" class="btn-secondary btn-sm">Uji Notifikasi</button>
+                        </div>
+                    </div>
+                </details>
+
+
                 <!-- 4 Kartu Ringkasan Status Rekonsiliasi -->
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                     <div class="ui-card p-4 sm:p-5">
@@ -1916,6 +1965,7 @@ function writeSheetJson_(ss, name, arr) {
         </button>
         <button type="button" class="bn" data-bn="more" onclick="openMoreSheet()" aria-label="Menu Lainnya">
             <i data-lucide="layout-grid"></i><span>Lainnya</span>
+            <span id="bn-more-dot" class="bn-dot hidden">0</span>
         </button>
     </nav>
 
@@ -1927,6 +1977,7 @@ function writeSheetJson_(ss, name, arr) {
         <button type="button" class="more-item" onclick="switchTab('rekonsiliasi')">
             <span class="ico"><i data-lucide="scale" class="w-5 h-5"></i></span>
             <span><b class="block text-[15px] text-[#0F172A]">Rekonsiliasi Pajak</b><small class="text-[12px] text-[#64748B]">Pencocokan potongan pajak &amp; status setor NTPN</small></span>
+            <span id="more-rekon-badge" class="hidden ml-auto px-2 py-0.5 text-[11px] font-semibold rounded-md bg-[#FEE2E2] text-[#B91C1C] tabular-nums">0</span>
         </button>
         <button type="button" class="more-item" onclick="switchTab('sheets')">
             <span class="ico"><i data-lucide="cloud" class="w-5 h-5"></i></span>
@@ -5379,6 +5430,7 @@ function writeSheetJson_(ss, name, arr) {
             if (u) u.textContent = session?.user?.email || '-';
             try {
                 await sbLoadAll();
+                maybeNotifyUnpaid();
             } catch (err) {
                 console.error('Gagal memuat dari Supabase:', err);
                 sbReady = false;
@@ -5544,9 +5596,183 @@ function writeSheetJson_(ss, name, arr) {
             }
         };
 
-        function renderDashboard() { renderDashboardBase(); renderDashRecentCards(); }
+        // ==================== PENGINGAT SETOR PAJAK ====================
+        const REMINDER_KEY = 'kalkulator_pajak_reminder_v1';
+        let reminderSettings = { dueDayPph: 10, dueDayPpn: 15, notif: false, lastNotified: '' };
+        try { Object.assign(reminderSettings, JSON.parse(localStorage.getItem(REMINDER_KEY) || '{}')); } catch (e) {}
+
+        function saveReminderSettings() {
+            try { localStorage.setItem(REMINDER_KEY, JSON.stringify(reminderSettings)); } catch (e) {}
+        }
+
+        function parseFlexibleDate(text, rec) {
+            const t = String(text || '').trim();
+            let m = t.match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+            m = t.match(/(\d{1,2})\s+([A-Za-z]+)\.?\s+(\d{4})/);
+            if (m) {
+                const mi = MONTH_ALIASES[m[2].slice(0, 3).toLowerCase()];
+                if (mi !== undefined) return new Date(Number(m[3]), mi, Number(m[1]));
+            }
+            m = t.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+            if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+            const id = Number(rec && rec.id);
+            if (id > 946684800000 && id < 4102444800000) { const d = new Date(id); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+            return null;
+        }
+
+        // Jatuh tempo = tanggal tertentu pada bulan setelah tanggal SP2D
+        function getDueDate(entry, rec) {
+            const base = parseFlexibleDate(entry.meta.tanggal, rec);
+            if (!base) return null;
+            const day = entry.taxValue === 'ppn' ? reminderSettings.dueDayPpn : reminderSettings.dueDayPph;
+            const y = base.getFullYear(), mo = base.getMonth() + 1;
+            const last = new Date(y, mo + 1, 0).getDate();
+            return new Date(y, mo, Math.min(Math.max(1, Number(day) || 10), last));
+        }
+
+        function getUnpaidSummary() {
+            const recById = new Map(taxRecords.map(r => [r.id, r]));
+            const today = new Date(); today.setHours(0, 0, 0, 0);
+            const items = buildRekonsiliasiEntries().filter(e => !e.isSudahSetor).map(e => {
+                const due = getDueDate(e, recById.get(e.recordId));
+                const diff = due ? Math.round((due - today) / 86400000) : null; // negatif = terlambat
+                return { entry: e, due, diff };
+            });
+            return {
+                count: items.length,
+                total: items.reduce((a, x) => a + x.entry.taxAmount, 0),
+                late: items.filter(x => x.diff !== null && x.diff < 0),
+                soon: items.filter(x => x.diff !== null && x.diff >= 0 && x.diff <= 3),
+                oldestLate: items.reduce((mx, x) => (x.diff !== null && x.diff < 0 ? Math.max(mx, -x.diff) : mx), 0)
+            };
+        }
+
+        function updateUnpaidUI() {
+            const u = getUnpaidSummary();
+            const set = (id, show, text) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.classList.toggle('hidden', !show);
+                if (text !== undefined) el.textContent = text;
+            };
+            set('badge-rekon', u.count > 0, u.count > 99 ? '99+' : String(u.count));
+            set('more-rekon-badge', u.count > 0, u.count > 99 ? '99+' : String(u.count));
+            set('bn-more-dot', u.count > 0, u.count > 99 ? '99+' : String(u.count));
+
+            const sum = document.getElementById('reminder-summary');
+            if (sum) sum.textContent = u.count ? `${u.count} belum disetor` + (u.late.length ? ` • ${u.late.length} terlambat` : '') : 'Semua sudah disetor';
+
+            const banner = document.getElementById('unpaid-banner');
+            if (banner) {
+                if (u.count === 0) { banner.classList.add('hidden'); banner.innerHTML = ''; }
+                else {
+                    const cls = u.late.length ? 'is-late' : (u.soon.length ? 'is-soon' : 'is-info');
+                    const title = u.late.length ? `${u.late.length} pajak terlambat disetor`
+                        : (u.soon.length ? `${u.soon.length} pajak jatuh tempo dalam 3 hari` : `${u.count} pajak belum disetor`);
+                    const detail = `${u.count} belum disetor • ${formatRupiah(u.total)}` + (u.oldestLate ? ` • terlambat terlama ${u.oldestLate} hari` : '');
+                    banner.className = '';
+                    banner.innerHTML = `
+                        <div class="unpaid-card ${cls}">
+                            <span class="u-ico"><i data-lucide="${u.late.length ? 'alarm-clock' : 'bell'}" class="w-5 h-5"></i></span>
+                            <div class="min-w-0 flex-1">
+                                <p class="u-title text-[14px] font-semibold text-[#0F172A]">${title}</p>
+                                <p class="text-[12px] text-[#64748B] mt-0.5 tabular-nums">${detail}</p>
+                            </div>
+                            <button type="button" onclick="openUnpaidRekon()" class="btn-secondary btn-sm shrink-0">Lihat</button>
+                        </div>`;
+                    if (window.lucide) window.lucide.createIcons();
+                }
+            }
+            const notifEl = document.getElementById('notif-status');
+            if (notifEl) {
+                notifEl.textContent = !('Notification' in window) ? 'Browser ini tidak mendukung notifikasi'
+                    : Notification.permission === 'granted' && reminderSettings.notif ? 'Notifikasi aktif'
+                    : Notification.permission === 'denied' ? 'Notifikasi diblokir di pengaturan browser/Android' : 'Notifikasi belum aktif';
+            }
+            const dp = document.getElementById('due-day-pph'), dn = document.getElementById('due-day-ppn');
+            if (dp && document.activeElement !== dp) dp.value = reminderSettings.dueDayPph;
+            if (dn && document.activeElement !== dn) dn.value = reminderSettings.dueDayPpn;
+        }
+
+        window.openUnpaidRekon = function() {
+            rekonPeriod = 'all';
+            const st = document.getElementById('rekon-filter-status');
+            if (st) st.value = 'belum';
+            switchTab('rekonsiliasi');
+            renderRekonsiliasiTable();
+        };
+
+        window.onReminderSettingChange = function() {
+            const clamp = v => Math.min(31, Math.max(1, Math.round(Number(v)) || 1));
+            reminderSettings.dueDayPph = clamp(document.getElementById('due-day-pph').value);
+            reminderSettings.dueDayPpn = clamp(document.getElementById('due-day-ppn').value);
+            saveReminderSettings();
+            updateUnpaidUI();
+        };
+
+        async function showSystemNotification(title, body) {
+            try {
+                if ('serviceWorker' in navigator) {
+                    const reg = await navigator.serviceWorker.getRegistration();
+                    if (reg && reg.showNotification) {
+                        await reg.showNotification(title, { body, tag: 'unpaid-tax', data: { url: './' } });
+                        return true;
+                    }
+                }
+                new Notification(title, { body, tag: 'unpaid-tax' });
+                return true;
+            } catch (e) {
+                console.warn('Notifikasi gagal:', e);
+                return false;
+            }
+        }
+
+        function unpaidNotificationText() {
+            const u = getUnpaidSummary();
+            if (u.count === 0) return null;
+            return {
+                title: u.late.length ? 'Ada pajak terlambat disetor' : 'Pajak belum disetor',
+                body: `${u.count} pajak belum disetor (${formatRupiah(u.total)})` + (u.late.length ? `, ${u.late.length} terlambat.` : '.')
+            };
+        }
+
+        window.enableReminderNotifications = async function() {
+            if (!('Notification' in window)) { showToast('Browser ini tidak mendukung notifikasi.', 'error'); return; }
+            const result = await Notification.requestPermission();
+            reminderSettings.notif = result === 'granted';
+            saveReminderSettings();
+            updateUnpaidUI();
+            if (result === 'granted') showToast('Notifikasi diaktifkan. Pengingat tampil sekali sehari saat aplikasi dibuka.', 'success');
+            else showToast('Izin notifikasi tidak diberikan.', 'error');
+        };
+
+        window.testReminderNotification = async function() {
+            if (!('Notification' in window) || Notification.permission !== 'granted') { showToast('Aktifkan notifikasi terlebih dahulu.', 'error'); return; }
+            const t = unpaidNotificationText() || { title: 'Pengingat setor pajak', body: 'Semua pajak sudah disetor. Ini hanya uji notifikasi.' };
+            const ok = await showSystemNotification(t.title, t.body);
+            if (!ok) showToast('Notifikasi gagal ditampilkan di perangkat ini.', 'error');
+        };
+
+        // Notifikasi harian: sekali per hari saat aplikasi dibuka
+        async function maybeNotifyUnpaid() {
+            if (!('Notification' in window) || Notification.permission !== 'granted' || !reminderSettings.notif) return;
+            const now = new Date();
+            const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            if (reminderSettings.lastNotified === today) return;
+            const t = unpaidNotificationText();
+            if (!t) return;
+            if (await showSystemNotification(t.title, t.body)) {
+                reminderSettings.lastNotified = today;
+                saveReminderSettings();
+            }
+        }
+
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') maybeNotifyUnpaid(); });
+
+        function renderDashboard() { renderDashboardBase(); renderDashRecentCards(); updateUnpaidUI(); }
         function renderReportTable() { populatePeriodSelects(); renderReportTableBase(); renderReportCards(); if (window.lucide) window.lucide.createIcons(); }
-        function renderRekonsiliasiTable() { populatePeriodSelects(); renderRekonsiliasiTableBase(); renderRekonCards(); if (window.lucide) window.lucide.createIcons(); }
+        function renderRekonsiliasiTable() { populatePeriodSelects(); renderRekonsiliasiTableBase(); renderRekonCards(); updateUnpaidUI(); if (window.lucide) window.lucide.createIcons(); }
 
         document.addEventListener('DOMContentLoaded', () => {
             loadStorageData();
