@@ -394,6 +394,32 @@
             *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
         }
 
+        /* Tombol melayang: Tambah Rekanan */
+        .rekanan-fab {
+            position: fixed; right: 16px; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px); z-index: 40;
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            width: 56px; height: 56px; border-radius: 999px; color: #fff; font-size: 14px; font-weight: 600;
+            background: linear-gradient(135deg, #4F46E5, #7C3AED);
+            box-shadow: 0 14px 28px -8px rgba(79, 70, 229, .65), 0 2px 6px rgba(15, 23, 42, .15);
+            animation: fabIn .3s cubic-bezier(.2, .8, .2, 1) both; transition: transform .15s ease, box-shadow .15s ease;
+        }
+        .rekanan-fab.hidden { display: none; }
+        .rekanan-fab svg { width: 22px; height: 22px; flex-shrink: 0; }
+        .rekanan-fab span { display: none; }
+        .rekanan-fab:active { transform: scale(.94); }
+        .rekanan-fab:focus-visible { outline: 3px solid #C7D2FE; outline-offset: 2px; }
+        @keyframes fabIn { from { opacity: 0; transform: translateY(14px) scale(.9); } to { opacity: 1; transform: none; } }
+        main.has-fab { padding-bottom: 150px; }
+        @media (min-width: 640px) {
+            .rekanan-fab { width: auto; padding: 0 20px 0 16px; height: 52px; }
+            .rekanan-fab span { display: inline; }
+        }
+        @media (min-width: 1024px) {
+            .rekanan-fab { right: 32px; bottom: 32px; }
+            .rekanan-fab:hover { transform: translateY(-2px); box-shadow: 0 18px 34px -10px rgba(79, 70, 229, .7), 0 2px 6px rgba(15, 23, 42, .15); }
+            main.has-fab { padding-bottom: 130px; }
+        }
+
         /* Pengingat setor pajak */
         .bn { position: relative; }
         .bn-dot { position: absolute; top: 4px; left: calc(50% + 6px); min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: #DC2626; color: #fff; font-size: 10px; font-weight: 700; line-height: 17px; text-align: center; }
@@ -429,7 +455,6 @@
             html.dark .table-scroll tfoot td { box-shadow: 0 -1px 0 #2F3960; }
 
             /* Rekanan: form menempel, daftar 2 kolom */
-            #rekanan-form-card { position: sticky; top: 100px; max-height: calc(100vh - 124px); overflow-y: auto; }
             #rekanan-list-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
             #rekanan-list-container > * { margin-top: 0 !important; }
             #rekanan-list-container > .border-dashed { grid-column: 1 / -1; }
@@ -1310,10 +1335,19 @@
             <section id="tab-rekanan" class="tab-content hidden space-y-6">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                     <!-- Form Tambah Rekanan -->
-                    <form id="rekanan-form-card" onsubmit="handleAddRekanan(event)" class="lg:col-span-4 ui-card p-5 sm:p-6 space-y-4">
-                        <div class="border-b border-[#E2E8F0] pb-4">
-                            <h2 class="text-[16px] font-semibold text-[#0F172A]">Tambah Data Rekanan</h2>
+                    <!-- Form Tambah Rekanan (modal) -->
+                    <div id="rekanan-add-modal" class="modal-shell fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#0F172A]/40 backdrop-blur-[1px]">
+                        <div class="bg-white border border-[#E2E8F0] rounded-[14px] shadow-lg w-full max-w-lg max-h-[90vh] overflow-y-auto p-6">
+                    <form id="rekanan-form-card" onsubmit="handleAddRekanan(event)" class="space-y-4">
+                        <div class="flex items-start justify-between gap-4 border-b border-[#E2E8F0] pb-4">
+                            <div>
+                                <span class="ui-badge ui-badge-indigo mb-1.5">Data Baru</span>
+                                <h3 class="text-[16px] font-semibold text-[#0F172A]">Tambah Data Rekanan</h3>
                             <p class="text-[13px] text-[#64748B] mt-0.5">Simpan master penyedia dan pegawai beserta nomor NPWP 16 digit untuk mempermudah pengisian.</p>
+                            </div>
+                            <button type="button" onclick="closeRekananAddModal()" aria-label="Tutup" class="p-2 rounded-lg text-[#64748B] hover:text-[#0F172A] hover:bg-[#F8FAFC]">
+                                <i data-lucide="x" class="w-4 h-4"></i>
+                            </button>
                         </div>
 
                         <div>
@@ -1369,21 +1403,30 @@
                                 class="w-full ui-textarea"></textarea>
                         </div>
 
-                        <button type="submit"
-                            class="w-full btn-primary inline-flex items-center justify-center gap-2">
-                            <i data-lucide="user-plus" class="w-4 h-4"></i>
-                            <span>Simpan Data Rekanan</span>
-                        </button>
+                        <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 pt-1">
+                            <button type="button" onclick="closeRekananAddModal()" class="btn-secondary">Batal</button>
+                            <button type="submit" class="btn-primary inline-flex items-center justify-center gap-2">
+                                <i data-lucide="user-plus" class="w-4 h-4"></i>
+                                <span>Simpan Data Rekanan</span>
+                            </button>
+                        </div>
                     </form>
+                        </div>
+                    </div>
 
                     <!-- Daftar Rekanan -->
-                    <div class="lg:col-span-7 ui-card p-5 sm:p-6 space-y-4">
+                    <div class="lg:col-span-12 ui-card p-5 sm:p-6 space-y-4">
                         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#E2E8F0] pb-4">
                             <div>
                                 <h3 class="text-[16px] font-semibold text-[#0F172A]">Daftar Rekanan Tersimpan</h3>
                                 <p class="text-[13px] text-[#64748B] mt-0.5">Database rekanan dan NPWP 16 digit aktif</p>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" onclick="openRekananAddModal()"
+                                    class="btn-primary btn-sm inline-flex items-center gap-1.5">
+                                    <i data-lucide="user-plus" class="w-4 h-4"></i>
+                                    <span>Tambah Rekanan</span>
+                                </button>
                                 <button type="button" onclick="openRekananTemplateModal()"
                                     class="btn-secondary btn-sm inline-flex items-center gap-1.5 text-[#4F46E5]">
                                     <i data-lucide="layout-template" class="w-4 h-4"></i>
@@ -2226,6 +2269,11 @@ function writeSheetJson_(ss, name, arr) {
         </form>
     </div>
 
+    <!-- Tombol melayang: Tambah Rekanan (hanya di menu Rekanan) -->
+    <button id="fab-add-rekanan" type="button" onclick="openRekananAddModal()" aria-label="Tambah rekanan" class="rekanan-fab hidden">
+        <i data-lucide="user-plus"></i><span>Tambah Rekanan</span>
+    </button>
+
     <!-- Toast Notification Container -->
     <div id="toast-container" class="toast-wrap fixed z-[70] flex flex-col gap-2 pointer-events-none"></div>
 
@@ -2414,6 +2462,8 @@ function writeSheetJson_(ss, name, arr) {
             if (calcBar) calcBar.classList.toggle('hidden', tabName !== 'kalkulator');
             const mainEl = document.querySelector('main');
             if (mainEl) mainEl.classList.toggle('has-calcbar', tabName === 'kalkulator');
+            if (mainEl) mainEl.classList.toggle('has-fab', tabName === 'rekanan');
+            document.getElementById('fab-add-rekanan')?.classList.toggle('hidden', tabName !== 'rekanan');
             window.scrollTo({ top: 0 });
 
             if (tabName === 'dashboard') { kpiReplay = true; renderDashboard(); }
@@ -3450,6 +3500,7 @@ function writeSheetJson_(ss, name, arr) {
 
             event.target.reset();
             togglePegawaiFields('rek-tipe', 'rek-pegawai-fields');
+            closeRekananAddModal();
             showToast('Data rekanan berhasil ditambahkan!', 'success');
         };
 
@@ -3473,6 +3524,27 @@ function writeSheetJson_(ss, name, arr) {
             modal.classList.add('flex');
             if (window.lucide) window.lucide.createIcons();
         };
+
+        window.openRekananAddModal = function() {
+            const modal = document.getElementById('rekanan-add-modal');
+            if (!modal) return;
+            const radio = document.querySelector(`input[name="rek-tipe"][value="${rekananTab}"]`);
+            if (radio) radio.checked = true;
+            togglePegawaiFields('rek-tipe', 'rek-pegawai-fields');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            if (window.lucide) window.lucide.createIcons();
+            setTimeout(() => document.getElementById('rek-nama')?.focus(), 80);
+        };
+
+        window.closeRekananAddModal = function() {
+            const modal = document.getElementById('rekanan-add-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeRekananAddModal(); });
 
         window.closeRekananEditModal = function() {
             const modal = document.getElementById('rekanan-edit-modal');
@@ -3793,7 +3865,7 @@ function writeSheetJson_(ss, name, arr) {
                 container.innerHTML = `
                     <div class="rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] p-8 text-center">
                         <p class="text-[14px] font-medium text-[#334155]">${keyword ? 'Tidak ada hasil pencarian' : (isPeg ? 'Belum ada data pegawai / PNS' : 'Belum ada data penyedia')}</p>
-                        <p class="text-[12px] text-[#64748B] mt-1">${keyword ? 'Coba kata kunci lain, atau cek tab satunya.' : 'Tambahkan lewat formulir dan pilih jenis rekanan yang sesuai' + (isPeg ? '.' : ', atau gunakan tombol Tambah Template.')}</p>
+                        <p class="text-[12px] text-[#64748B] mt-1">${keyword ? 'Coba kata kunci lain, atau cek tab satunya.' : 'Klik Tambah Rekanan lalu pilih jenis yang sesuai' + (isPeg ? '.' : ', atau gunakan tombol Tambah Template.')}</p>
                     </div>
                 `;
                 if (window.lucide) window.lucide.createIcons();
