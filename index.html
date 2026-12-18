@@ -70,7 +70,7 @@
         .tabular-nums { font-variant-numeric: tabular-nums; }
 
         .tab-content:not(.hidden) { animation: tabIn .25s ease; }
-        @keyframes tabIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+        @keyframes tabIn { from { opacity: 0; } to { opacity: 1; } }
 
         /* Card */
         .ui-card {
@@ -325,6 +325,74 @@
         }
         .seg > button.on .seg-count { background: var(--color-primary-light); color: var(--color-primary); }
         html.dark .seg > button.on .seg-count { background: rgba(129, 140, 248, .2); color: #C7D2FE; }
+
+        /* =====================  MOTION  ===================== */
+        @property --reveal { syntax: '<angle>'; inherits: false; initial-value: 360deg; }
+        @keyframes riseIn { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+        @keyframes rowIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+        @keyframes growBar { from { width: 0; } }
+        @keyframes wipeIn { from { --reveal: 0deg; } to { --reveal: 360deg; } }
+        @keyframes popIn { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes indicatorIn { from { transform: translateY(-50%) scaleY(0); } to { transform: translateY(-50%) scaleY(1); } }
+
+        /* Masuk tab: anak langsung tampil berurutan */
+        .tab-content.entering > * { animation: riseIn .5s cubic-bezier(.2, .8, .2, 1) both; }
+        .tab-content.entering > :nth-child(2) { animation-delay: 60ms; }
+        .tab-content.entering > :nth-child(3) { animation-delay: 120ms; }
+        .tab-content.entering > :nth-child(4) { animation-delay: 180ms; }
+        .tab-content.entering > :nth-child(n+5) { animation-delay: 240ms; }
+
+        /* Dashboard: kartu KPI & grafik berurutan */
+        #tab-dashboard.entering > .grid { animation: none; }
+        #tab-dashboard.entering > .grid > * { animation: riseIn .55s cubic-bezier(.2, .8, .2, 1) both; }
+        #tab-dashboard.entering > .grid > :nth-child(2) { animation-delay: 70ms; }
+        #tab-dashboard.entering > .grid > :nth-child(3) { animation-delay: 140ms; }
+        #tab-dashboard.entering > .grid > :nth-child(4) { animation-delay: 210ms; }
+        #tab-dashboard.entering > .grid ~ .grid > :nth-child(1) { animation-delay: 260ms; }
+        #tab-dashboard.entering > .grid ~ .grid > :nth-child(2) { animation-delay: 330ms; }
+        #tab-dashboard.entering #dash-category-breakdown .overflow-hidden > div { animation: growBar .9s cubic-bezier(.2, .8, .2, 1) .4s both; }
+        #tab-dashboard.entering #dash-tax-breakdown > div:first-child[style*="conic"] {
+            -webkit-mask-image: conic-gradient(#000 var(--reveal), transparent 0);
+            mask-image: conic-gradient(#000 var(--reveal), transparent 0);
+            animation: wipeIn 1s cubic-bezier(.3, .7, .2, 1) .3s both;
+        }
+        #tab-dashboard.entering #dash-tax-breakdown > div:last-child > * { animation: riseIn .45s cubic-bezier(.2, .8, .2, 1) both; animation-delay: .5s; }
+        #tab-dashboard.entering #dash-tax-breakdown > div:last-child > :nth-child(2) { animation-delay: .56s; }
+        #tab-dashboard.entering #dash-tax-breakdown > div:last-child > :nth-child(3) { animation-delay: .62s; }
+        #tab-dashboard.entering #dash-tax-breakdown > div:last-child > :nth-child(n+4) { animation-delay: .68s; }
+        #tab-dashboard.entering #dash-recent-body > tr { animation: rowIn .4s ease both; animation-delay: .45s; }
+        #tab-dashboard.entering #dash-recent-body > tr:nth-child(2) { animation-delay: .5s; }
+        #tab-dashboard.entering #dash-recent-body > tr:nth-child(3) { animation-delay: .55s; }
+        #tab-dashboard.entering #dash-recent-body > tr:nth-child(n+4) { animation-delay: .6s; }
+
+        /* Daftar yang diganti halaman / tab: muncul berurutan singkat */
+        .swap > * { animation: riseIn .35s cubic-bezier(.2, .8, .2, 1) both; }
+        .swap > :nth-child(2) { animation-delay: 30ms; }
+        .swap > :nth-child(3) { animation-delay: 60ms; }
+        .swap > :nth-child(4) { animation-delay: 90ms; }
+        .swap > :nth-child(n+5) { animation-delay: 120ms; }
+        tbody.swap > tr { animation-name: rowIn; animation-duration: .3s; }
+
+        /* Modal & panel */
+        .modal-shell:not(.hidden) { animation: fadeIn .18s ease both; }
+        .modal-shell:not(.hidden) > div { animation: popIn .26s cubic-bezier(.2, .8, .2, 1) both; }
+        #unpaid-banner .unpaid-card { animation: riseIn .5s cubic-bezier(.2, .8, .2, 1) both; }
+        .nav-item-active::before { animation: indicatorIn .25s cubic-bezier(.2, .8, .2, 1) both; }
+
+        /* Interaksi sentuh & hover */
+        .btn-primary:active, .btn-secondary:active, .pager-btn:active { transform: scale(.96); }
+        .nav-btn:active, .bn:active { transform: scale(.97); }
+        @media (hover: hover) and (min-width: 1024px) {
+            #rekanan-list-container > div { transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+            #rekanan-list-container > div:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -12px rgba(79, 70, 229, .28); border-color: #C7D2FE; }
+            #tab-dashboard .grid > .ui-card { transition: transform .2s ease, box-shadow .2s ease; }
+            #tab-dashboard .grid > .ui-card:hover { transform: translateY(-3px); box-shadow: 0 18px 36px -16px rgba(79, 70, 229, .25); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+        }
 
         /* Pengingat setor pajak */
         .bn { position: relative; }
@@ -2315,6 +2383,7 @@ function writeSheetJson_(ss, name, arr) {
             const targetSection = document.getElementById(`tab-${tabName}`);
             if (targetSection) {
                 targetSection.classList.remove('hidden');
+                playEnter(targetSection);
             }
 
             document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -2347,7 +2416,7 @@ function writeSheetJson_(ss, name, arr) {
             if (mainEl) mainEl.classList.toggle('has-calcbar', tabName === 'kalkulator');
             window.scrollTo({ top: 0 });
 
-            if (tabName === 'dashboard') renderDashboard();
+            if (tabName === 'dashboard') { kpiReplay = true; renderDashboard(); }
             if (tabName === 'rekanan') renderRekananList();
             if (tabName === 'laporan') renderReportTable();
             if (tabName === 'rekonsiliasi') renderRekonsiliasiTable();
@@ -3509,6 +3578,7 @@ function writeSheetJson_(ss, name, arr) {
         window.setPage = function(key, page) {
             PAGER[key].page = page;
             PAGER[key].render();
+            replaySwap(key === 'rekanan' ? ['rekanan-list-container'] : key === 'laporan' ? ['laporan-table-body', 'laporan-cards'] : ['rekon-table-body', 'rekon-cards']);
             const host = document.getElementById(key === 'rekanan' ? 'rekanan-tabs' : key + '-pager');
             (host?.closest('.ui-card') || host)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         };
@@ -3688,6 +3758,7 @@ function writeSheetJson_(ss, name, arr) {
         window.setRekananTab = function(tab) {
             rekananTab = tab === 'pegawai' ? 'pegawai' : 'penyedia';
             renderRekananList();
+            replaySwap(['rekanan-list-container']);
         };
 
         function renderRekananList() {
@@ -5770,7 +5841,59 @@ function writeSheetJson_(ss, name, arr) {
 
         document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') maybeNotifyUnpaid(); });
 
-        function renderDashboard() { renderDashboardBase(); renderDashRecentCards(); updateUnpaidUI(); }
+        // ==================== MOTION ====================
+        let enterTimer = null;
+        function playEnter(section) {
+            if (!section) return;
+            document.querySelectorAll('.tab-content.entering').forEach(el => el.classList.remove('entering'));
+            void section.offsetWidth;
+            section.classList.add('entering');
+            clearTimeout(enterTimer);
+            enterTimer = setTimeout(() => section.classList.remove('entering'), 1300);
+        }
+
+        function replaySwap(ids) {
+            ids.forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.classList.remove('swap');
+                void el.offsetWidth;
+                el.classList.add('swap');
+                setTimeout(() => el.classList.remove('swap'), 700);
+            });
+        }
+
+        const _kpiShown = {};
+        let kpiReplay = true;
+        const _kpiRaf = {};
+        function animateKpis() {
+            const replay = kpiReplay;
+            kpiReplay = false;
+            const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            ['dash-pagu', 'dash-pajak', 'dash-bersih', 'dash-count'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const finalText = el.textContent;
+                const isRp = /^\s*Rp/i.test(finalText);
+                const target = Number(finalText.replace(/[^\d]/g, '')) || 0;
+                const from = replay ? 0 : (_kpiShown[id] || 0);
+                _kpiShown[id] = target;
+                cancelAnimationFrame(_kpiRaf[id]);
+                if (reduce || from === target) return;
+                const start = performance.now();
+                const dur = 800;
+                const tick = now => {
+                    const t = Math.min(1, (now - start) / dur);
+                    const v = Math.round(from + (target - from) * (1 - Math.pow(1 - t, 3)));
+                    el.textContent = t >= 1 ? finalText : (isRp ? formatRupiah(v) : String(v));
+                    if (t < 1) _kpiRaf[id] = requestAnimationFrame(tick);
+                };
+                el.textContent = isRp ? formatRupiah(from) : String(from);
+                _kpiRaf[id] = requestAnimationFrame(tick);
+            });
+        }
+
+        function renderDashboard() { renderDashboardBase(); renderDashRecentCards(); updateUnpaidUI(); animateKpis(); }
         function renderReportTable() { populatePeriodSelects(); renderReportTableBase(); renderReportCards(); if (window.lucide) window.lucide.createIcons(); }
         function renderRekonsiliasiTable() { populatePeriodSelects(); renderRekonsiliasiTableBase(); renderRekonCards(); updateUnpaidUI(); if (window.lucide) window.lucide.createIcons(); }
 
@@ -5779,6 +5902,7 @@ function writeSheetJson_(ss, name, arr) {
             updateBadges();
             populateRekananDropdown();
             renderDashboard();
+            playEnter(document.getElementById('tab-dashboard'));
             renderRekananList();
             renderReportTable();
             renderRekonsiliasiTable();
